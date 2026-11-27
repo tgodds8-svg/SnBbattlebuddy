@@ -15,8 +15,10 @@
  *   MasteryTree.render() (it re-renders the whole SVG) by re-applying after
  *   every render.
  * - First Mate Settings (Tune tab): Worker URL, Buddy Code, personal
- *   EarthRuntime key (BYOK). Stored by AiClient in localStorage; the key
- *   field is a password input and is never displayed back.
+ *   EarthRuntime key (BYOK), and an Admin secret with a "Generate buddy
+ *   code" button that asks the Worker for a fresh invite code. Stored by
+ *   AiClient in localStorage; the key fields are password inputs and are
+ *   never displayed back.
  *
  * It never saves a loadout, never calls the provider directly, and never
  * touches the app's data — it only drives AiClient + the app's own render
@@ -66,11 +68,14 @@ const FirstMateUI = {
       const url = this._el('fm-worker-url');
       const code = this._el('fm-buddy-code');
       const key = this._el('fm-byok-key');
+      const admin = this._el('fm-admin-key');
       if (url) url.value = s.workerUrl || '';
       if (code) code.value = s.buddyCode || '';
-      // Never display the stored key back — leave the field blank unless the
-      // user types a new one. A blank key field on save keeps the stored key.
+      // Never display the stored keys back — leave the fields blank unless
+      // the user types a new one. A blank key field on save keeps the stored
+      // key.
       if (key) key.value = '';
+      if (admin) admin.value = '';
     } catch (e) { /* settings just don't prefill */ }
   },
 
@@ -81,12 +86,15 @@ const FirstMateUI = {
       const url = this._el('fm-worker-url');
       const code = this._el('fm-buddy-code');
       const key = this._el('fm-byok-key');
+      const admin = this._el('fm-admin-key');
       if (url) patch.workerUrl = url.value.trim();
       if (code) patch.buddyCode = code.value.trim();
-      // Blank key field = keep whatever is stored (see _prefillSettings).
+      // Blank key fields = keep whatever is stored (see _prefillSettings).
       if (key && key.value.trim()) patch.byokKey = key.value.trim();
+      if (admin && admin.value.trim()) patch.adminKey = admin.value.trim();
       AiClient.configure(patch);
       if (key) key.value = '';
+      if (admin) admin.value = '';
       this._refreshStatus();
       const status = this._el('fm-settings-status');
       if (status) status.textContent = 'Saved. ' + this._statusText();
@@ -94,6 +102,56 @@ const FirstMateUI = {
       const status = this._el('fm-settings-status');
       if (status) status.textContent = 'Could not save settings.';
     }
+  },
+
+  // "Generate buddy code" button: asks the Worker for a fresh invite code.
+  // A secret typed in the field counts — it is saved, then used. With no
+  // secret anywhere, the plain message says so.
+  async _generateCode() {
+    const status = this._el('fm-code-status');
+    const row = this._el('fm-code-row');
+    const codeEl = this._el('fm-new-code');
+    const btn = this._el('fm-generate-code');
+    if (typeof AiClient === 'undefined') {
+      if (status) status.textContent = 'First Mate code is not loaded.';
+      return;
+    }
+    try {
+      const admin = this._el('fm-admin-key');
+      if (admin && admin.value.trim()) {
+        AiClient.configure({ adminKey: admin.value.trim() });
+        admin.value = '';
+      }
+      if (btn) btn.disabled = true;
+      if (status) status.textContent = 'Making a code…';
+      const out = await AiClient.generateBuddyCode();
+      if (out.error) {
+        if (row) row.hidden = true;
+        if (status) status.textContent = out.error;
+        return;
+      }
+      if (codeEl) codeEl.textContent = out.code;
+      if (row) row.hidden = false;
+      if (status) status.textContent = 'New buddy code — share it with one person.';
+    } catch (e) {
+      if (row) row.hidden = true;
+      if (status) status.textContent = 'Could not make a code. Try again.';
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+
+  _copyCode() {
+    const codeEl = this._el('fm-new-code');
+    const status = this._el('fm-code-status');
+    const code = codeEl ? codeEl.textContent.trim() : '';
+    if (!code) return;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      if (status) status.textContent = 'Copied.';
+    } catch (e) { /* copy just didn't happen */ }
   },
 
   /* -- chips -- */
@@ -333,6 +391,10 @@ const FirstMateUI = {
     });
     const saveBtn = this._el('fm-save-settings');
     if (saveBtn) saveBtn.addEventListener('click', () => this._saveSettings());
+    const genBtn = this._el('fm-generate-code');
+    if (genBtn) genBtn.addEventListener('click', () => this._generateCode());
+    const copyBtn = this._el('fm-copy-code');
+    if (copyBtn) copyBtn.addEventListener('click', () => this._copyCode());
     // Bottom-nav taps also change the tab — chips follow.
     document.querySelectorAll('.btab[data-tab]').forEach(b => {
       b.addEventListener('click', () => this._setTab(b.getAttribute('data-tab')));

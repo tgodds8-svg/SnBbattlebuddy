@@ -550,6 +550,7 @@ const AiClient = {
   LS_WORKER_URL: 'snb.ai.workerUrl',
   LS_BUDDY_CODE: 'snb.ai.buddyCode',
   LS_BYOK_KEY: 'snb.ai.byokKey',
+  LS_ADMIN_KEY: 'snb.ai.adminKey',
   // Baked-in default: buddies only type their buddy code. A saved URL in
   // localStorage still wins over this — settings() only falls back to it
   // when nothing is stored.
@@ -572,6 +573,7 @@ const AiClient = {
       workerUrl: this._storeGet(this.LS_WORKER_URL) || this.DEFAULT_WORKER_URL,
       buddyCode: this._storeGet(this.LS_BUDDY_CODE),
       byokKey: this._storeGet(this.LS_BYOK_KEY),
+      adminKey: this._storeGet(this.LS_ADMIN_KEY),
     };
   },
 
@@ -580,7 +582,33 @@ const AiClient = {
     if (patch.workerUrl !== undefined) this._storeSet(this.LS_WORKER_URL, String(patch.workerUrl || ''));
     if (patch.buddyCode !== undefined) this._storeSet(this.LS_BUDDY_CODE, String(patch.buddyCode || ''));
     if (patch.byokKey !== undefined) this._storeSet(this.LS_BYOK_KEY, String(patch.byokKey || ''));
+    if (patch.adminKey !== undefined) this._storeSet(this.LS_ADMIN_KEY, String(patch.adminKey || ''));
     return this.settings();
+  },
+
+  // Make a new buddy code through the Worker (POST /admin/code). The admin
+  // secret lives only in this phone's localStorage and is never shown back.
+  // Returns { code } or { error }.
+  async generateBuddyCode() {
+    const settings = this.settings();
+    if (!settings.adminKey) return { error: 'Enter your admin secret first.' };
+    const base = (settings.workerUrl || '').replace(/\/+$/, '');
+    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
+    let res;
+    try {
+      res = await this._fetchJson(base + '/admin/code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: settings.adminKey }),
+      });
+    } catch (e) {
+      return { error: 'Could not reach the Worker. Check signal and try again.' };
+    }
+    let body = {};
+    try { body = await res.json(); } catch (e) { body = {}; }
+    if (!res.ok) return { error: body.error || ('Could not make a code (' + res.status + ').') };
+    if (!body.code || typeof body.code !== 'string') return { error: 'The Worker reply was not valid. Try again.' };
+    return { code: body.code };
   },
 
   // Slim open build for the model: names only, not full stat blocks.
