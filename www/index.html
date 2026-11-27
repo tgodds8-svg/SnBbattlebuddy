@@ -23,9 +23,10 @@
           <p class="subtitle">Naval Arsenal &amp; Build Architect · Y3S2</p>
         </div>
       </div>
-      <div class="header-telemetry" id="header-telemetry" hidden>
-        <div class="tele-pill"><span class="tele-lbl">DPS</span><strong id="tele-dps">0</strong></div>
-        <div class="tele-pill"><span class="tele-lbl">ARMOR</span><strong id="tele-armor">—</strong></div>
+      <div class="live-pill-row" id="header-live-pill" hidden>
+        <span class="live-pill"><span class="pill-lbl">DPS</span><strong id="pill-dps" class="tabnum">0</strong><span id="pill-dps-delta" class="delta-badge" hidden></span></span>
+        <span class="live-pill"><span class="pill-lbl">ALPHA</span><strong id="pill-alpha" class="tabnum">0</strong></span>
+        <span class="live-pill"><span class="pill-lbl">ARMOR</span><strong id="pill-armor" class="tabnum">—</strong></span>
       </div>
     </div>
   </header>
@@ -72,16 +73,16 @@
       <div id="step-2" class="build-block">
         <div class="sec-head">
           <h2>2. Deck Arsenal &amp; Plating</h2>
-          <div class="quick-actions" id="arsenal-actions" hidden>
+          <div class="quick-actions" id="quick-swap-bar" hidden>
             <button id="btn-mirror-broadsides" class="btn btn-sm" title="Copy Port broadside to Starboard">⇄ Mirror Broadsides</button>
-            <button id="btn-share-code" class="btn btn-sm" title="Copy shareable build code">⎘ Share Code</button>
+            <button id="btn-share-build" class="btn btn-sm" title="Copy shareable build code">⎘ Share Code</button>
           </div>
         </div>
         <div id="build-no-ship" class="empty-state">
           <p>Select a warship above to unlock its gun decks and armor mount.</p>
           <button id="btn-goto-ships" class="btn btn-primary">Choose a Ship</button>
         </div>
-        <div id="armor-slot-wrap"></div>
+        <div id="armor-slot-wrap"><div id="armor-slot-box"></div></div>
         <div id="weapon-slots"></div>
       </div>
 
@@ -131,6 +132,7 @@
         <span class="hint">Scenario-driven recommendations</span>
       </div>
       <div class="notice">Choose your hull, target profile, and combat goal. The engine evaluates every valid weapon and furniture combination using verified game data.</div>
+      <div id="boss-cards" class="boss-cards"></div>
       <div class="opt-grid">
         <label>Warship<select id="opt-ship"></select></label>
         <label>Target Profile<select id="opt-enemy"></select></label>
@@ -200,7 +202,7 @@
             <button id="btn-save-loadout" class="btn btn-primary">Save</button>
             <button id="btn-load-loadout" class="btn">Saved…</button>
             <button id="btn-export-code" class="btn">Export</button>
-            <button id="btn-import-code" class="btn">Import</button>
+            <button id="btn-import-build" class="btn">Import</button>
           </div>
         </div>
         <div id="saved-list" class="saved-list" hidden></div>
@@ -310,12 +312,12 @@
   </main>
 
   <nav class="bottomnav" role="tablist" aria-label="Main navigation">
-    <button class="btab active" data-tab="build" role="tab" aria-selected="true"><span class="btab-ico">⚒</span>Build</button>
-    <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico">🎯</span>Optimize</button>
-    <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico">🌳</span>Tree</button>
-    <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico">⚙</span>Tune</button>
+    <button class="btab active" data-tab="build" role="tab" aria-selected="true"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 Q10 17 17 13 L15 16 Q10 18 5 16Z"/><path d="M9 12 L9 5 L15 11Z"/></svg></span>Build</button>
+    <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="10" y1="3" x2="10" y2="1"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="3" y1="10" x2="1" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg></span>Optimize</button>
+    <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="4" r="2.5"/><circle cx="4" cy="14" r="2.5"/><circle cx="16" cy="14" r="2.5"/><line x1="10" y1="6.5" x2="10" y2="10"/><line x1="10" y1="10" x2="4" y2="11.5"/><line x1="10" y1="10" x2="16" y2="11.5"/></svg></span>Tree</button>
+    <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg></span>Tune</button>
     <!-- ADMIN:BEGIN -->
-    <button class="btab" data-tab="admin" role="tab" aria-selected="false"><span class="btab-ico">🔑</span>Admin</button>
+    <button class="btab" data-tab="admin" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L4 5 V10 C4 14 6.5 17 10 18 C13.5 17 16 14 16 10 V5 Z"/><polyline points="7.5,10 9.5,12 13,8"/></svg></span>Admin</button>
     <!-- ADMIN:END -->
   </nav>
 

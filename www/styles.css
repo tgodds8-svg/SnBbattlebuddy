@@ -2,14 +2,14 @@
  * Dark obsidian-navy palette, weathered brass/gold filigree, rarity accents,
  * and mobile-first touch targets optimized for Android APK WebViews. */
 :root {
-  --bg: #070d16;
-  --bg2: #0c1624;
-  --card: #101e30;
-  --card2: #15273f;
+  --bg: #0B111A;
+  --bg2: #131D2B;
+  --card: #172334;
+  --card2: #1D2E42;
   --line: #213958;
-  --gold: #dfa847;
-  --gold-bright: #f5ca73;
-  --gold-dim: #8c6726;
+  --gold: #D4AF37;
+  --gold-bright: #EDD060;
+  --gold-dim: #8A6F20;
   --crimson: #8f2424;
   --ink: #eef3f9;
   --ink-dim: #95a8c0;
@@ -21,9 +21,14 @@
   --rarity-rare: #4da6ff;
   --rarity-epic: #b37aff;
   --rarity-exotic: #f08a3c;
-  --rarity-seasonal: #dfa847;
+  --rarity-seasonal: #D4AF37;
   --radius: 14px;
   --tap: 48px;
+  --elem-toxic: #4ade80;
+  --elem-electric: #22d3ee;
+  --elem-blaze: #fb923c;
+  --elem-flood: #38bdf8;
+  --elem-pierce: #fbbf24;
 }
 
 * { box-sizing: border-box; }
@@ -513,3 +518,71 @@ input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--
 .fm-admin-lock input { min-height: 44px; }
 .fm-admin-tools { display: flex; flex-direction: column; gap: .6rem; }
 /* ADMIN:END */
+
+/* ---------- Tabular nums & live pill header ---------- */
+.tabnum, .dps-number, #pill-dps, #pill-alpha, #pill-armor, #qdps-total, #qdps-alpha { font-variant-numeric: tabular-nums; }
+.live-pill-row { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.live-pill {
+  display: inline-flex; align-items: center; gap: .25rem;
+  background: rgba(13,24,40,0.85); border: 1px solid var(--gold-dim);
+  border-radius: 999px; padding: .28rem .6rem; font-size: .78rem; font-weight: 700;
+}
+.pill-lbl { font-size: .6rem; font-weight: 500; color: var(--ink-dim); text-transform: uppercase; letter-spacing: .05em; }
+#pill-dps { color: var(--teal); }
+#pill-alpha { color: var(--gold-bright); }
+#pill-armor { color: var(--ink); }
+.delta-badge { font-size: .68rem; font-weight: 800; border-radius: 4px; padding: .05rem .3rem; }
+.delta-badge.delta-up { background: rgba(74,222,128,.2); color: var(--green); }
+.delta-badge.delta-down { background: rgba(229,91,91,.2); color: var(--red); }
+
+/* ---------- Ship deck layout ---------- */
+.ship-deck { display: flex; flex-direction: column; gap: .55rem; }
+.deck-zone-label {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--gold-dim); margin-bottom: .3rem;
+}
+.deck-zone-label::before, .deck-zone-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.deck-col-label {
+  font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--ink-dim); margin-bottom: .25rem; display: flex; align-items: center; gap: .25rem;
+}
+.deck-broadside { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.deck-broadside .slot { flex-direction: column; align-items: flex-start; min-height: 60px; padding: .6rem .7rem; }
+.deck-broadside .slot .slot-pos { min-width: unset; font-size: .62rem; }
+.deck-broadside .slot .slot-name { font-size: .86rem; }
+.deck-broadside .slot .slot-sub { font-size: .72rem; }
+
+/* ---------- Boss / activity cards (Optimize tab) ---------- */
+.boss-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin-bottom: .9rem; }
+@media (max-width: 360px) { .boss-cards { grid-template-columns: repeat(2, 1fr); } }
+.boss-card {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
+  padding: .75rem .5rem; cursor: pointer; min-height: 72px; color: var(--ink);
+  transition: border-color .15s, background .15s; font-size: 1rem;
+}
+.boss-card:active, .boss-card.active {
+  border-color: var(--gold); background: linear-gradient(160deg, #1d3050, var(--card));
+  box-shadow: 0 0 0 1px var(--gold-dim);
+}
+.boss-ico { font-size: 1.5rem; display: flex; align-items: center; justify-content: center; }
+.boss-ico svg { width: 28px; height: 28px; color: var(--gold-dim); }
+.boss-card.active .boss-ico svg { color: var(--gold-bright); }
+.boss-name { font-size: .72rem; font-weight: 700; text-align: center; color: var(--ink-dim); line-height: 1.25; }
+.boss-card.active .boss-name { color: var(--gold-bright); }
+
+/* ---------- FM FAB & chip polish ---------- */
+.fm-fab { gap: .5rem; font-size: .88rem; }
+.fm-fab svg { width: 18px; height: 18px; }
+.fm-chip { min-height: 44px; font-size: .84rem; padding: .5rem .9rem; }
+
+/* ---------- Elemental badges ---------- */
+.elem-toxic { color: var(--elem-toxic); background: rgba(74,222,128,.12); border-color: rgba(74,222,128,.35); }
+.elem-electric { color: var(--elem-electric); background: rgba(34,211,238,.12); border-color: rgba(34,211,238,.35); }
+.elem-blaze { color: var(--elem-blaze); background: rgba(251,146,60,.12); border-color: rgba(251,146,60,.35); }
+.elem-flood { color: var(--elem-flood); background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.35); }
+.elem-pierce { color: var(--elem-pierce); background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.35); }
+
+/* ---------- Tab icon SVG sizing ---------- */
+.btab-ico svg { width: 20px; height: 20px; display: block; }

@@ -72,4 +72,24 @@ const Icons = {
     }
     return '';
   },
+
+  bossIcon(id) {
+    if (id === 'kraken') return `<svg viewBox="0 0 48 48" class="snb-svg"><circle cx="24" cy="20" r="10" fill="currentColor" opacity=".8"/><path d="M14 30 Q10 42 8 44 M18 32 Q16 44 14 46 M24 33 Q24 46 24 48 M30 32 Q32 44 34 46 M34 30 Q38 42 40 44" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="20" cy="18" r="2.5" fill="#0a1420"/><circle cx="28" cy="18" r="2.5" fill="#0a1420"/></svg>`;
+    if (id === 'la-peste') return `<svg viewBox="0 0 48 48" class="snb-svg"><circle cx="24" cy="22" r="12" fill="currentColor" opacity=".8"/><path d="M24 10 Q22 2 20 0 M24 10 Q26 2 28 0" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="19" cy="20" r="2" fill="#0a1420"/><circle cx="29" cy="20" r="2" fill="#0a1420"/><path d="M18 26 Q24 30 30 26" stroke="#0a1420" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+    if (id === 'maelstrom') return `<svg viewBox="0 0 48 48" class="snb-svg"><path d="M24 8 a16 16 0 1 0 16 16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M24 14 a10 10 0 1 0 10 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>`;
+    if (id === 'pvp') return `<svg viewBox="0 0 48 48" class="snb-svg"><path d="M12 18L6 24l6 6M36 18l6 6-6 6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 8 L24 40 L28 8Z" fill="currentColor" opacity=".85"/></svg>`;
+    return `<svg viewBox="0 0 48 48" class="snb-svg"><path d="M4 30 Q12 22 20 30 Q28 38 36 30 Q44 22 44 30" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M8 24 Q14 16 20 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/></svg>`;
+  },
+
+  dirIcon(dir) {
+    if (dir === 'bow') return `<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M8 2l5 10H3L8 2z"/></svg>`;
+    if (dir === 'stern') return `<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M8 14l5-10H3l5 10z"/></svg>`;
+    if (dir === 'port') return `<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M2 8l10-5v10L2 8z"/></svg>`;
+    if (dir === 'starboard') return `<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M14 8L4 3v10l10-5z"/></svg>`;
+    return '';
+  },
+
+  armorSvg() {
+    return `<svg viewBox="0 0 48 48" class="snb-svg"><path d="M24 4L8 10v14c0 10 7 18 16 22 9-4 16-12 16-22V10L24 4z" fill="currentColor" opacity=".85"/><path d="M24 10l-10 4v9c0 6 4 11 10 14 6-3 10-8 10-14v-9l-10-4z" fill="#0a1420" opacity=".35"/></svg>`;
+  },
 };

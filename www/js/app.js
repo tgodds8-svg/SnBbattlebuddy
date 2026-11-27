@@ -19,6 +19,7 @@ const S = {
 const MASTERY_COSTS = { relentlessForce: 10, weaknessFinder: 30, firepowerOrder: 50 };
 const LS_KEY = 'snb-loadouts-v1';
 const ONBOARD_KEY = 'snb-v2-onboarded';
+let _lastDps = null;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -312,6 +313,29 @@ function renderArmorSlot() {
   box.appendChild(d);
 }
 
+function makeWeaponSlotEl(slot, i) {
+  const w = slot.weapon;
+  const d = document.createElement('div');
+  d.className = 'slot ' + (w ? 'filled ' + rarityCls(w) : '');
+  d.innerHTML = `<span class="slot-pos">${esc(slotLabel(slot))}</span>
+    ${w ? `<span class="w-ico-wrap">${weaponVisual(w)}</span>` : ''}
+    <span class="slot-name">${w ? esc(w.name) + ' ' + itemBadge(w) : '<span style="color:var(--ink-dim)">Tap to equip</span>'}
+    ${w ? `<span class="slot-sub">${weaponPickerMeta(w)} · ×${slot.shotsPerVolley}${slot.ascension.tier !== 'none' ? ' · ' + esc(slot.ascension.tier) : ''}</span>` : ''}</span>
+    ${w ? '<span class="slot-edit">tune</span>' : ''}`;
+  d.addEventListener('click', () => {
+    const items = DB.weaponsForSlot(slot.position);
+    openPicker('weapons for ' + slotLabel(slot), items,
+      it => `<div class="pname">${esc(it.name)} ${itemBadge(it)} ${Archetypes.chips(Archetypes.weaponArchetypes(it))}</div><div class="pmeta">${weaponPickerMeta(it)}</div>`,
+      it => { slot.weapon = it; refreshNumbers(); },
+      true,
+      it => Archetypes.weaponArchetypes(it)
+    );
+    $('picker-clear').onclick = () => { slot.weapon = null; closePicker(); refreshNumbers(); };
+  });
+  d.querySelector('.slot-edit')?.addEventListener('click', e => { e.stopPropagation(); openWeaponEditor(i); });
+  return d;
+}
+
 function renderWeaponSlots() {
   const has = !!S.loadout;
   if ($('build-no-ship')) $('build-no-ship').hidden = has;
@@ -321,30 +345,72 @@ function renderWeaponSlots() {
   box.innerHTML = '';
   if (!has) return;
   ensureMinorSlots();
+
+  // Rebuild armor-slot-box so renderArmorSlot always finds it
+  const armorWrap = $('armor-slot-wrap');
+  if (armorWrap) armorWrap.innerHTML = '<div id="armor-slot-box"></div>';
   renderArmorSlot();
 
+  // Group slots by deck position
+  const byPos = {};
   S.loadout.weaponSlots.forEach((slot, i) => {
-    const w = slot.weapon;
-    const d = document.createElement('div');
-    d.className = 'slot ' + (w ? 'filled ' + rarityCls(w) : '');
-    d.innerHTML = `<span class="slot-pos">${esc(slotLabel(slot))}</span>
-      ${w ? `<span class="w-ico-wrap">${weaponVisual(w)}</span>` : ''}
-      <span class="slot-name">${w ? esc(w.name) + ' ' + itemBadge(w) : '<span style="color:var(--ink-dim)">Tap to equip weapon</span>'}
-      ${w ? `<span class="slot-sub">${weaponPickerMeta(w)} · ×${slot.shotsPerVolley}${slot.ascension.tier !== 'none' ? ' · ' + esc(slot.ascension.tier) : ''}</span>` : ''}</span>
-      ${w ? '<span class="slot-edit">tune</span>' : ''}`;
-    d.addEventListener('click', () => {
-      const items = DB.weaponsForSlot(slot.position);
-      openPicker('weapons for ' + slotLabel(slot), items,
-        it => `<div class="pname">${esc(it.name)} ${itemBadge(it)} ${Archetypes.chips(Archetypes.weaponArchetypes(it))}</div><div class="pmeta">${weaponPickerMeta(it)}</div>`,
-        it => { slot.weapon = it; refreshNumbers(); },
-        true,
-        it => Archetypes.weaponArchetypes(it)
-      );
-      $('picker-clear').onclick = () => { slot.weapon = null; closePicker(); refreshNumbers(); };
-    });
-    d.querySelector('.slot-edit')?.addEventListener('click', e => { e.stopPropagation(); openWeaponEditor(i); });
-    box.appendChild(d);
+    if (!byPos[slot.position]) byPos[slot.position] = [];
+    byPos[slot.position].push({ slot, i });
   });
+
+  const deck = document.createElement('div');
+  deck.className = 'ship-deck';
+  const dI = typeof Icons !== 'undefined' && Icons.dirIcon ? Icons.dirIcon.bind(Icons) : () => '';
+
+  function addZone(pos, labelText, dir) {
+    const entries = byPos[pos];
+    if (!entries || !entries.length) return;
+    const zone = document.createElement('div');
+    zone.className = 'deck-zone';
+    zone.innerHTML = `<div class="deck-zone-label">${dI(dir)}${labelText}</div>`;
+    const wrap = document.createElement('div');
+    wrap.className = 'deck-slots';
+    entries.forEach(({ slot, i }) => wrap.appendChild(makeWeaponSlotEl(slot, i)));
+    zone.appendChild(wrap);
+    deck.appendChild(zone);
+    delete byPos[pos];
+  }
+
+  addZone('bow', 'Bow', 'bow');
+
+  // Port & Starboard side-by-side
+  const portE = byPos['broadside_port'] || [];
+  const stbdE = byPos['broadside_starboard'] || [];
+  if (portE.length || stbdE.length) {
+    const midZone = document.createElement('div');
+    midZone.className = 'deck-zone';
+    midZone.innerHTML = `<div class="deck-zone-label">${dI('port')} Broadsides ${dI('starboard')}</div>`;
+    const bs = document.createElement('div');
+    bs.className = 'deck-broadside';
+    const portCol = document.createElement('div');
+    portCol.className = 'deck-col';
+    portCol.innerHTML = `<div class="deck-col-label">${dI('port')} Port</div>`;
+    portE.forEach(({ slot, i }) => portCol.appendChild(makeWeaponSlotEl(slot, i)));
+    const stbdCol = document.createElement('div');
+    stbdCol.className = 'deck-col';
+    stbdCol.innerHTML = `<div class="deck-col-label">Stbd ${dI('starboard')}</div>`;
+    stbdE.forEach(({ slot, i }) => stbdCol.appendChild(makeWeaponSlotEl(slot, i)));
+    bs.appendChild(portCol);
+    bs.appendChild(stbdCol);
+    midZone.appendChild(bs);
+    deck.appendChild(midZone);
+    delete byPos['broadside_port'];
+    delete byPos['broadside_starboard'];
+  }
+
+  addZone('stern', 'Stern', 'stern');
+
+  // Remaining positions (aux, etc.)
+  Object.keys(byPos).forEach(pos => {
+    if (byPos[pos] && byPos[pos].length) addZone(pos, pos.replace(/_/g, ' '), null);
+  });
+
+  box.appendChild(deck);
 }
 
 /* Quick-swap: mirror port weapon onto starboard (and vice versa) */
@@ -553,7 +619,21 @@ function renderStatusBar() {
   if (pill) {
     pill.hidden = false;
     $('pill-dps').textContent = r ? fmt(r.sustainedDps) : '0';
+    if ($('pill-alpha')) $('pill-alpha').textContent = r ? fmt(r.broadsideAlpha) : '0';
     $('pill-armor').textContent = surv && surv.totalArmor ? fmt(surv.totalArmor) : '—';
+    const dpsDelta = $('pill-dps-delta');
+    if (dpsDelta) {
+      const newDps = r ? (r.sustainedDps || 0) : 0;
+      if (_lastDps !== null && _lastDps !== newDps) {
+        const diff = Math.round(newDps - _lastDps);
+        dpsDelta.textContent = (diff >= 0 ? '+' : '') + diff.toLocaleString();
+        dpsDelta.className = 'delta-badge ' + (diff >= 0 ? 'delta-up' : 'delta-down');
+        dpsDelta.hidden = false;
+        clearTimeout(dpsDelta._t);
+        dpsDelta._t = setTimeout(() => { dpsDelta.hidden = true; }, 2500);
+      }
+      _lastDps = r ? (r.sustainedDps || 0) : 0;
+    }
   }
 }
 
@@ -862,6 +942,28 @@ const OptimizerUI = {
     $('opt-objective').innerHTML = Object.entries(Optimizer.OBJECTIVES)
       .map(([id, o]) => `<option value="${id}">${o.icon} ${esc(o.name)}</option>`).join('');
     $('btn-optimize').addEventListener('click', () => this.run());
+    // Populate boss/activity cards
+    const bossCards = $('boss-cards');
+    if (bossCards) {
+      bossCards.innerHTML = '';
+      Object.entries(Optimizer.ENEMIES).forEach(([id, e], idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'boss-card' + (idx === 0 ? ' active' : '');
+        btn.dataset.enemy = id;
+        const bossIco = (typeof Icons !== 'undefined' && Icons.bossIcon) ? Icons.bossIcon(id) : e.icon;
+        btn.innerHTML = `<span class="boss-ico">${bossIco}</span><span class="boss-name">${esc(e.name)}</span>`;
+        btn.addEventListener('click', () => {
+          bossCards.querySelectorAll('.boss-card').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          $('opt-enemy').value = id;
+        });
+        bossCards.appendChild(btn);
+      });
+      $('opt-enemy').addEventListener('change', () => {
+        const v = $('opt-enemy').value;
+        bossCards.querySelectorAll('.boss-card').forEach(b => b.classList.toggle('active', b.dataset.enemy === v));
+      });
+    }
     this.renderPresets();
   },
   run() {
