@@ -1,1 +1,8 @@
-{"appId":"com.luke.snbloadouts","appName":"SnB Loadouts","server":{"androidScheme":"https"},"webDir":"www"}
+{
+  "appId": "com.luke.snbloadouts.buddy",
+  "appName": "SnB Loadouts Public",
+  "server": {
+    "androidScheme": "https"
+  },
+  "webDir": "www"
+}

@@ -550,7 +550,7 @@ const AiClient = {
   LS_WORKER_URL: 'snb.ai.workerUrl',
   LS_BUDDY_CODE: 'snb.ai.buddyCode',
   LS_BYOK_KEY: 'snb.ai.byokKey',
-  /* ADMIN:BEGIN */ LS_ADMIN_KEY: 'snb.ai.adminKey', /* ADMIN:END */
+  
   // Access-request flow: the install id is made once per phone; the name is
   // what the buddy typed when they asked for a code; "greeted" marks the
   // one-time welcome after a code lands; "requested" means a request is out.
@@ -580,7 +580,7 @@ const AiClient = {
       workerUrl: this._storeGet(this.LS_WORKER_URL) || this.DEFAULT_WORKER_URL,
       buddyCode: this._storeGet(this.LS_BUDDY_CODE),
       byokKey: this._storeGet(this.LS_BYOK_KEY),
-      /* ADMIN:BEGIN */ adminKey: this._storeGet(this.LS_ADMIN_KEY), /* ADMIN:END */
+      
       deviceId: this._storeGet(this.LS_DEVICE_ID),
       buddyName: this._storeGet(this.LS_BUDDY_NAME),
       greeted: this._storeGet(this.LS_GREETED) === '1',
@@ -593,7 +593,7 @@ const AiClient = {
     if (patch.workerUrl !== undefined) this._storeSet(this.LS_WORKER_URL, String(patch.workerUrl || ''));
     if (patch.buddyCode !== undefined) this._storeSet(this.LS_BUDDY_CODE, String(patch.buddyCode || ''));
     if (patch.byokKey !== undefined) this._storeSet(this.LS_BYOK_KEY, String(patch.byokKey || ''));
-    /* ADMIN:BEGIN */ if (patch.adminKey !== undefined) this._storeSet(this.LS_ADMIN_KEY, String(patch.adminKey || '')); /* ADMIN:END */
+    
     if (patch.deviceId !== undefined) this._storeSet(this.LS_DEVICE_ID, String(patch.deviceId || ''));
     if (patch.buddyName !== undefined) this._storeSet(this.LS_BUDDY_NAME, String(patch.buddyName || ''));
     if (patch.greeted !== undefined) this._storeSet(this.LS_GREETED, patch.greeted ? '1' : '');
@@ -687,56 +687,7 @@ const AiClient = {
     return { status: 'pending' };
   },
 
-  /* ADMIN:BEGIN */
-  // Luke's side: who is waiting for a code (POST /admin/pending).
-  // Returns {pending:[{deviceId, name, requestedAt}]} or {error}.
-  async listPendingRequests() {
-    const settings = this.settings();
-    if (!settings.adminKey) return { error: 'Enter your admin secret first.' };
-    const base = (settings.workerUrl || '').replace(/\/+$/, '');
-    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
-    let res;
-    try {
-      res = await this._fetchJson(base + '/admin/pending', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: settings.adminKey }),
-      });
-    } catch (e) {
-      return { error: 'Could not reach the Worker. Check signal and try again.' };
-    }
-    let body = {};
-    try { body = await res.json(); } catch (e) { body = {}; }
-    if (!res.ok) return { error: body.error || ('Could not list requests (' + res.status + ').') };
-    return { pending: Array.isArray(body.pending) ? body.pending : [] };
-  },
-
-  // Luke's side: approve one waiting request (POST /admin/approve). The
-  // Worker mints the code and the buddy's app picks it up on its own —
-  // nothing else to send. Returns {code} or {error}.
-  async approveRequest(deviceId) {
-    const settings = this.settings();
-    if (!settings.adminKey) return { error: 'Enter your admin secret first.' };
-    if (!deviceId) return { error: 'No request to approve.' };
-    const base = (settings.workerUrl || '').replace(/\/+$/, '');
-    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
-    let res;
-    try {
-      res = await this._fetchJson(base + '/admin/approve', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: settings.adminKey, deviceId }),
-      });
-    } catch (e) {
-      return { error: 'Could not reach the Worker. Check signal and try again.' };
-    }
-    let body = {};
-    try { body = await res.json(); } catch (e) { body = {}; }
-    if (!res.ok) return { error: body.error || ('Could not approve (' + res.status + ').') };
-    if (!body.code || typeof body.code !== 'string') return { error: 'The Worker reply was not valid. Try again.' };
-    return { code: body.code };
-  },
-  /* ADMIN:END */
+  
 
   // First-start greeting, shown once after a code lands:
   // "<name> — infamy isn't given, it's built. Let's build yours."
@@ -749,32 +700,7 @@ const AiClient = {
     return settings.buddyName + " — infamy isn't given, it's built. Let's build yours.";
   },
 
-  /* ADMIN:BEGIN */
-  // Make a new buddy code through the Worker (POST /admin/code). The admin
-  // secret lives only in this phone's localStorage and is never shown back.
-  // Returns { code } or { error }.
-  async generateBuddyCode() {
-    const settings = this.settings();
-    if (!settings.adminKey) return { error: 'Enter your admin secret first.' };
-    const base = (settings.workerUrl || '').replace(/\/+$/, '');
-    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
-    let res;
-    try {
-      res = await this._fetchJson(base + '/admin/code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: settings.adminKey }),
-      });
-    } catch (e) {
-      return { error: 'Could not reach the Worker. Check signal and try again.' };
-    }
-    let body = {};
-    try { body = await res.json(); } catch (e) { body = {}; }
-    if (!res.ok) return { error: body.error || ('Could not make a code (' + res.status + ').') };
-    if (!body.code || typeof body.code !== 'string') return { error: 'The Worker reply was not valid. Try again.' };
-    return { code: body.code };
-  },
-  /* ADMIN:END */
+  
 
   // Slim open build for the model: names only, not full stat blocks.
   // The data slice (context) carries the stats; ai-context.js builds it.

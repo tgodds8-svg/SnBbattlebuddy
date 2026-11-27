@@ -41,7 +41,7 @@ const FirstMateUI = {
     optimize: ['Optimize for the Kraken', 'Tune for La Peste', 'Help me survive'],
     tree: ['Auto-pick nodes for my weapons', 'Why these nodes?'],
     advanced: ['Compare this to a saved build', 'Give me the share code'],
-    /* ADMIN:BEGIN */ admin: [], /* ADMIN:END */
+    
   },
 
   _el(id) { return document.getElementById(id); },
@@ -76,14 +76,14 @@ const FirstMateUI = {
       const url = this._el('fm-worker-url');
       const code = this._el('fm-buddy-code');
       const key = this._el('fm-byok-key');
-      /* ADMIN:BEGIN */ const admin = this._el('fm-admin-key'); /* ADMIN:END */
+      
       if (url) url.value = s.workerUrl || '';
       if (code) code.value = s.buddyCode || '';
       // Never display the stored keys back — leave the fields blank unless
       // the user types a new one. A blank key field on save keeps the stored
       // key.
       if (key) key.value = '';
-      /* ADMIN:BEGIN */ if (admin) admin.value = ''; /* ADMIN:END */
+      
     } catch (e) { /* settings just don't prefill */ }
   },
 
@@ -94,15 +94,15 @@ const FirstMateUI = {
       const url = this._el('fm-worker-url');
       const code = this._el('fm-buddy-code');
       const key = this._el('fm-byok-key');
-      /* ADMIN:BEGIN */ const admin = this._el('fm-admin-key'); /* ADMIN:END */
+      
       if (url) patch.workerUrl = url.value.trim();
       if (code) patch.buddyCode = code.value.trim();
       // Blank key fields = keep whatever is stored (see _prefillSettings).
       if (key && key.value.trim()) patch.byokKey = key.value.trim();
-      /* ADMIN:BEGIN */ if (admin && admin.value.trim()) patch.adminKey = admin.value.trim(); /* ADMIN:END */
+      
       AiClient.configure(patch);
       if (key) key.value = '';
-      /* ADMIN:BEGIN */ if (admin) admin.value = ''; /* ADMIN:END */
+      
       this._refreshStatus();
       const status = this._el('fm-settings-status');
       if (status) status.textContent = 'Saved. ' + this._statusText();
@@ -112,152 +112,7 @@ const FirstMateUI = {
     }
   },
 
-  /* ADMIN:BEGIN */
-  /* -- Admin tab: locked until the admin secret is typed once -- */
-
-  // Show the tools when a secret is already saved on this phone (typed
-  // once); otherwise show the lock form. The tools verify the secret on
-  // use and surface a wrong one plainly, so a stale secret can't silently
-  // pass.
-  _refreshAdminLock() {
-    const lock = this._el('fm-admin-lock');
-    const tools = this._el('fm-admin-tools');
-    if (!lock && !tools) return;
-    let unlocked = false;
-    try {
-      if (typeof AiClient !== 'undefined') unlocked = Boolean(AiClient.settings().adminKey);
-    } catch (e) { unlocked = false; }
-    if (lock) lock.hidden = unlocked;
-    if (tools) tools.hidden = !unlocked;
-    if (unlocked) this._refreshRequests();
-  },
-
-  // Unlock: save the typed secret, then prove it against the Worker
-  // (listPendingRequests) before the tools show. A wrong secret is cleared
-  // again so it can't linger; a network failure keeps it saved and stays
-  // locked with a plain message.
-  async _unlockAdmin() {
-    const lock = this._el('fm-admin-lock');
-    const tools = this._el('fm-admin-tools');
-    const status = this._el('fm-admin-lock-status');
-    const input = this._el('fm-admin-key');
-    const btn = this._el('fm-admin-unlock');
-    if (typeof AiClient === 'undefined') {
-      if (status) status.textContent = 'First Mate code is not loaded.';
-      return;
-    }
-    const secret = input ? input.value.trim() : '';
-    if (!secret) {
-      if (status) status.textContent = 'Type the admin secret first.';
-      return;
-    }
-    if (btn) btn.disabled = true;
-    if (status) status.textContent = 'Checking…';
-    AiClient.configure({ adminKey: secret });
-    if (input) input.value = '';
-    let out;
-    try { out = await AiClient.listPendingRequests(); }
-    catch (e) { out = { error: 'Could not reach the Worker. Check signal and try again.' }; }
-    if (btn) btn.disabled = false;
-    if (out.error) {
-      if (/Unknown admin key|Wrong admin secret/i.test(out.error)) {
-        AiClient.configure({ adminKey: '' });
-        if (status) status.textContent = 'Wrong admin secret.';
-      } else if (status) {
-        status.textContent = out.error;
-      }
-      return;
-    }
-    if (lock) lock.hidden = true;
-    if (tools) tools.hidden = false;
-    if (status) status.textContent = '';
-    this._renderAdminRequests(out.pending || []);
-  },
-
-  // Shared renderer for the pending list — used by unlock (already has
-  // the list) and by _refreshRequests (fetches it).
-  _renderAdminRequests(pending) {
-    const list = this._el('fm-requests-list');
-    const status = this._el('fm-requests-status');
-    if (!list) return;
-    list.innerHTML = '';
-    if (!pending.length) {
-      const empty = document.createElement('div');
-      empty.className = 'hint';
-      empty.textContent = 'No requests waiting.';
-      list.appendChild(empty);
-      if (status) status.textContent = '';
-      return;
-    }
-    pending.forEach(req => {
-      const row = document.createElement('div');
-      row.className = 'fm-request-row';
-      const who = document.createElement('span');
-      who.className = 'fm-request-name';
-      let when = '';
-      try { when = req.requestedAt ? new Date(req.requestedAt).toLocaleString() : ''; } catch (e) { when = ''; }
-      who.textContent = (req.name || 'Unknown') + (when ? ' · ' + when : '');
-      const approve = document.createElement('button');
-      approve.type = 'button';
-      approve.className = 'btn btn-sm';
-      approve.textContent = 'Approve';
-      approve.addEventListener('click', () => this._approveRequest(req.deviceId, row, approve));
-      row.append(who, approve);
-      list.appendChild(row);
-    });
-    if (status) status.textContent = pending.length + ' waiting.';
-  },
-
-  // "Generate buddy code" button: asks the Worker for a fresh invite code.
-  // A secret typed in the field counts — it is saved, then used. With no
-  // secret anywhere, the plain message says so.
-  async _generateCode() {
-    const status = this._el('fm-code-status');
-    const row = this._el('fm-code-row');
-    const codeEl = this._el('fm-new-code');
-    const btn = this._el('fm-generate-code');
-    if (typeof AiClient === 'undefined') {
-      if (status) status.textContent = 'First Mate code is not loaded.';
-      return;
-    }
-    try {
-      const admin = this._el('fm-admin-key');
-      if (admin && admin.value.trim()) {
-        AiClient.configure({ adminKey: admin.value.trim() });
-        admin.value = '';
-      }
-      if (btn) btn.disabled = true;
-      if (status) status.textContent = 'Making a code…';
-      const out = await AiClient.generateBuddyCode();
-      if (out.error) {
-        if (row) row.hidden = true;
-        if (status) status.textContent = out.error;
-        return;
-      }
-      if (codeEl) codeEl.textContent = out.code;
-      if (row) row.hidden = false;
-      if (status) status.textContent = 'New buddy code — share it with one person.';
-    } catch (e) {
-      if (row) row.hidden = true;
-      if (status) status.textContent = 'Could not make a code. Try again.';
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  },
-
-  _copyCode() {
-    const codeEl = this._el('fm-new-code');
-    const status = this._el('fm-code-status');
-    const code = codeEl ? codeEl.textContent.trim() : '';
-    if (!code) return;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).catch(() => {});
-      }
-      if (status) status.textContent = 'Copied.';
-    } catch (e) { /* copy just didn't happen */ }
-  },
-  /* ADMIN:END */
+  
 
   /* -- access requests: buddy asks, Luke approves, code lands by itself -- */
 
@@ -346,66 +201,9 @@ const FirstMateUI = {
     if (status && !silent) status.textContent = "Still waiting — Luke hasn't approved it yet.";
   },
 
-  /* ADMIN:BEGIN */
-  // Luke's side: list the waiting requests with an Approve button each.
-  async _refreshRequests() {
-    const list = this._el('fm-requests-list');
-    const status = this._el('fm-requests-status');
-    const btn = this._el('fm-check-requests');
-    if (typeof AiClient === 'undefined') {
-      if (status) status.textContent = 'First Mate code is not loaded.';
-      return;
-    }
-    try {
-      const admin = this._el('fm-admin-key');
-      if (admin && admin.value.trim()) {
-        AiClient.configure({ adminKey: admin.value.trim() });
-        admin.value = '';
-      }
-      if (btn) btn.disabled = true;
-      if (status) status.textContent = 'Checking…';
-      const out = await AiClient.listPendingRequests();
-      if (out.error) {
-        if (list) list.innerHTML = '';
-        if (status) status.textContent = out.error;
-        return;
-      }
-      this._renderAdminRequests(out.pending || []);
-    } catch (e) {
-      if (status) status.textContent = 'Could not check requests. Try again.';
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  },
-  /* ADMIN:END */
+  
 
-  /* ADMIN:BEGIN */
-  // Approve one request: the Worker mints the code and it lands in the
-  // buddy's app by itself. Show the code next to the name so Luke can see
-  // what went out.
-  async _approveRequest(deviceId, row, btn) {
-    const status = this._el('fm-requests-status');
-    if (typeof AiClient === 'undefined') return;
-    if (btn) btn.disabled = true;
-    let out;
-    try { out = await AiClient.approveRequest(deviceId); }
-    catch (e) { out = { error: 'Could not approve. Try again.' }; }
-    if (out.error) {
-      if (status) status.textContent = out.error;
-      if (btn) btn.disabled = false;
-      return;
-    }
-    if (row) {
-      const code = document.createElement('strong');
-      code.className = 'fm-code';
-      code.textContent = out.code;
-      const approveBtn = row.querySelector('button');
-      if (approveBtn) approveBtn.remove();
-      row.appendChild(code);
-    }
-    if (status) status.textContent = 'Approved — the code went to their app by itself.';
-  },
-  /* ADMIN:END */
+  
 
   /* -- chips -- */
 
@@ -427,7 +225,7 @@ const FirstMateUI = {
   _setTab(tab) {
     this._currentTab = tab || 'build';
     this._renderChips();
-    /* ADMIN:BEGIN */ if (tab === 'admin') this._refreshAdminLock(); /* ADMIN:END */
+    
   },
 
   /* -- tree highlighting -- */
@@ -658,22 +456,12 @@ const FirstMateUI = {
     });
     const saveBtn = this._el('fm-save-settings');
     if (saveBtn) saveBtn.addEventListener('click', () => this._saveSettings());
-    /* ADMIN:BEGIN */
-    const genBtn = this._el('fm-generate-code');
-    if (genBtn) genBtn.addEventListener('click', () => this._generateCode());
-    const copyBtn = this._el('fm-copy-code');
-    if (copyBtn) copyBtn.addEventListener('click', () => this._copyCode());
-    /* ADMIN:END */
+    
     const reqBtn = this._el('fm-request-access');
     if (reqBtn) reqBtn.addEventListener('click', () => this._requestAccess());
     const chkBtn = this._el('fm-check-access');
     if (chkBtn) chkBtn.addEventListener('click', () => this._checkAccess(false));
-    /* ADMIN:BEGIN */
-    const reqsBtn = this._el('fm-check-requests');
-    if (reqsBtn) reqsBtn.addEventListener('click', () => this._refreshRequests());
-    const unlockBtn = this._el('fm-admin-unlock');
-    if (unlockBtn) unlockBtn.addEventListener('click', () => this._unlockAdmin());
-    /* ADMIN:END */
+    
     // Bottom-nav taps also change the tab — chips follow.
     document.querySelectorAll('.btab[data-tab]').forEach(b => {
       b.addEventListener('click', () => this._setTab(b.getAttribute('data-tab')));

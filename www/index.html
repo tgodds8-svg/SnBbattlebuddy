@@ -20,12 +20,12 @@
         </span>
         <div>
           <h1>SNB LOADOUTS</h1>
-          <p class="subtitle">Naval Arsenal &amp; Build Architect · Y3S2</p>
+          <p class="subtitle">Ship Loadout &amp; Mastery Planner</p>
         </div>
       </div>
       <div class="live-pill-row" id="header-live-pill" hidden>
         <span class="live-pill"><span class="pill-lbl">DPS</span><strong id="pill-dps" class="tabnum">0</strong><span id="pill-dps-delta" class="delta-badge" hidden></span></span>
-        <span class="live-pill"><span class="pill-lbl">ALPHA</span><strong id="pill-alpha" class="tabnum">0</strong></span>
+        <span class="live-pill"><span class="pill-lbl">BROADSIDE</span><strong id="pill-alpha" class="tabnum">0</strong></span>
         <span class="live-pill"><span class="pill-lbl">ARMOR</span><strong id="pill-armor" class="tabnum">—</strong></span>
       </div>
     </div>
@@ -57,8 +57,8 @@
       <!-- STEP 1: SHIP HULL -->
       <div id="step-1" class="build-block">
         <div class="sec-head">
-          <h2>1. Select Warship</h2>
-          <span class="hint">Tap a hull to begin</span>
+          <h2>My Fleet — Active Ship</h2>
+          <span class="hint">Select your warship class</span>
         </div>
         <div class="search-row">
           <input id="ship-search" type="search" placeholder="Search vessels…" aria-label="Search vessels" />
@@ -72,7 +72,7 @@
       <!-- STEP 2: WEAPONS & ARMOR -->
       <div id="step-2" class="build-block">
         <div class="sec-head">
-          <h2>2. Deck Arsenal &amp; Plating</h2>
+          <h2>Weapons &amp; Armor</h2>
           <div class="quick-actions" id="quick-swap-bar" hidden>
             <button id="btn-mirror-broadsides" class="btn btn-sm" title="Copy Port broadside to Starboard">⇄ Mirror Broadsides</button>
             <button id="btn-share-build" class="btn btn-sm" title="Copy shareable build code">⎘ Share Code</button>
@@ -89,8 +89,8 @@
       <!-- STEP 3: LIVE TELEMETRY -->
       <div id="step-3" class="build-block">
         <div class="sec-head">
-          <h2>3. Combat Telemetry</h2>
-          <span class="hint">Live output</span>
+          <h2>Ship Details &amp; Damage</h2>
+          <span class="hint">Hull, Brace &amp; Broadside</span>
         </div>
         <div id="qdps-empty" class="empty-state">
           <p>Equip at least one weapon to calculate sustained DPS and broadside alpha.</p>
@@ -118,8 +118,8 @@
       <!-- STARTER TEMPLATES -->
       <div class="build-block">
         <div class="sec-head">
-          <h2>Archetype Blueprints</h2>
-          <span class="hint">One-tap builds with furniture &amp; armor</span>
+          <h2>Arsenal Loadouts</h2>
+          <span class="hint">Quick-equip proven loadouts</span>
         </div>
         <div id="template-list" class="card-grid"></div>
       </div>
@@ -194,7 +194,7 @@
     <!-- ==================== TAB 4: TUNE & COMPARE ==================== -->
     <section id="tab-advanced" class="tab-panel" role="tabpanel">
       <h2>Saved Loadouts &amp; Sharing</h2>
-      <div id="adv-no-loadout" class="notice">Select a ship in the <strong>Build</strong> tab to save, share, or equip furniture.</div>
+      <div id="adv-no-loadout" class="notice">Select a ship in the <strong>Loadout</strong> tab to save, share, or equip furniture.</div>
       <div id="adv-loadout" hidden>
         <div class="loadout-header">
           <input id="loadout-name" type="text" placeholder="Loadout name…" aria-label="Loadout name" />
@@ -221,7 +221,7 @@
         <label>Personal EarthRuntime Key (BYOK — bypasses the Worker)<input id="fm-byok-key" type="password" placeholder="Leave blank to use the Worker" autocomplete="off" /></label>
         <button id="fm-save-settings" class="btn btn-primary">Save First Mate Settings</button>
         <span id="fm-settings-status" class="hint"></span>
-        <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. <!-- ADMIN:BEGIN -->Admin tools (approving requests, making codes) live on the Admin tab, locked behind the admin secret.<!-- ADMIN:END --></p>
+        <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. </p>
       </div>
 
       <h2>Seasonal Perks (Y3S2)</h2>
@@ -281,44 +281,15 @@
       </footer>
     </section>
 
-    <!-- ADMIN:BEGIN -->
-    <!-- ==================== TAB 5: ADMIN (First Mate) ==================== -->
-    <section id="tab-admin" class="tab-panel" role="tabpanel">
-      <div class="sec-head">
-        <h2>🔑 First Mate Admin</h2>
-        <span class="hint">Invite codes &amp; access requests</span>
-      </div>
-      <div id="fm-admin-lock" class="fm-admin-lock">
-        <p class="hint" style="margin:0;">Admin tools are locked. Type the admin secret once — it stays only on this phone.</p>
-        <label>Admin secret<input id="fm-admin-key" type="password" placeholder="Admin secret" autocomplete="off" /></label>
-        <button id="fm-admin-unlock" class="btn btn-primary" type="button">Unlock admin</button>
-        <span id="fm-admin-lock-status" class="hint"></span>
-      </div>
-      <div id="fm-admin-tools" class="fm-admin-tools" hidden>
-        <button id="fm-generate-code" class="btn">Generate buddy code</button>
-        <div id="fm-code-row" class="fm-code-row" hidden><strong id="fm-new-code" class="fm-code"></strong><button id="fm-copy-code" class="btn">Copy</button></div>
-        <span id="fm-code-status" class="hint"></span>
-        <div class="fm-requests">
-          <strong>Access requests</strong>
-          <span class="hint">Buddies who asked for a code — approve one and their app gets it by itself.</span>
-          <button id="fm-check-requests" class="btn" type="button">Check requests</button>
-          <div id="fm-requests-list" class="fm-requests-list"></div>
-          <span id="fm-requests-status" class="hint"></span>
-        </div>
-        <p class="hint">The admin secret only makes codes and approves requests. It is never baked into the app and never leaves this phone except in calls to your own Worker.</p>
-      </div>
-    </section>
-    <!-- ADMIN:END -->
+    
   </main>
 
   <nav class="bottomnav" role="tablist" aria-label="Main navigation">
-    <button class="btab active" data-tab="build" role="tab" aria-selected="true"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 Q10 17 17 13 L15 16 Q10 18 5 16Z"/><path d="M9 12 L9 5 L15 11Z"/></svg></span>Build</button>
-    <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="10" y1="3" x2="10" y2="1"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="3" y1="10" x2="1" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg></span>Optimize</button>
-    <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="4" r="2.5"/><circle cx="4" cy="14" r="2.5"/><circle cx="16" cy="14" r="2.5"/><line x1="10" y1="6.5" x2="10" y2="10"/><line x1="10" y1="10" x2="4" y2="11.5"/><line x1="10" y1="10" x2="16" y2="11.5"/></svg></span>Tree</button>
-    <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg></span>Tune</button>
-    <!-- ADMIN:BEGIN -->
-    <button class="btab" data-tab="admin" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L4 5 V10 C4 14 6.5 17 10 18 C13.5 17 16 14 16 10 V5 Z"/><polyline points="7.5,10 9.5,12 13,8"/></svg></span>Admin</button>
-    <!-- ADMIN:END -->
+    <button class="btab active" data-tab="build" role="tab" aria-selected="true"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 Q10 17 17 13 L15 16 Q10 18 5 16Z"/><path d="M9 12 L9 5 L15 11Z"/></svg></span>Loadout</button>
+    <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="10" y1="3" x2="10" y2="1"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="3" y1="10" x2="1" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg></span>Auto-Build</button>
+    <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="4" r="2.5"/><circle cx="4" cy="14" r="2.5"/><circle cx="16" cy="14" r="2.5"/><line x1="10" y1="6.5" x2="10" y2="10"/><line x1="10" y1="10" x2="4" y2="11.5"/><line x1="10" y1="10" x2="16" y2="11.5"/></svg></span>Mastery</button>
+    <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg></span>Details</button>
+    
   </nav>
 
   <!-- FIRST MATE DRAWER -->
