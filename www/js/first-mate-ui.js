@@ -47,8 +47,8 @@ const FirstMateUI = {
       const s = AiClient.settings();
       if (s.byokKey) return 'BYOK key set — direct to EarthRuntime, Worker cap skipped.';
       if (s.workerUrl && s.buddyCode) return 'Worker ready — buddy code set.';
-      if (s.workerUrl) return 'Worker URL set — add your buddy code in Settings.';
-      return 'Not set up yet — add the Worker URL + buddy code in Tune → First Mate Settings.';
+      if (s.workerUrl) return 'No invite code yet — request access in the First Mate chat.';
+      return 'Not set up yet — the Worker URL comes pre-filled; request access in the First Mate chat.';
     } catch (e) {
       return 'Settings unavailable.';
     }
@@ -152,6 +152,176 @@ const FirstMateUI = {
       }
       if (status) status.textContent = 'Copied.';
     } catch (e) { /* copy just didn't happen */ }
+  },
+
+  /* -- access requests: buddy asks, Luke approves, code lands by itself -- */
+
+  // First-start greeting, once, after a code lands. Fires on drawer open
+  // and right after an approval is picked up — whichever comes first.
+  _maybeGreet() {
+    try {
+      if (typeof AiClient === 'undefined' || !AiClient.consumeGreeting) return;
+      const text = AiClient.consumeGreeting();
+      if (text) this._bubble(text, 'mate');
+    } catch (e) { /* greeting is best-effort */ }
+  },
+
+  // Show the request panel only when this phone has no code (and no BYOK
+  // key — BYOK users skip the whole flow). If a request is already out,
+  // check it once so an approval lands without the buddy doing anything.
+  _refreshAccess() {
+    const panel = this._el('fm-access');
+    if (!panel) return;
+    let hasCode = false;
+    let requested = false;
+    try {
+      if (typeof AiClient !== 'undefined') {
+        const s = AiClient.settings();
+        hasCode = Boolean(s.buddyCode || s.byokKey);
+        requested = Boolean(s.accessRequested);
+      }
+    } catch (e) { hasCode = false; requested = false; }
+    panel.hidden = hasCode;
+    if (hasCode) { this._maybeGreet(); return; }
+    if (requested) {
+      const status = this._el('fm-access-status');
+      if (status) status.textContent = 'Request sent — waiting for Luke to approve. Tap “Check my request” to see if it landed.';
+      this._checkAccess(true);
+    }
+  },
+
+  async _requestAccess() {
+    const status = this._el('fm-access-status');
+    const nameEl = this._el('fm-access-name');
+    const btn = this._el('fm-request-access');
+    if (typeof AiClient === 'undefined') {
+      if (status) status.textContent = 'First Mate code is not loaded.';
+      return;
+    }
+    const name = nameEl ? nameEl.value.trim() : '';
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = 'Sending your request…';
+    let out;
+    try { out = await AiClient.requestAccess(name); }
+    catch (e) { out = { error: 'Could not send the request. Try again.' }; }
+    if (btn) btn.disabled = false;
+    if (out.error) {
+      if (status) status.textContent = out.error;
+      return;
+    }
+    if (out.status === 'approved') {
+      if (status) status.textContent = 'Approved — your code is in.';
+      this._refreshAccess();
+      this._refreshStatus();
+      return;
+    }
+    if (status) status.textContent = 'Request sent — waiting for Luke to approve. Tap “Check my request” to see if it landed.';
+  },
+
+  async _checkAccess(silent) {
+    const status = this._el('fm-access-status');
+    if (typeof AiClient === 'undefined') return;
+    let out;
+    try { out = await AiClient.checkAccess(); }
+    catch (e) { out = { error: 'Could not check. Try again.' }; }
+    if (out.error) {
+      if (status && !silent) status.textContent = out.error;
+      return;
+    }
+    if (out.status === 'approved') {
+      if (status) status.textContent = 'Approved — your code is in.';
+      this._refreshAccess();
+      this._refreshStatus();
+      return;
+    }
+    if (out.status === 'none') {
+      if (status) status.textContent = 'No request found — send one above.';
+      return;
+    }
+    if (status && !silent) status.textContent = "Still waiting — Luke hasn't approved it yet.";
+  },
+
+  // Luke's side: list the waiting requests with an Approve button each.
+  async _refreshRequests() {
+    const list = this._el('fm-requests-list');
+    const status = this._el('fm-requests-status');
+    const btn = this._el('fm-check-requests');
+    if (typeof AiClient === 'undefined') {
+      if (status) status.textContent = 'First Mate code is not loaded.';
+      return;
+    }
+    try {
+      const admin = this._el('fm-admin-key');
+      if (admin && admin.value.trim()) {
+        AiClient.configure({ adminKey: admin.value.trim() });
+        admin.value = '';
+      }
+      if (btn) btn.disabled = true;
+      if (status) status.textContent = 'Checking…';
+      const out = await AiClient.listPendingRequests();
+      if (out.error) {
+        if (list) list.innerHTML = '';
+        if (status) status.textContent = out.error;
+        return;
+      }
+      const pending = out.pending || [];
+      if (list) {
+        list.innerHTML = '';
+        if (!pending.length) {
+          const empty = document.createElement('div');
+          empty.className = 'hint';
+          empty.textContent = 'No requests waiting.';
+          list.appendChild(empty);
+        }
+        pending.forEach(req => {
+          const row = document.createElement('div');
+          row.className = 'fm-request-row';
+          const who = document.createElement('span');
+          who.className = 'fm-request-name';
+          let when = '';
+          try { when = req.requestedAt ? new Date(req.requestedAt).toLocaleString() : ''; } catch (e) { when = ''; }
+          who.textContent = (req.name || 'Unknown') + (when ? ' · ' + when : '');
+          const approve = document.createElement('button');
+          approve.type = 'button';
+          approve.className = 'btn btn-sm';
+          approve.textContent = 'Approve';
+          approve.addEventListener('click', () => this._approveRequest(req.deviceId, row, approve));
+          row.append(who, approve);
+          list.appendChild(row);
+        });
+      }
+      if (status) status.textContent = pending.length ? pending.length + ' waiting.' : '';
+    } catch (e) {
+      if (status) status.textContent = 'Could not check requests. Try again.';
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+
+  // Approve one request: the Worker mints the code and it lands in the
+  // buddy's app by itself. Show the code next to the name so Luke can see
+  // what went out.
+  async _approveRequest(deviceId, row, btn) {
+    const status = this._el('fm-requests-status');
+    if (typeof AiClient === 'undefined') return;
+    if (btn) btn.disabled = true;
+    let out;
+    try { out = await AiClient.approveRequest(deviceId); }
+    catch (e) { out = { error: 'Could not approve. Try again.' }; }
+    if (out.error) {
+      if (status) status.textContent = out.error;
+      if (btn) btn.disabled = false;
+      return;
+    }
+    if (row) {
+      const code = document.createElement('strong');
+      code.className = 'fm-code';
+      code.textContent = out.code;
+      const approveBtn = row.querySelector('button');
+      if (approveBtn) approveBtn.remove();
+      row.appendChild(code);
+    }
+    if (status) status.textContent = 'Approved — the code went to their app by itself.';
   },
 
   /* -- chips -- */
@@ -302,6 +472,7 @@ const FirstMateUI = {
   open() {
     const d = this._el('fm-drawer');
     if (d) d.hidden = false;
+    this._refreshAccess();
     const input = this._el('fm-input');
     if (input) input.focus();
   },
@@ -328,6 +499,18 @@ const FirstMateUI = {
       return;
     }
     this.open();
+    // No code yet and no BYOK key: the chat can't run — point at the
+    // request panel instead of sending into a wall. The typed message stays
+    // in the box for after the code lands.
+    if (typeof AiClient !== 'undefined') {
+      try {
+        const s = AiClient.settings();
+        if (!s.buddyCode && !s.byokKey) {
+          this._bubble('No invite code yet — type your name above and tap “Request access”. Luke approves it and your code lands here by itself.', 'mate');
+          return;
+        }
+      } catch (e) { /* fall through and let send() surface its own error */ }
+    }
     this._busy = true;
     const input = this._el('fm-input');
     const sendBtn = this._el('fm-send');
@@ -395,6 +578,12 @@ const FirstMateUI = {
     if (genBtn) genBtn.addEventListener('click', () => this._generateCode());
     const copyBtn = this._el('fm-copy-code');
     if (copyBtn) copyBtn.addEventListener('click', () => this._copyCode());
+    const reqBtn = this._el('fm-request-access');
+    if (reqBtn) reqBtn.addEventListener('click', () => this._requestAccess());
+    const chkBtn = this._el('fm-check-access');
+    if (chkBtn) chkBtn.addEventListener('click', () => this._checkAccess(false));
+    const reqsBtn = this._el('fm-check-requests');
+    if (reqsBtn) reqsBtn.addEventListener('click', () => this._refreshRequests());
     // Bottom-nav taps also change the tab — chips follow.
     document.querySelectorAll('.btab[data-tab]').forEach(b => {
       b.addEventListener('click', () => this._setTab(b.getAttribute('data-tab')));
@@ -403,6 +592,7 @@ const FirstMateUI = {
     this._wrapTreeRender();
     this._prefillSettings();
     this._refreshStatus();
+    this._refreshAccess();
     this._renderChips();
     this._bubble('First Mate here. Tell me what to build, or tap a chip — I drive the app, and the numbers are always the app\'s own math.', 'mate');
   },

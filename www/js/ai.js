@@ -551,6 +551,13 @@ const AiClient = {
   LS_BUDDY_CODE: 'snb.ai.buddyCode',
   LS_BYOK_KEY: 'snb.ai.byokKey',
   LS_ADMIN_KEY: 'snb.ai.adminKey',
+  // Access-request flow: the install id is made once per phone; the name is
+  // what the buddy typed when they asked for a code; "greeted" marks the
+  // one-time welcome after a code lands; "requested" means a request is out.
+  LS_DEVICE_ID: 'snb.deviceId',
+  LS_BUDDY_NAME: 'snb.buddyName',
+  LS_GREETED: 'snb.greeted',
+  LS_REQUESTED: 'snb.accessRequested',
   // Baked-in default: buddies only type their buddy code. A saved URL in
   // localStorage still wins over this — settings() only falls back to it
   // when nothing is stored.
@@ -574,6 +581,10 @@ const AiClient = {
       buddyCode: this._storeGet(this.LS_BUDDY_CODE),
       byokKey: this._storeGet(this.LS_BYOK_KEY),
       adminKey: this._storeGet(this.LS_ADMIN_KEY),
+      deviceId: this._storeGet(this.LS_DEVICE_ID),
+      buddyName: this._storeGet(this.LS_BUDDY_NAME),
+      greeted: this._storeGet(this.LS_GREETED) === '1',
+      accessRequested: this._storeGet(this.LS_REQUESTED) === '1',
     };
   },
 
@@ -583,7 +594,157 @@ const AiClient = {
     if (patch.buddyCode !== undefined) this._storeSet(this.LS_BUDDY_CODE, String(patch.buddyCode || ''));
     if (patch.byokKey !== undefined) this._storeSet(this.LS_BYOK_KEY, String(patch.byokKey || ''));
     if (patch.adminKey !== undefined) this._storeSet(this.LS_ADMIN_KEY, String(patch.adminKey || ''));
+    if (patch.deviceId !== undefined) this._storeSet(this.LS_DEVICE_ID, String(patch.deviceId || ''));
+    if (patch.buddyName !== undefined) this._storeSet(this.LS_BUDDY_NAME, String(patch.buddyName || ''));
+    if (patch.greeted !== undefined) this._storeSet(this.LS_GREETED, patch.greeted ? '1' : '');
+    if (patch.accessRequested !== undefined) this._storeSet(this.LS_REQUESTED, patch.accessRequested ? '1' : '');
     return this.settings();
+  },
+
+  // One install id per phone, made once and kept. It is how the Worker
+  // knows which phone a pending request (and its code) belongs to — it is
+  // random, not personal, and never leaves the app except in these calls.
+  deviceId() {
+    let id = this._storeGet(this.LS_DEVICE_ID);
+    if (id) return id;
+    let rand = '';
+    try {
+      const bytes = new Uint8Array(8);
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(bytes);
+      else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      for (let i = 0; i < bytes.length; i++) rand += ('0' + bytes[i].toString(16)).slice(-2);
+    } catch (e) {
+      rand = String(Math.floor(Math.random() * 1e16)).padStart(16, '0');
+    }
+    id = 'dev-' + rand;
+    this._storeSet(this.LS_DEVICE_ID, id);
+    return id;
+  },
+
+  // Ask Luke for a code (POST /request-code). Returns {status:'pending'} or,
+  // if the request was already approved, {status:'approved', code, name} —
+  // the code is saved here either way it lands.
+  async requestAccess(name) {
+    const displayName = String(name || '').trim();
+    if (!displayName) return { error: 'Type your name first.' };
+    const settings = this.settings();
+    const base = (settings.workerUrl || '').replace(/\/+$/, '');
+    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
+    const deviceId = this.deviceId();
+    let res;
+    try {
+      res = await this._fetchJson(base + '/request-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId, name: displayName }),
+      });
+    } catch (e) {
+      return { error: 'Could not reach the Worker. Check signal and try again.' };
+    }
+    let body = {};
+    try { body = await res.json(); } catch (e) { body = {}; }
+    if (!res.ok) return { error: body.error || ('Could not send the request (' + res.status + ').') };
+    if (body.status === 'approved' && body.code) {
+      this._storeSet(this.LS_BUDDY_CODE, body.code);
+      this._storeSet(this.LS_BUDDY_NAME, body.name || displayName);
+      this._storeSet(this.LS_GREETED, '');
+      this._storeSet(this.LS_REQUESTED, '');
+      return { status: 'approved', code: body.code, name: body.name || displayName };
+    }
+    this._storeSet(this.LS_REQUESTED, '1');
+    return { status: 'pending' };
+  },
+
+  // Check whether Luke approved this phone's request (GET /request-status).
+  // Approved saves the code + name and returns it. A 404 means no request
+  // exists for this phone (data cleared server-side) — the buddy can ask
+  // again. Returns {status:'pending'|'approved'|'none'} or {error}.
+  async checkAccess() {
+    const settings = this.settings();
+    const base = (settings.workerUrl || '').replace(/\/+$/, '');
+    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
+    if (!settings.deviceId) return { status: 'none' };
+    let res;
+    try {
+      res = await this._fetchJson(base + '/request-status?device=' + encodeURIComponent(settings.deviceId));
+    } catch (e) {
+      return { error: 'Could not reach the Worker. Check signal and try again.' };
+    }
+    if (res.status === 404) {
+      this._storeSet(this.LS_REQUESTED, '');
+      return { status: 'none' };
+    }
+    let body = {};
+    try { body = await res.json(); } catch (e) { body = {}; }
+    if (!res.ok) return { error: body.error || ('Could not check (' + res.status + ').') };
+    if (body.status === 'approved' && body.code) {
+      this._storeSet(this.LS_BUDDY_CODE, body.code);
+      this._storeSet(this.LS_BUDDY_NAME, body.name || settings.buddyName || '');
+      this._storeSet(this.LS_GREETED, '');
+      this._storeSet(this.LS_REQUESTED, '');
+      return { status: 'approved', code: body.code, name: body.name || settings.buddyName || '' };
+    }
+    return { status: 'pending' };
+  },
+
+  // Luke's side: who is waiting for a code (POST /admin/pending).
+  // Returns {pending:[{deviceId, name, requestedAt}]} or {error}.
+  async listPendingRequests() {
+    const settings = this.settings();
+    if (!settings.adminKey) return { error: 'Enter your admin secret first.' };
+    const base = (settings.workerUrl || '').replace(/\/+$/, '');
+    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
+    let res;
+    try {
+      res = await this._fetchJson(base + '/admin/pending', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: settings.adminKey }),
+      });
+    } catch (e) {
+      return { error: 'Could not reach the Worker. Check signal and try again.' };
+    }
+    let body = {};
+    try { body = await res.json(); } catch (e) { body = {}; }
+    if (!res.ok) return { error: body.error || ('Could not list requests (' + res.status + ').') };
+    return { pending: Array.isArray(body.pending) ? body.pending : [] };
+  },
+
+  // Luke's side: approve one waiting request (POST /admin/approve). The
+  // Worker mints the code and the buddy's app picks it up on its own —
+  // nothing else to send. Returns {code} or {error}.
+  async approveRequest(deviceId) {
+    const settings = this.settings();
+    if (!settings.adminKey) return { error: 'Enter your admin secret first.' };
+    if (!deviceId) return { error: 'No request to approve.' };
+    const base = (settings.workerUrl || '').replace(/\/+$/, '');
+    if (!base) return { error: 'No Worker URL set. Add it in Settings.' };
+    let res;
+    try {
+      res = await this._fetchJson(base + '/admin/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: settings.adminKey, deviceId }),
+      });
+    } catch (e) {
+      return { error: 'Could not reach the Worker. Check signal and try again.' };
+    }
+    let body = {};
+    try { body = await res.json(); } catch (e) { body = {}; }
+    if (!res.ok) return { error: body.error || ('Could not approve (' + res.status + ').') };
+    if (!body.code || typeof body.code !== 'string') return { error: 'The Worker reply was not valid. Try again.' };
+    return { code: body.code };
+  },
+
+  // First-start greeting, shown once after a code lands:
+  // "<name> — infamy isn't given, it's built. Let's build yours."
+  // Returns the text the first time, null after that (or when there is no
+  // name — Luke's own install never greets itself).
+  consumeGreeting() {
+    const settings = this.settings();
+    if (!settings.buddyName || settings.greeted) return null;
+    this._storeSet(this.LS_GREETED, '1');
+    return settings.buddyName + " — infamy isn't given, it's built. Let's build yours.";
   },
 
   // Make a new buddy code through the Worker (POST /admin/code). The admin

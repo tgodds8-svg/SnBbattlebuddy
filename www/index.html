@@ -221,6 +221,13 @@
         <button id="fm-generate-code" class="btn">Generate buddy code</button>
         <div id="fm-code-row" class="fm-code-row" hidden><strong id="fm-new-code" class="fm-code"></strong><button id="fm-copy-code" class="btn">Copy</button></div>
         <span id="fm-code-status" class="hint"></span>
+        <div class="fm-requests">
+          <strong>Access requests</strong>
+          <span class="hint">Buddies who asked for a code — approve one and their app gets it by itself.</span>
+          <button id="fm-check-requests" class="btn" type="button">Check requests</button>
+          <div id="fm-requests-list" class="fm-requests-list"></div>
+          <span id="fm-requests-status" class="hint"></span>
+        </div>
         <button id="fm-save-settings" class="btn btn-primary">Save First Mate Settings</button>
         <span id="fm-settings-status" class="hint"></span>
         <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. The admin secret only makes new buddy codes and also stays on this phone.</p>
@@ -300,6 +307,17 @@
       <button id="fm-close" class="btn btn-sm" type="button" aria-label="Close First Mate chat">✕</button>
     </div>
     <div id="fm-chips" class="fm-chips"></div>
+    <div id="fm-access" class="fm-access" hidden>
+      <p class="fm-access-text">First Mate needs an invite code. Type your name and ask Luke for access — he approves it and your code lands here by itself.</p>
+      <div class="fm-access-row">
+        <input id="fm-access-name" type="text" placeholder="Your name…" autocomplete="off" aria-label="Your name" />
+        <button id="fm-request-access" class="btn btn-primary" type="button">Request access</button>
+      </div>
+      <div class="fm-access-row">
+        <button id="fm-check-access" class="btn" type="button">Check my request</button>
+        <span id="fm-access-status" class="hint"></span>
+      </div>
+    </div>
     <div id="fm-messages" class="fm-messages"></div>
     <div class="fm-input-row">
       <input id="fm-input" type="text" placeholder="Ask your First Mate…" autocomplete="off" aria-label="Message First Mate" />
