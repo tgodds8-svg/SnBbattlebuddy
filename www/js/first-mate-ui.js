@@ -15,10 +15,17 @@
  *   MasteryTree.render() (it re-renders the whole SVG) by re-applying after
  *   every render.
  * - First Mate Settings (Tune tab): Worker URL, Buddy Code, personal
- *   EarthRuntime key (BYOK), and an Admin secret with a "Generate buddy
- *   code" button that asks the Worker for a fresh invite code. Stored by
- *   AiClient in localStorage; the key fields are password inputs and are
- *   never displayed back.
+ *   EarthRuntime key (BYOK). Stored by AiClient in localStorage; the key
+ *   fields are password inputs and are never displayed back.
+ * - Admin tab (its own bottom-nav tab): every admin tool lives there —
+ *   the admin secret, the "Generate buddy code" button, and the access
+ *   requests list with Approve buttons. The tab is locked until the admin
+ *   secret is typed once (saved as snb.ai.adminKey, this phone only);
+ *   unlocking proves the secret against the Worker before the tools show.
+ * - Buddy access flow: with no code saved, the drawer shows a name +
+ *   "Request access" panel instead of chat. The request goes to the
+ *   Worker, Luke approves it on the Admin tab, and the code lands in the
+ *   buddy's app by itself — First Mate then greets them once by name.
  *
  * It never saves a loadout, never calls the provider directly, and never
  * touches the app's data — it only drives AiClient + the app's own render
@@ -34,6 +41,7 @@ const FirstMateUI = {
     optimize: ['Optimize for the Kraken', 'Tune for La Peste', 'Help me survive'],
     tree: ['Auto-pick nodes for my weapons', 'Why these nodes?'],
     advanced: ['Compare this to a saved build', 'Give me the share code'],
+    admin: [],
   },
 
   _el(id) { return document.getElementById(id); },
@@ -102,6 +110,101 @@ const FirstMateUI = {
       const status = this._el('fm-settings-status');
       if (status) status.textContent = 'Could not save settings.';
     }
+  },
+
+  /* -- Admin tab: locked until the admin secret is typed once -- */
+
+  // Show the tools when a secret is already saved on this phone (typed
+  // once); otherwise show the lock form. The tools verify the secret on
+  // use and surface a wrong one plainly, so a stale secret can't silently
+  // pass.
+  _refreshAdminLock() {
+    const lock = this._el('fm-admin-lock');
+    const tools = this._el('fm-admin-tools');
+    if (!lock && !tools) return;
+    let unlocked = false;
+    try {
+      if (typeof AiClient !== 'undefined') unlocked = Boolean(AiClient.settings().adminKey);
+    } catch (e) { unlocked = false; }
+    if (lock) lock.hidden = unlocked;
+    if (tools) tools.hidden = !unlocked;
+    if (unlocked) this._refreshRequests();
+  },
+
+  // Unlock: save the typed secret, then prove it against the Worker
+  // (listPendingRequests) before the tools show. A wrong secret is cleared
+  // again so it can't linger; a network failure keeps it saved and stays
+  // locked with a plain message.
+  async _unlockAdmin() {
+    const lock = this._el('fm-admin-lock');
+    const tools = this._el('fm-admin-tools');
+    const status = this._el('fm-admin-lock-status');
+    const input = this._el('fm-admin-key');
+    const btn = this._el('fm-admin-unlock');
+    if (typeof AiClient === 'undefined') {
+      if (status) status.textContent = 'First Mate code is not loaded.';
+      return;
+    }
+    const secret = input ? input.value.trim() : '';
+    if (!secret) {
+      if (status) status.textContent = 'Type the admin secret first.';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = 'Checking…';
+    AiClient.configure({ adminKey: secret });
+    if (input) input.value = '';
+    let out;
+    try { out = await AiClient.listPendingRequests(); }
+    catch (e) { out = { error: 'Could not reach the Worker. Check signal and try again.' }; }
+    if (btn) btn.disabled = false;
+    if (out.error) {
+      if (/Unknown admin key|Wrong admin secret/i.test(out.error)) {
+        AiClient.configure({ adminKey: '' });
+        if (status) status.textContent = 'Wrong admin secret.';
+      } else if (status) {
+        status.textContent = out.error;
+      }
+      return;
+    }
+    if (lock) lock.hidden = true;
+    if (tools) tools.hidden = false;
+    if (status) status.textContent = '';
+    this._renderAdminRequests(out.pending || []);
+  },
+
+  // Shared renderer for the pending list — used by unlock (already has
+  // the list) and by _refreshRequests (fetches it).
+  _renderAdminRequests(pending) {
+    const list = this._el('fm-requests-list');
+    const status = this._el('fm-requests-status');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!pending.length) {
+      const empty = document.createElement('div');
+      empty.className = 'hint';
+      empty.textContent = 'No requests waiting.';
+      list.appendChild(empty);
+      if (status) status.textContent = '';
+      return;
+    }
+    pending.forEach(req => {
+      const row = document.createElement('div');
+      row.className = 'fm-request-row';
+      const who = document.createElement('span');
+      who.className = 'fm-request-name';
+      let when = '';
+      try { when = req.requestedAt ? new Date(req.requestedAt).toLocaleString() : ''; } catch (e) { when = ''; }
+      who.textContent = (req.name || 'Unknown') + (when ? ' · ' + when : '');
+      const approve = document.createElement('button');
+      approve.type = 'button';
+      approve.className = 'btn btn-sm';
+      approve.textContent = 'Approve';
+      approve.addEventListener('click', () => this._approveRequest(req.deviceId, row, approve));
+      row.append(who, approve);
+      list.appendChild(row);
+    });
+    if (status) status.textContent = pending.length + ' waiting.';
   },
 
   // "Generate buddy code" button: asks the Worker for a fresh invite code.
@@ -264,33 +367,7 @@ const FirstMateUI = {
         if (status) status.textContent = out.error;
         return;
       }
-      const pending = out.pending || [];
-      if (list) {
-        list.innerHTML = '';
-        if (!pending.length) {
-          const empty = document.createElement('div');
-          empty.className = 'hint';
-          empty.textContent = 'No requests waiting.';
-          list.appendChild(empty);
-        }
-        pending.forEach(req => {
-          const row = document.createElement('div');
-          row.className = 'fm-request-row';
-          const who = document.createElement('span');
-          who.className = 'fm-request-name';
-          let when = '';
-          try { when = req.requestedAt ? new Date(req.requestedAt).toLocaleString() : ''; } catch (e) { when = ''; }
-          who.textContent = (req.name || 'Unknown') + (when ? ' · ' + when : '');
-          const approve = document.createElement('button');
-          approve.type = 'button';
-          approve.className = 'btn btn-sm';
-          approve.textContent = 'Approve';
-          approve.addEventListener('click', () => this._approveRequest(req.deviceId, row, approve));
-          row.append(who, approve);
-          list.appendChild(row);
-        });
-      }
-      if (status) status.textContent = pending.length ? pending.length + ' waiting.' : '';
+      this._renderAdminRequests(out.pending || []);
     } catch (e) {
       if (status) status.textContent = 'Could not check requests. Try again.';
     } finally {
@@ -344,6 +421,7 @@ const FirstMateUI = {
   _setTab(tab) {
     this._currentTab = tab || 'build';
     this._renderChips();
+    if (tab === 'admin') this._refreshAdminLock();
   },
 
   /* -- tree highlighting -- */
@@ -584,6 +662,8 @@ const FirstMateUI = {
     if (chkBtn) chkBtn.addEventListener('click', () => this._checkAccess(false));
     const reqsBtn = this._el('fm-check-requests');
     if (reqsBtn) reqsBtn.addEventListener('click', () => this._refreshRequests());
+    const unlockBtn = this._el('fm-admin-unlock');
+    if (unlockBtn) unlockBtn.addEventListener('click', () => this._unlockAdmin());
     // Bottom-nav taps also change the tab — chips follow.
     document.querySelectorAll('.btab[data-tab]').forEach(b => {
       b.addEventListener('click', () => this._setTab(b.getAttribute('data-tab')));

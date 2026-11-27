@@ -217,20 +217,9 @@
         <label>Worker URL<input id="fm-worker-url" type="url" placeholder="https://shipbuilder-first-mate.<you>.workers.dev" autocomplete="off" /></label>
         <label>Buddy Code<input id="fm-buddy-code" type="text" placeholder="LUKE" autocomplete="off" /></label>
         <label>Personal EarthRuntime Key (BYOK — bypasses the Worker)<input id="fm-byok-key" type="password" placeholder="Leave blank to use the Worker" autocomplete="off" /></label>
-        <label>Admin secret (only used to make new buddy codes — stored only on this phone)<input id="fm-admin-key" type="password" placeholder="Leave blank unless making codes" autocomplete="off" /></label>
-        <button id="fm-generate-code" class="btn">Generate buddy code</button>
-        <div id="fm-code-row" class="fm-code-row" hidden><strong id="fm-new-code" class="fm-code"></strong><button id="fm-copy-code" class="btn">Copy</button></div>
-        <span id="fm-code-status" class="hint"></span>
-        <div class="fm-requests">
-          <strong>Access requests</strong>
-          <span class="hint">Buddies who asked for a code — approve one and their app gets it by itself.</span>
-          <button id="fm-check-requests" class="btn" type="button">Check requests</button>
-          <div id="fm-requests-list" class="fm-requests-list"></div>
-          <span id="fm-requests-status" class="hint"></span>
-        </div>
         <button id="fm-save-settings" class="btn btn-primary">Save First Mate Settings</button>
         <span id="fm-settings-status" class="hint"></span>
-        <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. The admin secret only makes new buddy codes and also stays on this phone.</p>
+        <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. Admin tools (approving requests, making codes) live on the Admin tab, locked behind the admin secret.</p>
       </div>
 
       <h2>Seasonal Perks (Y3S2)</h2>
@@ -289,6 +278,33 @@
         SnB Loadouts · Community Edition · Unofficial fan tool for Skull &amp; Bones™. Game data &amp; trademarks belong to Ubisoft Entertainment.
       </footer>
     </section>
+
+    <!-- ==================== TAB 5: ADMIN (First Mate) ==================== -->
+    <section id="tab-admin" class="tab-panel" role="tabpanel">
+      <div class="sec-head">
+        <h2>🔑 First Mate Admin</h2>
+        <span class="hint">Invite codes &amp; access requests</span>
+      </div>
+      <div id="fm-admin-lock" class="fm-admin-lock">
+        <p class="hint" style="margin:0;">Admin tools are locked. Type the admin secret once — it stays only on this phone.</p>
+        <label>Admin secret<input id="fm-admin-key" type="password" placeholder="Admin secret" autocomplete="off" /></label>
+        <button id="fm-admin-unlock" class="btn btn-primary" type="button">Unlock admin</button>
+        <span id="fm-admin-lock-status" class="hint"></span>
+      </div>
+      <div id="fm-admin-tools" class="fm-admin-tools" hidden>
+        <button id="fm-generate-code" class="btn">Generate buddy code</button>
+        <div id="fm-code-row" class="fm-code-row" hidden><strong id="fm-new-code" class="fm-code"></strong><button id="fm-copy-code" class="btn">Copy</button></div>
+        <span id="fm-code-status" class="hint"></span>
+        <div class="fm-requests">
+          <strong>Access requests</strong>
+          <span class="hint">Buddies who asked for a code — approve one and their app gets it by itself.</span>
+          <button id="fm-check-requests" class="btn" type="button">Check requests</button>
+          <div id="fm-requests-list" class="fm-requests-list"></div>
+          <span id="fm-requests-status" class="hint"></span>
+        </div>
+        <p class="hint">The admin secret only makes codes and approves requests. It is never baked into the app and never leaves this phone except in calls to your own Worker.</p>
+      </div>
+    </section>
   </main>
 
   <nav class="bottomnav" role="tablist" aria-label="Main navigation">
@@ -296,6 +312,7 @@
     <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico">🎯</span>Optimize</button>
     <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico">🌳</span>Tree</button>
     <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico">⚙</span>Tune</button>
+    <button class="btab" data-tab="admin" role="tab" aria-selected="false"><span class="btab-ico">🔑</span>Admin</button>
   </nav>
 
   <!-- FIRST MATE DRAWER -->

@@ -506,3 +506,8 @@ input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--
 .fm-request-row { display: flex; gap: .5rem; align-items: center; justify-content: space-between; border: 1px solid var(--gold-dim); border-radius: .5rem; padding: .45rem .6rem; }
 .fm-request-name { font-size: .85rem; }
 .fm-request-row .fm-code { font-size: 1rem; }
+.fm-admin-lock { display: flex; flex-direction: column; gap: .5rem; border: 1px solid var(--gold-dim); border-radius: .5rem; padding: .8rem; margin-bottom: .6rem; background: var(--bg); }
+.fm-admin-lock[hidden], .fm-admin-tools[hidden] { display: none; }
+.fm-admin-lock label { font-size: .82rem; color: var(--ink-dim); display: flex; flex-direction: column; gap: .25rem; }
+.fm-admin-lock input { min-height: 44px; }
+.fm-admin-tools { display: flex; flex-direction: column; gap: .6rem; }
