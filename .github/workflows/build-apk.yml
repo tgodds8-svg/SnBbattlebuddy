@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - uses: android-actions/setup-android@v3
+
       - name: Install dependencies
         run: npm install
 
@@ -35,4 +37,45 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: snb-battlebuddy-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  # Public flavor: same source, no admin UI at all. scripts/make-public.js
+  # strips every ADMIN-marked span and re-points the Capacitor config at
+  # com.luke.snbloadouts.public / "SnB Loadouts Public" so this APK
+  # installs side by side with the admin build. Runs on every push, on a
+  # fresh checkout, so the admin job above is untouched.
+  build-public:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Make public flavor (strip admin UI, public appId/label)
+        run: node scripts/make-public.js
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync web assets
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: cd android && ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snb-battlebuddy-public-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk

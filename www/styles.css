@@ -490,6 +490,7 @@ input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--
 .fm-settings { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
 .fm-settings label { font-size: .82rem; color: var(--ink-dim); display: flex; flex-direction: column; gap: .25rem; }
 .fm-settings input { min-height: 44px; }
+/* ADMIN:BEGIN */
 .fm-code-row { display: flex; gap: .5rem; align-items: center; }
 .fm-code-row[hidden] { display: none; }
 .fm-code { font-size: 1.25rem; font-weight: 800; color: var(--gold-bright); letter-spacing: .05em; }
@@ -511,3 +512,4 @@ input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--
 .fm-admin-lock label { font-size: .82rem; color: var(--ink-dim); display: flex; flex-direction: column; gap: .25rem; }
 .fm-admin-lock input { min-height: 44px; }
 .fm-admin-tools { display: flex; flex-direction: column; gap: .6rem; }
+/* ADMIN:END */

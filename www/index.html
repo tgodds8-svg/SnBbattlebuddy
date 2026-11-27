@@ -219,7 +219,7 @@
         <label>Personal EarthRuntime Key (BYOK — bypasses the Worker)<input id="fm-byok-key" type="password" placeholder="Leave blank to use the Worker" autocomplete="off" /></label>
         <button id="fm-save-settings" class="btn btn-primary">Save First Mate Settings</button>
         <span id="fm-settings-status" class="hint"></span>
-        <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. Admin tools (approving requests, making codes) live on the Admin tab, locked behind the admin secret.</p>
+        <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. <!-- ADMIN:BEGIN -->Admin tools (approving requests, making codes) live on the Admin tab, locked behind the admin secret.<!-- ADMIN:END --></p>
       </div>
 
       <h2>Seasonal Perks (Y3S2)</h2>
@@ -279,6 +279,7 @@
       </footer>
     </section>
 
+    <!-- ADMIN:BEGIN -->
     <!-- ==================== TAB 5: ADMIN (First Mate) ==================== -->
     <section id="tab-admin" class="tab-panel" role="tabpanel">
       <div class="sec-head">
@@ -305,6 +306,7 @@
         <p class="hint">The admin secret only makes codes and approves requests. It is never baked into the app and never leaves this phone except in calls to your own Worker.</p>
       </div>
     </section>
+    <!-- ADMIN:END -->
   </main>
 
   <nav class="bottomnav" role="tablist" aria-label="Main navigation">
@@ -312,7 +314,9 @@
     <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico">🎯</span>Optimize</button>
     <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico">🌳</span>Tree</button>
     <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico">⚙</span>Tune</button>
+    <!-- ADMIN:BEGIN -->
     <button class="btab" data-tab="admin" role="tab" aria-selected="false"><span class="btab-ico">🔑</span>Admin</button>
+    <!-- ADMIN:END -->
   </nav>
 
   <!-- FIRST MATE DRAWER -->

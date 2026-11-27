@@ -17,14 +17,14 @@
  * - First Mate Settings (Tune tab): Worker URL, Buddy Code, personal
  *   EarthRuntime key (BYOK). Stored by AiClient in localStorage; the key
  *   fields are password inputs and are never displayed back.
- * - Admin tab (its own bottom-nav tab): every admin tool lives there —
- *   the admin secret, the "Generate buddy code" button, and the access
- *   requests list with Approve buttons. The tab is locked until the admin
- *   secret is typed once (saved as snb.ai.adminKey, this phone only);
- *   unlocking proves the secret against the Worker before the tools show.
+ * - Owner tab (its own bottom-nav tab): every owner tool lives there —
+ *   the owner secret, the code-mint button, and the access requests list.
+ *   The tab is locked until the owner secret is typed once (saved on this
+ *   phone only); unlocking proves the secret against the Worker before
+ *   the tools show.
  * - Buddy access flow: with no code saved, the drawer shows a name +
  *   "Request access" panel instead of chat. The request goes to the
- *   Worker, Luke approves it on the Admin tab, and the code lands in the
+ *   Worker, Luke approves it from his app, and the code lands in the
  *   buddy's app by itself — First Mate then greets them once by name.
  *
  * It never saves a loadout, never calls the provider directly, and never
@@ -41,7 +41,7 @@ const FirstMateUI = {
     optimize: ['Optimize for the Kraken', 'Tune for La Peste', 'Help me survive'],
     tree: ['Auto-pick nodes for my weapons', 'Why these nodes?'],
     advanced: ['Compare this to a saved build', 'Give me the share code'],
-    admin: [],
+    /* ADMIN:BEGIN */ admin: [], /* ADMIN:END */
   },
 
   _el(id) { return document.getElementById(id); },
@@ -76,14 +76,14 @@ const FirstMateUI = {
       const url = this._el('fm-worker-url');
       const code = this._el('fm-buddy-code');
       const key = this._el('fm-byok-key');
-      const admin = this._el('fm-admin-key');
+      /* ADMIN:BEGIN */ const admin = this._el('fm-admin-key'); /* ADMIN:END */
       if (url) url.value = s.workerUrl || '';
       if (code) code.value = s.buddyCode || '';
       // Never display the stored keys back — leave the fields blank unless
       // the user types a new one. A blank key field on save keeps the stored
       // key.
       if (key) key.value = '';
-      if (admin) admin.value = '';
+      /* ADMIN:BEGIN */ if (admin) admin.value = ''; /* ADMIN:END */
     } catch (e) { /* settings just don't prefill */ }
   },
 
@@ -94,15 +94,15 @@ const FirstMateUI = {
       const url = this._el('fm-worker-url');
       const code = this._el('fm-buddy-code');
       const key = this._el('fm-byok-key');
-      const admin = this._el('fm-admin-key');
+      /* ADMIN:BEGIN */ const admin = this._el('fm-admin-key'); /* ADMIN:END */
       if (url) patch.workerUrl = url.value.trim();
       if (code) patch.buddyCode = code.value.trim();
       // Blank key fields = keep whatever is stored (see _prefillSettings).
       if (key && key.value.trim()) patch.byokKey = key.value.trim();
-      if (admin && admin.value.trim()) patch.adminKey = admin.value.trim();
+      /* ADMIN:BEGIN */ if (admin && admin.value.trim()) patch.adminKey = admin.value.trim(); /* ADMIN:END */
       AiClient.configure(patch);
       if (key) key.value = '';
-      if (admin) admin.value = '';
+      /* ADMIN:BEGIN */ if (admin) admin.value = ''; /* ADMIN:END */
       this._refreshStatus();
       const status = this._el('fm-settings-status');
       if (status) status.textContent = 'Saved. ' + this._statusText();
@@ -112,6 +112,7 @@ const FirstMateUI = {
     }
   },
 
+  /* ADMIN:BEGIN */
   /* -- Admin tab: locked until the admin secret is typed once -- */
 
   // Show the tools when a secret is already saved on this phone (typed
@@ -256,6 +257,7 @@ const FirstMateUI = {
       if (status) status.textContent = 'Copied.';
     } catch (e) { /* copy just didn't happen */ }
   },
+  /* ADMIN:END */
 
   /* -- access requests: buddy asks, Luke approves, code lands by itself -- */
 
@@ -344,6 +346,7 @@ const FirstMateUI = {
     if (status && !silent) status.textContent = "Still waiting — Luke hasn't approved it yet.";
   },
 
+  /* ADMIN:BEGIN */
   // Luke's side: list the waiting requests with an Approve button each.
   async _refreshRequests() {
     const list = this._el('fm-requests-list');
@@ -374,7 +377,9 @@ const FirstMateUI = {
       if (btn) btn.disabled = false;
     }
   },
+  /* ADMIN:END */
 
+  /* ADMIN:BEGIN */
   // Approve one request: the Worker mints the code and it lands in the
   // buddy's app by itself. Show the code next to the name so Luke can see
   // what went out.
@@ -400,6 +405,7 @@ const FirstMateUI = {
     }
     if (status) status.textContent = 'Approved — the code went to their app by itself.';
   },
+  /* ADMIN:END */
 
   /* -- chips -- */
 
@@ -421,7 +427,7 @@ const FirstMateUI = {
   _setTab(tab) {
     this._currentTab = tab || 'build';
     this._renderChips();
-    if (tab === 'admin') this._refreshAdminLock();
+    /* ADMIN:BEGIN */ if (tab === 'admin') this._refreshAdminLock(); /* ADMIN:END */
   },
 
   /* -- tree highlighting -- */
@@ -652,18 +658,22 @@ const FirstMateUI = {
     });
     const saveBtn = this._el('fm-save-settings');
     if (saveBtn) saveBtn.addEventListener('click', () => this._saveSettings());
+    /* ADMIN:BEGIN */
     const genBtn = this._el('fm-generate-code');
     if (genBtn) genBtn.addEventListener('click', () => this._generateCode());
     const copyBtn = this._el('fm-copy-code');
     if (copyBtn) copyBtn.addEventListener('click', () => this._copyCode());
+    /* ADMIN:END */
     const reqBtn = this._el('fm-request-access');
     if (reqBtn) reqBtn.addEventListener('click', () => this._requestAccess());
     const chkBtn = this._el('fm-check-access');
     if (chkBtn) chkBtn.addEventListener('click', () => this._checkAccess(false));
+    /* ADMIN:BEGIN */
     const reqsBtn = this._el('fm-check-requests');
     if (reqsBtn) reqsBtn.addEventListener('click', () => this._refreshRequests());
     const unlockBtn = this._el('fm-admin-unlock');
     if (unlockBtn) unlockBtn.addEventListener('click', () => this._unlockAdmin());
+    /* ADMIN:END */
     // Bottom-nav taps also change the tab — chips follow.
     document.querySelectorAll('.btab[data-tab]').forEach(b => {
       b.addEventListener('click', () => this._setTab(b.getAttribute('data-tab')));
