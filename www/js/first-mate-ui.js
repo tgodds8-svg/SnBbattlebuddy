@@ -1,0 +1,357 @@
+/* Shipbuilder First Mate — drawer UI (www/js/first-mate-ui.js).
+ *
+ * The slide-up bottom sheet the First Mate lives in. Accessible from every
+ * tab via the floating button; the bot can switch tabs and the drawer
+ * collapses so the change is visible underneath.
+ *
+ * What it does:
+ * - Sends chat through AiClient (Worker by default, BYOK when a personal key
+ *   is set) and renders the reply, the before/after Calc numbers, What-If
+ *   diff cards, failures and warnings — all from the adapter's result, so
+ *   nothing shown here is invented.
+ * - Quick-action chips per tab (Build / Optimize / Tree / Tune).
+ * - Tree node highlighting: when the bot picks mastery nodes, the picked
+ *   nodes get a gold outline on the Tree tab. The highlight survives
+ *   MasteryTree.render() (it re-renders the whole SVG) by re-applying after
+ *   every render.
+ * - First Mate Settings (Tune tab): Worker URL, Buddy Code, personal
+ *   EarthRuntime key (BYOK). Stored by AiClient in localStorage; the key
+ *   field is a password input and is never displayed back.
+ *
+ * It never saves a loadout, never calls the provider directly, and never
+ * touches the app's data — it only drives AiClient + the app's own render
+ * functions. Every global is typeof-guarded so a missing piece degrades to
+ * a plain message, never a crash.
+ */
+'use strict';
+
+const FirstMateUI = {
+  // Quick-action chips per tab (plan §3). Tapping one sends it as a message.
+  CHIPS: {
+    build: ['Fix my weak spots', 'Max DPS for this ship', 'Explain my current synergy'],
+    optimize: ['Optimize for the Kraken', 'Tune for La Peste', 'Help me survive'],
+    tree: ['Auto-pick nodes for my weapons', 'Why these nodes?'],
+    advanced: ['Compare this to a saved build', 'Give me the share code'],
+  },
+
+  _el(id) { return document.getElementById(id); },
+  _currentTab: 'build',
+  _highlightedKeys: [],
+  _busy: false,
+
+  _statusText() {
+    try {
+      if (typeof AiClient === 'undefined') return 'First Mate code not loaded.';
+      const s = AiClient.settings();
+      if (s.byokKey) return 'BYOK key set — direct to EarthRuntime, Worker cap skipped.';
+      if (s.workerUrl && s.buddyCode) return 'Worker ready — buddy code set.';
+      if (s.workerUrl) return 'Worker URL set — add your buddy code in Settings.';
+      return 'Not set up yet — add the Worker URL + buddy code in Tune → First Mate Settings.';
+    } catch (e) {
+      return 'Settings unavailable.';
+    }
+  },
+
+  _refreshStatus() {
+    const el = this._el('fm-status');
+    if (el) el.textContent = this._statusText();
+    const settingsStatus = this._el('fm-settings-status');
+    if (settingsStatus) settingsStatus.textContent = this._statusText();
+  },
+
+  _prefillSettings() {
+    try {
+      if (typeof AiClient === 'undefined') return;
+      const s = AiClient.settings();
+      const url = this._el('fm-worker-url');
+      const code = this._el('fm-buddy-code');
+      const key = this._el('fm-byok-key');
+      if (url) url.value = s.workerUrl || '';
+      if (code) code.value = s.buddyCode || '';
+      // Never display the stored key back — leave the field blank unless the
+      // user types a new one. A blank key field on save keeps the stored key.
+      if (key) key.value = '';
+    } catch (e) { /* settings just don't prefill */ }
+  },
+
+  _saveSettings() {
+    try {
+      if (typeof AiClient === 'undefined') return;
+      const patch = {};
+      const url = this._el('fm-worker-url');
+      const code = this._el('fm-buddy-code');
+      const key = this._el('fm-byok-key');
+      if (url) patch.workerUrl = url.value.trim();
+      if (code) patch.buddyCode = code.value.trim();
+      // Blank key field = keep whatever is stored (see _prefillSettings).
+      if (key && key.value.trim()) patch.byokKey = key.value.trim();
+      AiClient.configure(patch);
+      if (key) key.value = '';
+      this._refreshStatus();
+      const status = this._el('fm-settings-status');
+      if (status) status.textContent = 'Saved. ' + this._statusText();
+    } catch (e) {
+      const status = this._el('fm-settings-status');
+      if (status) status.textContent = 'Could not save settings.';
+    }
+  },
+
+  /* -- chips -- */
+
+  _renderChips() {
+    const wrap = this._el('fm-chips');
+    if (!wrap) return;
+    const chips = this.CHIPS[this._currentTab] || this.CHIPS.build;
+    wrap.innerHTML = '';
+    chips.forEach(text => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fm-chip';
+      b.textContent = text;
+      b.addEventListener('click', () => this.send(text));
+      wrap.appendChild(b);
+    });
+  },
+
+  _setTab(tab) {
+    this._currentTab = tab || 'build';
+    this._renderChips();
+  },
+
+  /* -- tree highlighting -- */
+
+  highlightNodes(keys) {
+    this._highlightedKeys = Array.isArray(keys) ? [...keys] : [];
+    const svg = this._el('tree-svg');
+    if (!svg) return;
+    svg.querySelectorAll('[data-key]').forEach(el => el.classList.remove('fm-picked'));
+    if (!this._highlightedKeys.length) return;
+    const wanted = new Set(this._highlightedKeys);
+    svg.querySelectorAll('[data-key]').forEach(el => {
+      if (wanted.has(el.getAttribute('data-key'))) el.classList.add('fm-picked');
+    });
+  },
+
+  // Re-apply the highlight after the tree re-renders (render() rebuilds the
+  // whole SVG, which wipes element classes).
+  _wrapTreeRender() {
+    try {
+      if (typeof MasteryTree === 'undefined' || !MasteryTree.render || MasteryTree.render._fmWrapped) return;
+      const original = MasteryTree.render.bind(MasteryTree);
+      const self = this;
+      const wrapped = function () {
+        const out = original();
+        self.highlightNodes(self._highlightedKeys);
+        return out;
+      };
+      wrapped._fmWrapped = true;
+      MasteryTree.render = wrapped;
+    } catch (e) { /* highlighting just won't survive re-renders */ }
+  },
+
+  // Keep the chips in sync when the app changes tab (bottom nav taps, the
+  // bot's switchTab, or any other caller).
+  _wrapSwitchTab() {
+    try {
+      if (typeof switchTab !== 'function' || switchTab._fmWrapped) return;
+      const original = switchTab;
+      const self = this;
+      const wrapped = function (name) {
+        const out = original(name);
+        self._setTab(name);
+        return out;
+      };
+      wrapped._fmWrapped = true;
+      window.switchTab = wrapped;
+    } catch (e) { /* chips just won't follow tab changes */ }
+  },
+
+  /* -- messages -- */
+
+  _bubble(text, cls) {
+    const wrap = this._el('fm-messages');
+    if (!wrap) return null;
+    const div = document.createElement('div');
+    div.className = 'fm-msg ' + (cls || 'mate');
+    div.textContent = text;
+    wrap.appendChild(div);
+    wrap.scrollTop = wrap.scrollHeight;
+    return div;
+  },
+
+  _fmt(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return '—';
+    return Math.round(n).toLocaleString('en-US');
+  },
+
+  _renderResult(result) {
+    if (!result) return;
+    const wrap = this._el('fm-messages');
+    if (!wrap) return;
+    const nums = result.numbers || {};
+    if (nums.before && nums.after) {
+      const before = nums.before.sustainedDps;
+      const after = nums.after.sustainedDps;
+      if (typeof before === 'number' && typeof after === 'number' && before !== after) {
+        const delta = after - before;
+        const sign = delta >= 0 ? '+' : '−';
+        this._bubble(
+          'DPS ' + this._fmt(before) + ' → ' + this._fmt(after) + ' (' + sign + this._fmt(Math.abs(delta)) + ') · Alpha ' +
+          this._fmt(nums.before.broadsideAlpha) + ' → ' + this._fmt(nums.after.broadsideAlpha),
+          'num'
+        );
+      }
+    }
+    if (result.savedDiff) this._renderDiffCard(result.savedDiff);
+    (result.failed || []).forEach(f => {
+      this._bubble("Couldn't do: " + (f.action || '?') + ' — ' + (f.error || 'failed'), 'err');
+    });
+    (result.warnings || []).forEach(w => this._bubble(w, 'warn'));
+  },
+
+  _renderDiffCard(cmp) {
+    const wrap = this._el('fm-messages');
+    if (!wrap || !cmp) return;
+    const card = document.createElement('div');
+    card.className = 'fm-diff';
+    const a = cmp.a || {};
+    const b = cmp.b || {};
+    const pct = (v) => (typeof v === 'number' ? (v >= 0 ? '+' : '') + v.toFixed(1) + '%' : '—');
+    const title = document.createElement('div');
+    title.className = 'fm-diff-title';
+    title.textContent = 'What-If: ' + (a.name || 'open build') + ' vs ' + (b.name || 'saved');
+    card.appendChild(title);
+    const rows = [
+      ['Sustained DPS', this._fmt(a.sustainedDps), this._fmt(b.sustainedDps), pct(cmp.sustainedDeltaPct)],
+      ['Broadside Alpha', this._fmt(a.broadsideAlpha), this._fmt(b.broadsideAlpha), pct(cmp.alphaDeltaPct)],
+    ];
+    rows.forEach(([label, av, bv, d]) => {
+      const row = document.createElement('div');
+      row.className = 'fm-diff-row';
+      row.innerHTML = '';
+      const l = document.createElement('span'); l.textContent = label;
+      const v = document.createElement('span'); v.textContent = av + ' → ' + bv;
+      const dd = document.createElement('strong'); dd.textContent = d;
+      row.append(l, v, dd);
+      card.appendChild(row);
+    });
+    wrap.appendChild(card);
+    wrap.scrollTop = wrap.scrollHeight;
+  },
+
+  /* -- drawer open/close -- */
+
+  open() {
+    const d = this._el('fm-drawer');
+    if (d) d.hidden = false;
+    const input = this._el('fm-input');
+    if (input) input.focus();
+  },
+
+  close() {
+    const d = this._el('fm-drawer');
+    if (d) d.hidden = true;
+  },
+
+  toggle() {
+    const d = this._el('fm-drawer');
+    if (!d) return;
+    if (d.hidden) this.open();
+    else this.close();
+  },
+
+  /* -- send -- */
+
+  async send(text) {
+    const raw = String(text || '').trim();
+    if (!raw || this._busy) return;
+    if (typeof AiClient === 'undefined') {
+      this._bubble('First Mate code is not loaded — the AI scripts did not load. Close and reopen the app.', 'err');
+      return;
+    }
+    this.open();
+    this._busy = true;
+    const input = this._el('fm-input');
+    const sendBtn = this._el('fm-send');
+    if (input) input.value = '';
+    if (sendBtn) sendBtn.disabled = true;
+    this._bubble(raw, 'user');
+    const thinking = this._bubble('…', 'mate thinking');
+    let out;
+    try {
+      out = await AiClient.send(raw);
+    } catch (e) {
+      out = { error: 'Something went wrong sending that. Try again.' };
+    }
+    if (thinking) thinking.remove();
+    if (out.error) {
+      this._bubble(out.error + ' (Offline answers still work for optimizer, swaps and numbers.)', 'err');
+      if (out.result) this._renderResult(out.result);
+    } else {
+      this._bubble(out.reply || '(No reply.)', 'mate');
+      if (out.result) {
+        this._renderResult(out.result);
+        // The bot picked mastery nodes: outline them on the Tree tab.
+        const picked = (out.result.applied || []).some(a => a.action === 'setMasteryNodes');
+        if (picked && typeof MasteryTree !== 'undefined' && MasteryTree.selectedKeys) {
+          try { this.highlightNodes(MasteryTree.selectedKeys()); } catch (e) { /* highlighting is best-effort */ }
+        }
+        // The bot switched tab: collapse the drawer so the change is visible.
+        const switched = (out.result.applied || []).some(a => a.action === 'switchTab');
+        if (switched) setTimeout(() => this.close(), 450);
+      }
+    }
+    this._busy = false;
+    if (sendBtn) sendBtn.disabled = false;
+    if (input) input.focus();
+  },
+
+  /* -- init -- */
+
+  init() {
+    const fab = this._el('fm-fab');
+    if (fab) fab.addEventListener('click', () => this.toggle());
+    const closeBtn = this._el('fm-close');
+    if (closeBtn) closeBtn.addEventListener('click', () => this.close());
+    const sendBtn = this._el('fm-send');
+    if (sendBtn) sendBtn.addEventListener('click', () => {
+      const input = this._el('fm-input');
+      if (input) this.send(input.value);
+    });
+    const input = this._el('fm-input');
+    if (input) {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); this.send(input.value); }
+      });
+    }
+    const newChat = this._el('fm-new-chat');
+    if (newChat) newChat.addEventListener('click', () => {
+      try { if (typeof AiClient !== 'undefined') AiClient.resetHistory(); } catch (e) { /* ignore */ }
+      const wrap = this._el('fm-messages');
+      if (wrap) wrap.innerHTML = '';
+      this._bubble('Fresh chat — history is in-memory only, so this starts clean.', 'mate');
+    });
+    const saveBtn = this._el('fm-save-settings');
+    if (saveBtn) saveBtn.addEventListener('click', () => this._saveSettings());
+    // Bottom-nav taps also change the tab — chips follow.
+    document.querySelectorAll('.btab[data-tab]').forEach(b => {
+      b.addEventListener('click', () => this._setTab(b.getAttribute('data-tab')));
+    });
+    this._wrapSwitchTab();
+    this._wrapTreeRender();
+    this._prefillSettings();
+    this._refreshStatus();
+    this._renderChips();
+    this._bubble('First Mate here. Tell me what to build, or tap a chip — I drive the app, and the numbers are always the app\'s own math.', 'mate');
+  },
+};
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => FirstMateUI.init());
+  } else {
+    FirstMateUI.init();
+  }
+}
+if (typeof window !== 'undefined') window.FirstMateUI = FirstMateUI;
+if (typeof module !== 'undefined' && module.exports) module.exports = { FirstMateUI };

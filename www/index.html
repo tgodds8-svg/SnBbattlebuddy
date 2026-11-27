@@ -212,6 +212,16 @@
         <div id="furniture-slots"></div>
       </div>
 
+      <h2>First Mate Settings</h2>
+      <div class="fm-settings">
+        <label>Worker URL<input id="fm-worker-url" type="url" placeholder="https://shipbuilder-first-mate.<you>.workers.dev" autocomplete="off" /></label>
+        <label>Buddy Code<input id="fm-buddy-code" type="text" placeholder="LUKE" autocomplete="off" /></label>
+        <label>Personal EarthRuntime Key (BYOK — bypasses the Worker)<input id="fm-byok-key" type="password" placeholder="Leave blank to use the Worker" autocomplete="off" /></label>
+        <button id="fm-save-settings" class="btn btn-primary">Save First Mate Settings</button>
+        <span id="fm-settings-status" class="hint"></span>
+        <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone.</p>
+      </div>
+
       <h2>Seasonal Perks (Y3S2)</h2>
       <div class="mastery-bar">
         <div class="points">Mastery Points: <strong id="mastery-used">0</strong> / 90</div>
@@ -277,6 +287,26 @@
     <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico">⚙</span>Tune</button>
   </nav>
 
+  <!-- FIRST MATE DRAWER -->
+  <button id="fm-fab" class="fm-fab" type="button" aria-label="Open First Mate chat">⚓ First Mate</button>
+  <section id="fm-drawer" class="fm-drawer" hidden aria-label="First Mate chat">
+    <div class="fm-head">
+      <h3>⚓ First Mate</h3>
+      <span id="fm-status" class="fm-status"></span>
+      <button id="fm-close" class="btn btn-sm" type="button" aria-label="Close First Mate chat">✕</button>
+    </div>
+    <div id="fm-chips" class="fm-chips"></div>
+    <div id="fm-messages" class="fm-messages"></div>
+    <div class="fm-input-row">
+      <input id="fm-input" type="text" placeholder="Ask your First Mate…" autocomplete="off" aria-label="Message First Mate" />
+      <button id="fm-send" class="btn btn-primary" type="button">Send</button>
+    </div>
+    <div class="fm-foot">
+      <button id="fm-new-chat" class="btn btn-sm" type="button">New chat</button>
+      <span class="hint">History stays in memory only — fresh every session.</span>
+    </div>
+  </section>
+
   <!-- PICKER MODAL -->
   <div id="picker-modal" class="modal" hidden>
     <div class="modal-sheet">
@@ -307,5 +337,9 @@
   <script src="js/tree.js"></script>
   <script src="js/icons.js"></script>
     <script src="js/app.js"></script>
+  <script src="js/ai-context.js"></script>
+  <script src="js/ai-fallback.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/first-mate-ui.js"></script>
 </body>
 </html>

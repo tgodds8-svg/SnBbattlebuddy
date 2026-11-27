@@ -19,6 +19,11 @@ const Optimizer = {
       archetypes: ['electric', 'explosive', 'flooding'],
       note: 'No published weakness data for the Maelstrom — optimizing for raw DPS with status coverage.',
     },
+    'kraken': {
+      name: 'Kraken', icon: '🐙',
+      archetypes: ['electric', 'explosive', 'flooding'],
+      note: 'No published weakness data for the Kraken — optimizing for raw DPS with status coverage, same as La Peste and Maelstrom.',
+    },
     'pvp': {
       name: 'PvP Helm Wager / Cutthroat', icon: '⚔️',
       archetypes: ['tearing', 'explosive', 'electric'],
@@ -194,13 +199,19 @@ const Optimizer = {
     return r.dps;
   },
 
-  pickWeapons(ship, archetype, ctx, objective, includeEstimated) {
+  // True when the item is on the user's exclusion list.
+  _isExcluded(item, exclude) {
+    return !!exclude && !!item && exclude.has((item.name || '').toLowerCase());
+  },
+
+  pickWeapons(ship, archetype, ctx, objective, includeEstimated, exclude) {
     const rangeM = (ctx.assumptions && ctx.assumptions.rangeM) || 300;
     const slots = DB.slotsForShip(ship);
     return slots.map(s => {
       let cands = DB.weaponsForSlot(s.position)
         .filter(w => (w.range_m || 9999) >= rangeM)
-        .filter(w => includeEstimated || !w.estimated);
+        .filter(w => includeEstimated || !w.estimated)
+        .filter(w => !this._isExcluded(w, exclude));
 
       if (archetype !== 'general') {
         const strict = cands.filter(w => Archetypes.weaponArchetypes(w).includes(archetype));
@@ -224,13 +235,14 @@ const Optimizer = {
     }).filter(Boolean);
   },
 
-  pickMajor(archetype) {
+  pickMajor(archetype, exclude) {
     const curated = this.CURATED_MAJORS[archetype];
     if (curated) {
       const item = DB.furnitureByName(curated);
-      if (item) return item;
+      if (item && !this._isExcluded(item, exclude)) return item;
     }
-    const cands = DB.furniture.filter(f => (f.tier || '').toLowerCase() === 'major');
+    const cands = DB.furniture.filter(f => (f.tier || '').toLowerCase() === 'major')
+      .filter(f => !this._isExcluded(f, exclude));
     const scored = cands.map(f => {
       const arch = Archetypes.furnitureArchetypes(f);
       const tmpl = Calc.templateFor(f.name);
@@ -243,8 +255,9 @@ const Optimizer = {
     return scored.length ? scored[0].item : null;
   },
 
-  pickMinors(weapons, archetype, count) {
-    const cands = DB.furniture.filter(f => (f.tier || '').toLowerCase() !== 'major');
+  pickMinors(weapons, archetype, count, exclude) {
+    const cands = DB.furniture.filter(f => (f.tier || '').toLowerCase() !== 'major')
+      .filter(f => !this._isExcluded(f, exclude));
     const scored = cands.map(f => {
       const tmpl = Calc.templateFor(f.name);
       let value = 0;
@@ -339,6 +352,10 @@ const Optimizer = {
     const ctx = this.scoreCtx(opts.mastery);
     if (opts.rangeM) ctx.assumptions.rangeM = opts.rangeM;
     const includeEstimated = !!opts.includeEstimated;
+    // "I don't have that" filter (plan §3, wired 2026-11-26): item names the
+    // user excluded. Threaded through every pick below — an excluded item can
+    // never come back as a weapon, major, minor, armor, or hardcoded fallback.
+    const exclude = new Set((opts.exclude || []).filter(x => typeof x === 'string').map(x => x.toLowerCase()));
 
     let archetypes = [...enemy.archetypes];
     if (objectiveId === 'survive') archetypes = ['support', ...archetypes];
@@ -348,24 +365,32 @@ const Optimizer = {
     const minorCount = Math.max(0, ((ship.furniture_slots && ship.furniture_slots.total) || 5) - 1);
 
     const results = archetypes.map(arch => {
-      const weaponPicks = this.pickWeapons(ship, arch, ctx, objectiveId, includeEstimated);
-      let major, minors, furnNote = null, armorPick = DB.armorByName('Leviathan') || DB.armorByName('Black Prince');
+      const weaponPicks = this.pickWeapons(ship, arch, ctx, objectiveId, includeEstimated, exclude);
+      let major, minors, furnNote = null;
+      let armorPick = DB.armorByName('Leviathan');
+      if (this._isExcluded(armorPick, exclude)) armorPick = DB.armorByName('Black Prince');
+      if (this._isExcluded(armorPick, exclude)) armorPick = null;
       if (objectiveId === 'survive') {
-        major = DB.furnitureByName('First Aid Station') || this.pickMajor('support');
-        minors = this.pickMinors(weaponPicks, 'support', minorCount);
-        armorPick = DB.armorByName('Ouroboros') || DB.armorByName('Living Bastion') || armorPick;
+        major = DB.furnitureByName('First Aid Station');
+        if (!major || this._isExcluded(major, exclude)) major = this.pickMajor('support', exclude);
+        minors = this.pickMinors(weaponPicks, 'support', minorCount, exclude);
+        const survArmor = DB.armorByName('Ouroboros');
+        const survArmor2 = DB.armorByName('Living Bastion');
+        armorPick = (!this._isExcluded(survArmor, exclude) && survArmor) ||
+          (!this._isExcluded(survArmor2, exclude) && survArmor2) || armorPick;
         furnNote = 'Survival furniture & armor prioritized: repair first, DPS second.';
       } else if (objectiveId === 'speed') {
-        major = DB.furnitureByName('War Drums') || this.pickMajor('general');
-        minors = this.pickMinors(weaponPicks, 'general', minorCount);
+        major = DB.furnitureByName('War Drums');
+        if (!major || this._isExcluded(major, exclude)) major = this.pickMajor('general', exclude);
+        minors = this.pickMinors(weaponPicks, 'general', minorCount, exclude);
         const ct = DB.furnitureByName('COUNTERTHRUST LOCKER');
-        if (ct && minors.length && !minors.some(m => m.item.name === ct.name)) {
+        if (ct && !this._isExcluded(ct, exclude) && minors.length && !minors.some(m => m.item.name === ct.name)) {
           minors[minors.length - 1] = { item: ct, value: 0, hits: [], hasTemplate: false };
         }
         furnNote = 'Speed furniture prioritized: mobility & ramming first.';
       } else {
-        major = this.pickMajor(arch);
-        minors = this.pickMinors(weaponPicks, arch, minorCount);
+        major = this.pickMajor(arch, exclude);
+        minors = this.pickMinors(weaponPicks, arch, minorCount, exclude);
       }
 
       const loadout = this.toLoadout(
