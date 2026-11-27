@@ -550,6 +550,10 @@ const AiClient = {
   LS_WORKER_URL: 'snb.ai.workerUrl',
   LS_BUDDY_CODE: 'snb.ai.buddyCode',
   LS_BYOK_KEY: 'snb.ai.byokKey',
+  // Baked-in default: buddies only type their buddy code. A saved URL in
+  // localStorage still wins over this — settings() only falls back to it
+  // when nothing is stored.
+  DEFAULT_WORKER_URL: 'https://shipbuilder-first-mate.leprestond.workers.dev',
   TIMEOUT_MS: 60000,
 
   // Chat history: in-memory only, fresh every load (plan §7 default).
@@ -565,7 +569,7 @@ const AiClient = {
 
   settings() {
     return {
-      workerUrl: this._storeGet(this.LS_WORKER_URL),
+      workerUrl: this._storeGet(this.LS_WORKER_URL) || this.DEFAULT_WORKER_URL,
       buddyCode: this._storeGet(this.LS_BUDDY_CODE),
       byokKey: this._storeGet(this.LS_BYOK_KEY),
     };
