@@ -46,7 +46,7 @@ jobs:
 
   # Public flavor: same source, no admin UI at all. scripts/make-public.js
   # strips every ADMIN-marked span and re-points the Capacitor config at
-  # com.luke.snbloadouts.public / "SnB Loadouts Public" so this APK
+  # com.luke.snbloadouts.buddy / "SnB Loadouts Public" so this APK
   # installs side by side with the admin build. Runs on every push, on a
   # fresh checkout, so the admin job above is untouched.
   build-public:

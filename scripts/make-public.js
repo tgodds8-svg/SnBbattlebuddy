@@ -10,7 +10,7 @@
  *     and `/* ADMIN:BEGIN *\/` / `/* ADMIN:END *\/` in JS/CSS. The admin
  *     build never runs this script, so it is untouched.
  *  2. Re-points capacitor.config.json at the public identity
- *     (com.luke.snbloadouts.public / "SnB Loadouts Public") so the public
+ *     (com.luke.snbloadouts.buddy / "SnB Loadouts Public") so the public
  *     APK installs side by side with the admin build.
  *
  * It fails loudly on unbalanced markers or on zero spans found — a public
@@ -27,7 +27,7 @@ const FILES = [
   'www/js/first-mate-ui.js',
   'www/styles.css',
 ];
-const PUBLIC_APP_ID = 'com.luke.snbloadouts.public';
+const PUBLIC_APP_ID = 'com.luke.snbloadouts.buddy';
 const PUBLIC_APP_NAME = 'SnB Loadouts Public';
 
 function stripSpans(text, rel, open, close) {
