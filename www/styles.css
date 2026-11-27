@@ -495,7 +495,29 @@ input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--
 .fm-settings { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
 .fm-settings label { font-size: .82rem; color: var(--ink-dim); display: flex; flex-direction: column; gap: .25rem; }
 .fm-settings input { min-height: 44px; }
-
+/* ADMIN:BEGIN */
+.fm-code-row { display: flex; gap: .5rem; align-items: center; }
+.fm-code-row[hidden] { display: none; }
+.fm-code { font-size: 1.25rem; font-weight: 800; color: var(--gold-bright); letter-spacing: .05em; }
+.fm-code-row .btn { flex: none; }
+#tree-svg [data-key].fm-picked { stroke: #ffd75e !important; stroke-width: 3 !important; }
+.fm-access { border: 1px solid var(--gold-dim); border-radius: .5rem; padding: .6rem; margin-bottom: .6rem; background: var(--bg); }
+.fm-access[hidden] { display: none; }
+.fm-access-text { margin: 0 0 .5rem; font-size: .85rem; }
+.fm-access-row { display: flex; gap: .5rem; align-items: center; margin-top: .4rem; }
+.fm-access-row input { flex: 1; min-height: 44px; }
+.fm-access-row .btn { flex: none; }
+.fm-requests { display: flex; flex-direction: column; gap: .5rem; border-top: 1px solid var(--gold-dim); padding-top: .6rem; }
+.fm-requests-list { display: flex; flex-direction: column; gap: .4rem; }
+.fm-request-row { display: flex; gap: .5rem; align-items: center; justify-content: space-between; border: 1px solid var(--gold-dim); border-radius: .5rem; padding: .45rem .6rem; }
+.fm-request-name { font-size: .85rem; }
+.fm-request-row .fm-code { font-size: 1rem; }
+.fm-admin-lock { display: flex; flex-direction: column; gap: .5rem; border: 1px solid var(--gold-dim); border-radius: .5rem; padding: .8rem; margin-bottom: .6rem; background: var(--bg); }
+.fm-admin-lock[hidden], .fm-admin-tools[hidden] { display: none; }
+.fm-admin-lock label { font-size: .82rem; color: var(--ink-dim); display: flex; flex-direction: column; gap: .25rem; }
+.fm-admin-lock input { min-height: 44px; }
+.fm-admin-tools { display: flex; flex-direction: column; gap: .6rem; }
+/* ADMIN:END */
 
 /* ---------- Tabular nums & live pill header ---------- */
 .tabnum, .dps-number, #pill-dps, #pill-alpha, #pill-armor, #qdps-total, #qdps-alpha { font-variant-numeric: tabular-nums; }
