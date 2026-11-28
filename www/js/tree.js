@@ -93,13 +93,22 @@ const MasteryTree = {
     const q = this.searchQuery.trim().toLowerCase();
     const parts = [];
 
+    // Astrolabe hub — the golden heart of the constellation (decorative,
+    // pointer-events off so it never blocks node taps).
+    parts.push(`<g pointer-events="none" opacity="0.9">` +
+      `<circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="#E8A825" stroke-width="1.5" opacity="0.5"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="110" fill="none" stroke="#E8A825" stroke-width="1" opacity="0.35"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="70" fill="rgba(232,168,37,0.08)" stroke="#E8A825" stroke-width="2"/>` +
+      `<path d="M ${cx} ${cy - 90} L ${cx + 14} ${cy - 14} L ${cx + 90} ${cy} L ${cx + 14} ${cy + 14} L ${cx} ${cy + 90} L ${cx - 14} ${cy + 14} L ${cx - 90} ${cy} L ${cx - 14} ${cy - 14} Z" fill="none" stroke="#E8A825" stroke-width="1.5" opacity="0.7"/>` +
+      `</g>`);
+
     // Draw prerequisite edges subtly for visual clarity
     this.nodes.forEach(n => {
       (n.requisite || []).forEach(reqKey => {
         const parent = this.byKey[reqKey];
         if (!parent) return;
         const activeEdge = this.selected.has(n.key) && this.selected.has(parent.key);
-        parts.push(`<line x1="${parent.position.x}" y1="${parent.position.y}" x2="${n.position.x}" y2="${n.position.y}" stroke="${activeEdge ? '#d8a94e' : '#1a2c44'}" stroke-width="${activeEdge ? 3 : 1.5}" />`);
+        parts.push(`<line x1="${parent.position.x}" y1="${parent.position.y}" x2="${n.position.x}" y2="${n.position.y}" stroke="${activeEdge ? '#E8A825' : '#1a2c44'}" stroke-width="${activeEdge ? 3 : 1.5}" />`);
       });
     });
 
@@ -112,10 +121,13 @@ const MasteryTree = {
 
       const r = isCenter ? 24 : (isKey ? 17 : 11);
       const fill = isSel ? this.clusterColor(n.name) : (isMatch ? '#3fd0c9' : '#16202e');
-      const stroke = isMatch ? '#3fd0c9' : (isSel ? '#ffffff' : '#6c7c94');
+      const stroke = isMatch ? '#3fd0c9' : (isSel ? '#E8A825' : '#6c7c94');
       const sw = isMatch ? 4 : 2;
       const tip = `${n.name} — ${n.effect || ''}`.replace(/"/g, '&quot;');
 
+      if (isSel && !isCenter) {
+        parts.push(`<circle cx="${n.position.x}" cy="${n.position.y}" r="${r + 6}" fill="none" stroke="#E8A825" stroke-width="1.5" opacity="0.55" pointer-events="none" />`);
+      }
       if (isCenter) {
         const x = n.position.x, y = n.position.y;
         parts.push(`<polygon points="${x},${y - r} ${x + r},${y} ${x},${y + r} ${x - r},${y}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" data-key="${n.key}"><title>${tip}</title></polygon>`);
@@ -132,11 +144,24 @@ const MasteryTree = {
         else this.selected.add(k);
         this.save();
         this.render();
+        this.showNodeCard(k);
         if (typeof refreshNumbers === 'function') refreshNumbers();
       });
     });
 
     this.updatePanel();
+  },
+
+  showNodeCard(key) {
+    const n = this.byKey[key];
+    const card = document.getElementById('tree-node-card');
+    if (!card || !n) return;
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    set('tree-node-name', n.name || key);
+    set('tree-node-effect', n.effect || '');
+    const sel = this.selected.has(key);
+    set('tree-node-meta', `${sel ? '● Selected' : '○ Not selected'} · Cost ${n.cost || 1} pt${(n.cost || 1) > 1 ? 's' : ''} · ${n.role === 'seasonalPerk' ? 'Seasonal Perk' : n.role === 'keyBuff' ? 'Key Buff' : 'Node'}${n.group ? ' · Group ' + n.group : ''}`);
+    card.hidden = false;
   },
 
   updatePanel() {
@@ -215,9 +240,15 @@ const MasteryTree = {
     const btnClear = document.getElementById('btn-tree-clear');
     const btnZoomIn = document.getElementById('btn-tree-zoom-in');
     const btnZoomOut = document.getElementById('btn-tree-zoom-out');
-    const btnZoomReset = document.getElementById('btn-tree-zoom-reset');
+    const btnZoomReset = document.getElementById('btn-tree-reset');
     const searchInp = document.getElementById('tree-search');
-    const syncChk = document.getElementById('tree-sync-dps');
+    const syncChk = document.getElementById('tree-apply-dps');
+    const nodeClose = document.getElementById('tree-node-close');
+
+    if (nodeClose) nodeClose.addEventListener('click', () => {
+      const card = document.getElementById('tree-node-card');
+      if (card) card.hidden = true;
+    });
 
     if (btnOpt) btnOpt.addEventListener('click', () => {
       this.selected = new Set(this.presetKeys());

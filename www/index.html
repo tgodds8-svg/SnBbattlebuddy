@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#08111c" />
-  <title>SnB Loadouts — Skull &amp; Bones Naval Arsenal</title>
+  <title>SnB Loadouts — Ship Loadout &amp; Mastery Planner</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -23,6 +23,7 @@
           <p class="subtitle">Ship Loadout &amp; Mastery Planner</p>
         </div>
       </div>
+      <button id="btn-ship-picker" class="ship-picker-btn" type="button" title="Open My Fleet"><span id="ship-picker-name">Choose a ship ▾</span></button>
       <div class="live-pill-row" id="header-live-pill" hidden>
         <span class="live-pill"><span class="pill-lbl">DPS</span><strong id="pill-dps" class="tabnum">0</strong><span id="pill-dps-delta" class="delta-badge" hidden></span></span>
         <span class="live-pill"><span class="pill-lbl">BROADSIDE</span><strong id="pill-alpha" class="tabnum">0</strong></span>
@@ -32,7 +33,7 @@
   </header>
 
   <main id="main">
-    <!-- ==================== TAB 1: BUILD ==================== -->
+    <!-- ==================== TAB 1: SHIP LOADOUT ==================== -->
     <section id="tab-build" class="tab-panel active" role="tabpanel">
       <div id="onboard-card" class="onboard" hidden>
         <div class="onboard-top">
@@ -40,33 +41,30 @@
           <button id="onboard-dismiss" class="btn btn-sm">Dismiss</button>
         </div>
         <ol>
-          <li><strong>Select a Hull</strong> — Pick your ship class below.</li>
+          <li><strong>Select a Hull</strong> — Pick your ship from My Fleet.</li>
           <li><strong>Arm &amp; Plate</strong> — Tap any deck slot or hull armor to equip or quick-swap.</li>
-          <li><strong>Inspect Telemetry</strong> — Live sustained DPS, broadside alpha, and resistances update automatically.</li>
+          <li><strong>Inspect Ship Details</strong> — Live sustained DPS, broadside alpha, and resistances update automatically.</li>
         </ol>
       </div>
 
       <nav class="steps" aria-label="Build steps">
-        <button class="step active" data-step="step-1"><span class="step-num">1</span>Hull</button>
+        <button class="step active" data-step="step-1"><span class="step-num">1</span>Fleet</button>
         <button class="step" data-step="step-2"><span class="step-num">2</span>Arsenal</button>
-        <button class="step" data-step="step-3"><span class="step-num">3</span>Telemetry</button>
+        <button class="step" data-step="step-3"><span class="step-num">3</span>Ship Details</button>
       </nav>
 
-      <div id="build-status" class="status-bar" hidden></div>
-
-      <!-- STEP 1: SHIP HULL -->
+      <!-- STEP 1: MY FLEET — ACTIVE SHIP -->
       <div id="step-1" class="build-block">
         <div class="sec-head">
           <h2>My Fleet — Active Ship</h2>
-          <span class="hint">Select your warship class</span>
+          <span class="hint">Your warship, ready for battle</span>
         </div>
-        <div class="search-row">
-          <input id="ship-search" type="search" placeholder="Search vessels…" aria-label="Search vessels" />
-          <select id="ship-class-filter" aria-label="Filter by ship class">
-            <option value="">All Classes</option>
-          </select>
+        <div id="build-status" class="status-bar" hidden></div>
+        <div id="build-no-ship" class="empty-state">
+          <p>No warship selected yet — open My Fleet and pick your hull.</p>
+          <button id="btn-goto-ships" class="btn btn-primary">Choose a Ship</button>
         </div>
-        <div id="ship-list" class="card-grid"></div>
+        <button id="btn-change-ship" class="btn btn-primary full-btn" type="button">⚓ Change Ship — Open My Fleet</button>
       </div>
 
       <!-- STEP 2: WEAPONS & ARMOR -->
@@ -78,18 +76,13 @@
             <button id="btn-share-build" class="btn btn-sm" title="Copy shareable build code">⎘ Share Code</button>
           </div>
         </div>
-        <div id="build-no-ship" class="empty-state">
-          <p>Select a warship above to unlock its gun decks and armor mount.</p>
-          <button id="btn-goto-ships" class="btn btn-primary">Choose a Ship</button>
-        </div>
-        <div id="armor-slot-wrap"><div id="armor-slot-box"></div></div>
         <div id="weapon-slots"></div>
       </div>
 
-      <!-- STEP 3: LIVE TELEMETRY -->
+      <!-- STEP 3: SHIP DETAILS -->
       <div id="step-3" class="build-block">
         <div class="sec-head">
-          <h2>Ship Details &amp; Damage</h2>
+          <h2>Ship Details</h2>
           <span class="hint">Hull, Brace &amp; Broadside</span>
         </div>
         <div id="qdps-empty" class="empty-state">
@@ -109,9 +102,11 @@
             </div>
             <div id="defense-strip" class="defense-strip"></div>
           </div>
-          <p class="honesty">Armor mitigation curves are unpublished by Ubisoft — treat absolute DPS as an estimate and use <strong>Compare</strong> in the Tune tab for armor-independent rankings.</p>
+          <span id="qdps-tree-pill" class="tree-pill" hidden></span>
+          <div id="ship-details-matrix"></div>
+          <p class="honesty">Armor mitigation curves are unpublished by Ubisoft — treat absolute DPS as an estimate and use <strong>Compare</strong> in the Loadouts tab for armor-independent rankings.</p>
           <div id="qdps-breakdown"></div>
-          <button id="btn-goto-tune" class="btn btn-primary">⚙ Tune Furniture, Mastery &amp; Stacking</button>
+          <button id="btn-goto-tune" class="btn btn-primary">⚙ Furniture, Mastery &amp; Stacking</button>
         </div>
       </div>
 
@@ -125,10 +120,10 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: OPTIMIZE ==================== -->
+    <!-- ==================== TAB 2: AUTO-BUILD ==================== -->
     <section id="tab-optimize" class="tab-panel" role="tabpanel">
       <div class="sec-head">
-        <h2>🎯 Tactical Optimizer</h2>
+        <h2>Auto-Build</h2>
         <span class="hint">Scenario-driven recommendations</span>
       </div>
       <div class="notice">Choose your hull, target profile, and combat goal. The engine evaluates every valid weapon and furniture combination using verified game data.</div>
@@ -153,11 +148,11 @@
       <div id="opt-presets"></div>
     </section>
 
-    <!-- ==================== TAB 3: MASTERY TREE ==================== -->
+    <!-- ==================== TAB 3: SEASONAL MASTERY ==================== -->
     <section id="tab-tree" class="tab-panel" role="tabpanel">
       <div class="sec-head">
-        <h2>🌳 Y3S2 Mastery Tree</h2>
-        <span class="hint">565 Nodes · 90 Pt Cap</span>
+        <h2>Seasonal Mastery</h2>
+        <span class="hint">Seasonal Journey · Y3S2 · 565 Nodes</span>
       </div>
       <div class="tree-controls">
         <button id="btn-tree-optimum" class="btn btn-primary btn-sm">Load Optimum (80)</button>
@@ -175,6 +170,11 @@
         <input id="tree-search" type="search" placeholder="Highlight node name…" style="max-width:210px;min-height:38px;padding:.35rem .6rem;font-size:.85rem;" />
       </div>
       <div id="tree-error" class="notice" hidden>Unable to load mastery tree data.</div>
+      <div id="tree-node-card" class="node-card" hidden>
+        <div class="node-card-head"><strong id="tree-node-name"></strong><button id="tree-node-close" class="btn btn-sm" type="button" aria-label="Close node details">✕</button></div>
+        <div id="tree-node-effect" class="node-card-effect"></div>
+        <div id="tree-node-meta" class="node-card-meta"></div>
+      </div>
       <div class="tree-wrap" id="tree-wrap">
         <svg id="tree-svg" viewBox="-2500 -2400 5000 4800" role="img" aria-label="Seasonal Mastery Tree"></svg>
       </div>
@@ -191,10 +191,10 @@
       <div id="tree-selected-list"></div>
     </section>
 
-    <!-- ==================== TAB 4: TUNE & COMPARE ==================== -->
+    <!-- ==================== TAB 4: LOADOUTS & TUNE ==================== -->
     <section id="tab-advanced" class="tab-panel" role="tabpanel">
       <h2>Saved Loadouts &amp; Sharing</h2>
-      <div id="adv-no-loadout" class="notice">Select a ship in the <strong>Loadout</strong> tab to save, share, or equip furniture.</div>
+      <div id="adv-no-loadout" class="notice">Select a ship in the <strong>Ship</strong> tab to save, share, or equip furniture.</div>
       <div id="adv-loadout" hidden>
         <div class="loadout-header">
           <input id="loadout-name" type="text" placeholder="Loadout name…" aria-label="Loadout name" />
@@ -312,10 +312,10 @@
   </main>
 
   <nav class="bottomnav" role="tablist" aria-label="Main navigation">
-    <button class="btab active" data-tab="build" role="tab" aria-selected="true"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 Q10 17 17 13 L15 16 Q10 18 5 16Z"/><path d="M9 12 L9 5 L15 11Z"/></svg></span>Loadout</button>
+    <button class="btab active" data-tab="build" role="tab" aria-selected="true"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 Q10 17 17 13 L15 16 Q10 18 5 16Z"/><path d="M9 12 L9 5 L15 11Z"/></svg></span>Ship</button>
     <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="10" y1="3" x2="10" y2="1"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="3" y1="10" x2="1" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg></span>Auto-Build</button>
     <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="4" r="2.5"/><circle cx="4" cy="14" r="2.5"/><circle cx="16" cy="14" r="2.5"/><line x1="10" y1="6.5" x2="10" y2="10"/><line x1="10" y1="10" x2="4" y2="11.5"/><line x1="10" y1="10" x2="16" y2="11.5"/></svg></span>Mastery</button>
-    <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg></span>Details</button>
+    <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg></span>Loadouts</button>
     <!-- ADMIN:BEGIN -->
     <button class="btab" data-tab="admin" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L4 5 V10 C4 14 6.5 17 10 18 C13.5 17 16 14 16 10 V5 Z"/><polyline points="7.5,10 9.5,12 13,8"/></svg></span>Admin</button>
     <!-- ADMIN:END -->
@@ -351,6 +351,31 @@
       <span class="hint">History stays in memory only — fresh every session.</span>
     </div>
   </section>
+
+  <!-- MY FLEET MODAL -->
+  <div id="fleet-modal" class="modal" hidden>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>⚓ My Fleet</h3>
+        <button id="fleet-close" class="btn" type="button" aria-label="Close My Fleet">✕</button>
+      </div>
+      <div class="fleet-filters">
+        <div id="fleet-size-filter" class="size-tabs" role="tablist" aria-label="Filter by size">
+          <button class="size-tab active" data-size="" type="button">All</button>
+          <button class="size-tab" data-size="large" type="button">Large</button>
+          <button class="size-tab" data-size="medium" type="button">Medium</button>
+          <button class="size-tab" data-size="small" type="button">Small</button>
+        </div>
+        <div class="search-row">
+          <input id="ship-search" type="search" placeholder="Search vessels…" aria-label="Search vessels" />
+          <select id="ship-class-filter" aria-label="Filter by ship class">
+            <option value="">All Classes</option>
+          </select>
+        </div>
+      </div>
+      <div id="ship-list" class="card-grid fleet-grid"></div>
+    </div>
+  </div>
 
   <!-- PICKER MODAL -->
   <div id="picker-modal" class="modal" hidden>

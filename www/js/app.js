@@ -68,7 +68,7 @@ document.querySelectorAll('.step').forEach(st => st.addEventListener('click', ()
   if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }));
 
-$('btn-goto-ships')?.addEventListener('click', () => document.querySelector('[data-step="step-1"]')?.click());
+$('btn-goto-ships')?.addEventListener('click', () => { if (typeof openFleet === 'function') openFleet(); });
 $('btn-goto-tune')?.addEventListener('click', () => switchTab('advanced'));
 $('onboard-dismiss')?.addEventListener('click', () => {
   $('onboard-card').hidden = true;
@@ -130,8 +130,9 @@ function readAssumptions() {
 
 function buildCtx() {
   readAssumptions();
-  const treeBridge = (typeof Tree !== 'undefined' && Tree.getSelected)
-    ? { includeTree: Tree.isApplied(), treeKeys: Tree.getSelected() }
+  const syncOn = $('tree-apply-dps') ? $('tree-apply-dps').checked : true;
+  const treeBridge = (typeof MasteryTree !== 'undefined' && MasteryTree.selectedKeys && syncOn)
+    ? { includeTree: true, treeKeys: MasteryTree.selectedKeys() }
     : { includeTree: false, treeKeys: [] };
   return {
     stacking: S.stacking || Calc.defaultStacking(),
@@ -143,7 +144,7 @@ function buildCtx() {
 }
 
 /* ---------------- step 1: ships ---------------- */
-function renderShips(filter = '', cls = '') {
+function renderShips(filter = '', cls = '', size = '') {
   const list = $('ship-list');
   if (!list) return;
   const classes = [...new Set(DB.ships.map(s => s.class).filter(Boolean))].sort();
@@ -157,17 +158,19 @@ function renderShips(filter = '', cls = '') {
     });
   }
   list.innerHTML = '';
+  const sizeLabel = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   DB.ships
     .filter(s => s.playable !== false)
     .filter(s => !filter || s.name.toLowerCase().includes(filter.toLowerCase()))
     .filter(s => !cls || s.class === cls)
+    .filter(s => !size || (size === 'small' ? (s.size === 'small' || s.size === 'extra-small') : s.size === size))
     .forEach(s => {
       const d = document.createElement('div');
       d.className = 'card' + (S.loadout && S.loadout.shipName === s.name ? ' selected' : '');
       const guns = DB.slotsForShip(s).length;
       d.innerHTML = `<div class="card-top"><span class="card-ico ship-ico-wrap">${shipVisual(s)}</span>
         <div><h3>${esc(s.name)} ${itemBadge(s)}</h3>
-        <div class="meta">${esc(s.class || '')}${s.role ? ' · ' + esc(s.role) : ''}</div></div></div>
+        <div class="meta">${esc(s.class || '')}${s.size ? ' · ' + esc(sizeLabel(s.size)) : ''}${s.role ? ' · ' + esc(s.role) : ''}</div></div></div>
         <div class="stats">
           <span class="stat">Hull <b>${s.hull ? fmt(s.hull) : '—'}</b></span>
           <span class="stat">Speed <b>${s.speed_kn != null ? s.speed_kn + ' kn' : '—'}</b></span>
@@ -181,12 +184,35 @@ function renderShips(filter = '', cls = '') {
 function selectShip(name) {
   S.loadout = newLoadout(name);
   ensureMinorSlots();
-  renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '');
+  renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '', _fleetSize);
   renderBuildAll();
+  closeFleet();
   document.querySelector('[data-step="step-2"]')?.click();
 }
-$('ship-search')?.addEventListener('input', e => renderShips(e.target.value, $('ship-class-filter')?.value || ''));
-$('ship-class-filter')?.addEventListener('change', e => renderShips($('ship-search')?.value || '', e.target.value));
+$('ship-search')?.addEventListener('input', e => renderShips(e.target.value, $('ship-class-filter')?.value || '', _fleetSize));
+$('ship-class-filter')?.addEventListener('change', e => renderShips($('ship-search')?.value || '', e.target.value, _fleetSize));
+
+/* ---------------- My Fleet modal ---------------- */
+let _fleetSize = '';
+function openFleet() {
+  renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '', _fleetSize);
+  const m = $('fleet-modal');
+  if (m) m.hidden = false;
+}
+function closeFleet() {
+  const m = $('fleet-modal');
+  if (m) m.hidden = true;
+}
+$('btn-change-ship')?.addEventListener('click', openFleet);
+$('btn-ship-picker')?.addEventListener('click', openFleet);
+$('fleet-close')?.addEventListener('click', closeFleet);
+$('fleet-modal')?.addEventListener('click', e => { if (e.target === $('fleet-modal')) closeFleet(); });
+document.querySelectorAll('#fleet-size-filter .size-tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#fleet-size-filter .size-tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  _fleetSize = b.dataset.size || '';
+  renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '', _fleetSize);
+}));
 
 /* ---------------- templates ---------------- */
 function renderTemplates() {
@@ -230,7 +256,7 @@ function loadTemplate(t) {
   }
   S.loadout = L;
   ensureMinorSlots();
-  renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '');
+  renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '', _fleetSize);
   switchTab('build');
   document.querySelector('[data-step="step-2"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -295,7 +321,7 @@ function renderArmorSlot() {
   if (!S.loadout) return;
   const ar = S.loadout.armor;
   const d = document.createElement('div');
-  d.className = 'slot ' + (ar ? 'filled ' + rarityCls(ar) : '');
+  d.className = 'slot armor-slot ' + (ar ? 'filled ' + rarityCls(ar) : '');
   const mit = ar && ar.damage_mitigation
     ? Object.entries(ar.damage_mitigation).filter(([, v]) => v != null).map(([k, v]) => `${k} ${v}%`).join(' · ')
     : '';
@@ -346,11 +372,6 @@ function renderWeaponSlots() {
   if (!has) return;
   ensureMinorSlots();
 
-  // Rebuild armor-slot-box so renderArmorSlot always finds it
-  const armorWrap = $('armor-slot-wrap');
-  if (armorWrap) armorWrap.innerHTML = '<div id="armor-slot-box"></div>';
-  renderArmorSlot();
-
   // Group slots by deck position
   const byPos = {};
   S.loadout.weaponSlots.forEach((slot, i) => {
@@ -361,6 +382,14 @@ function renderWeaponSlots() {
   const deck = document.createElement('div');
   deck.className = 'ship-deck';
   const dI = typeof Icons !== 'undefined' && Icons.dirIcon ? Icons.dirIcon.bind(Icons) : () => '';
+
+  // Hull Armor joins the grid as the first loadout cell (its box is
+  // rebuilt by renderArmorSlot below, so the id stays live).
+  const armorZone = document.createElement('div');
+  armorZone.className = 'deck-zone deck-zone-armor';
+  armorZone.id = 'armor-slot-wrap';
+  armorZone.innerHTML = `<div class="deck-zone-label">🛡️ Hull Armor</div><div id="armor-slot-box"></div>`;
+  deck.appendChild(armorZone);
 
   function addZone(pos, labelText, dir) {
     const entries = byPos[pos];
@@ -383,7 +412,7 @@ function renderWeaponSlots() {
   const stbdE = byPos['broadside_starboard'] || [];
   if (portE.length || stbdE.length) {
     const midZone = document.createElement('div');
-    midZone.className = 'deck-zone';
+    midZone.className = 'deck-zone deck-zone-wide';
     midZone.innerHTML = `<div class="deck-zone-label">${dI('port')} Broadsides ${dI('starboard')}</div>`;
     const bs = document.createElement('div');
     bs.className = 'deck-broadside';
@@ -411,6 +440,7 @@ function renderWeaponSlots() {
   });
 
   box.appendChild(deck);
+  renderArmorSlot();
 }
 
 /* Quick-swap: mirror port weapon onto starboard (and vice versa) */
@@ -576,6 +606,48 @@ function renderQuickDps() {
     $('qdps-tree-pill').textContent = `+${r.treeActiveCount} tree nodes active`;
   }
 
+  // Ship Details matrix: core stats + per-position damage breakdown
+  // (all numbers come from Calc/DB — nothing invented here).
+  const mx = $('ship-details-matrix');
+  if (mx && S.loadout) {
+    const ship = DB.shipByName(S.loadout.shipName);
+    const surv = Calc.armorSummary ? Calc.armorSummary(ship, S.loadout.armor, S.loadout.furniture) : null;
+    const byPos = {};
+    r.weapons.forEach(w => {
+      const p = (w.position || '').toLowerCase();
+      const key = p.startsWith('broadside_port') ? 'port' : p.startsWith('broadside_starboard') ? 'starboard' : p;
+      byPos[key] = byPos[key] || { dps: 0, volley: 0, status: 0 };
+      byPos[key].dps += w.dps || 0;
+      byPos[key].volley += w.volleyDamage || 0;
+      byPos[key].status += w.statusDps || 0;
+    });
+    const cols = ['bow', 'port', 'starboard', 'stern', 'auxiliary'];
+    const colLabel = { bow: 'Bow', port: 'Port', starboard: 'Stbd', stern: 'Stern', auxiliary: 'Aux' };
+    const cell = (c, k) => (byPos[c] && byPos[c][k]) ? fmt(byPos[c][k]) : '—';
+    const mit = surv && surv.mitigation ? Object.entries(surv.mitigation).filter(([, v]) => v != null) : [];
+    const perks = (ship && ship.ship_perks || []).map(p => esc(p.name)).filter(Boolean).join(' · ');
+    mx.innerHTML = `
+      <div class="sd-head">
+        <span class="sd-ship-ico">${shipVisual(ship)}</span>
+        <div><strong>${esc(S.loadout.shipName)}</strong>
+        <div class="meta">${esc(ship ? (ship.class || '') : '')}${ship && ship.size ? ' · ' + esc(ship.size[0].toUpperCase() + ship.size.slice(1)) : ''}${ship && ship.role ? ' · ' + esc(ship.role) : ''}${perks ? ' · ' + perks : ''}</div></div>
+      </div>
+      <div class="sd-core">
+        <div class="sd-stat"><span>Hull Health</span><b>${surv && surv.totalHull ? fmt(surv.totalHull) : '—'}</b></div>
+        <div class="sd-stat"><span>Brace Strength</span><b>${ship && ship.brace ? fmt(ship.brace) : '—'}</b></div>
+        <div class="sd-stat"><span>Armor</span><b>${surv && surv.totalArmor ? fmt(surv.totalArmor) : '—'}</b></div>
+        <div class="sd-stat"><span>Speed</span><b>${ship && ship.speed_kn != null ? ship.speed_kn + ' kn' : '—'}</b></div>
+        <div class="sd-stat"><span>Turning</span><b>${ship && ship.turning != null ? fmt(ship.turning) : '—'}</b></div>
+      </div>
+      <div class="ref-table"><table class="sd-table">
+        <tr><th></th>${cols.map(c => `<th>${colLabel[c]}</th>`).join('')}</tr>
+        <tr><td><strong>DPS</strong></td>${cols.map(c => `<td class="num">${cell(c, 'dps')}</td>`).join('')}</tr>
+        <tr><td><strong>Volley</strong></td>${cols.map(c => `<td class="num">${cell(c, 'volley')}</td>`).join('')}</tr>
+        <tr><td><strong>Status DPS</strong></td>${cols.map(c => `<td class="num">${cell(c, 'status')}</td>`).join('')}</tr>
+      </table></div>
+      ${mit.length ? `<div class="mit-chips">${mit.map(([k, v]) => `<span class="mit-chip">${esc(k)} ${v}%</span>`).join('')}</div>` : ''}`;
+  }
+
   const box = $('qdps-breakdown');
   box.innerHTML = '';
   r.weapons.forEach(w => {
@@ -599,9 +671,11 @@ function renderQuickDps() {
 function renderStatusBar() {
   const bar = $('build-status');
   const pill = $('header-live-pill');
+  const pickerName = $('ship-picker-name');
   if (!S.loadout) {
     if (bar) bar.hidden = true;
     if (pill) pill.hidden = true;
+    if (pickerName) pickerName.textContent = 'Choose a ship ▾';
     return;
   }
   const ship = DB.shipByName(S.loadout.shipName);
@@ -610,10 +684,11 @@ function renderStatusBar() {
   const total = S.loadout.weaponSlots.length;
   const r = quickResult();
 
+  if (pickerName) pickerName.textContent = S.loadout.shipName + ' ▾';
   if (bar) {
     bar.hidden = false;
     bar.innerHTML = `<span class="ship-ico">${shipVisual(ship)}</span>
-      <span><strong>${esc(S.loadout.shipName)}</strong> · ${n}/${total} guns${surv && surv.totalArmor ? ' · 🛡️ ' + fmt(surv.totalArmor) : ''}</span>
+      <span><strong>${esc(S.loadout.shipName)}</strong> · ${esc(ship.class || '')}${ship.size ? ' · ' + esc(ship.size[0].toUpperCase() + ship.size.slice(1)) : ''}${ship.role ? ' · ' + esc(ship.role) : ''} · ${n}/${total} guns${surv && surv.totalArmor ? ' · 🛡️ ' + fmt(surv.totalArmor) : ''}</span>
       ${r ? `<span class="live-dps">${fmt(r.sustainedDps)} dps</span>` : ''}`;
   }
   if (pill) {
@@ -709,11 +784,12 @@ function renderFurniture() {
   if ($('loadout-name')) $('loadout-name').value = L.name || '';
   ensureMinorSlots();
   $('minor-slot-count').value = L.minorSlots;
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
   L.furniture.forEach((f, i) => {
     const it = f.item;
     const d = document.createElement('div');
-    d.className = 'slot' + (it ? ' filled' : '');
-    d.innerHTML = `<span class="slot-pos">${f.kind === 'major' ? '★ Major' : 'Minor'}</span>
+    d.className = 'slot' + (it ? ' filled' : '') + (f.kind === 'major' ? ' furn-major' : ' furn-minor');
+    d.innerHTML = `<span class="slot-pos">${ROMAN[i] || (i + 1)} · ${f.kind === 'major' ? '★ Major' : 'Minor'}</span>
       <span class="slot-name">${it ? esc(it.name) + ' ' + itemBadge(it) : '<span style="color:var(--ink-dim)">Tap to pick furniture</span>'}
       ${it ? `<span class="slot-sub">${esc((it.perk_text || '').slice(0, 90))}…</span>` : ''}</span>
       ${it ? '<span class="slot-edit">tune</span>' : ''}`;
@@ -1042,5 +1118,5 @@ const OptimizerUI = {
   renderBuildAll();
   renderReference();
   renderAdvanced();
-  if (typeof Tree !== 'undefined' && Tree.init) Tree.init();
+  if (typeof MasteryTree !== 'undefined' && MasteryTree.init) MasteryTree.init();
 })();
