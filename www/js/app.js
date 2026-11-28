@@ -168,9 +168,17 @@ function renderShips(filter = '', cls = '', size = '') {
       const d = document.createElement('div');
       d.className = 'card' + (S.loadout && S.loadout.shipName === s.name ? ' selected' : '');
       const guns = DB.slotsForShip(s).length;
+      // Meta line: class · size · role, with case-insensitive dedupe so a ship
+      // whose class repeats its size (e.g. Garuda: class "Medium", size "medium")
+      // doesn't render the same word twice.
+      const metaParts = [];
+      [s.class || '', s.size ? sizeLabel(s.size) : '', s.role || ''].forEach(p => {
+        const t = String(p).trim();
+        if (t && !metaParts.some(x => x.toLowerCase() === t.toLowerCase())) metaParts.push(t);
+      });
       d.innerHTML = `<div class="card-top"><span class="card-ico ship-ico-wrap">${shipVisual(s)}</span>
         <div><h3>${esc(s.name)} ${itemBadge(s)}</h3>
-        <div class="meta">${esc(s.class || '')}${s.size ? ' · ' + esc(sizeLabel(s.size)) : ''}${s.role ? ' · ' + esc(s.role) : ''}</div></div></div>
+        <div class="meta">${esc(metaParts.join(' · '))}</div></div></div>
         <div class="stats">
           <span class="stat">Hull <b>${s.hull ? fmt(s.hull) : '—'}</b></span>
           <span class="stat">Speed <b>${s.speed_kn != null ? s.speed_kn + ' kn' : '—'}</b></span>
@@ -687,8 +695,14 @@ function renderStatusBar() {
   if (pickerName) pickerName.textContent = S.loadout.shipName + ' ▾';
   if (bar) {
     bar.hidden = false;
+    // Same case-insensitive dedupe as the fleet cards (Garuda: class "Medium" == size "medium").
+    const barParts = [];
+    [ship.class || '', ship.size ? ship.size[0].toUpperCase() + ship.size.slice(1) : '', ship.role || ''].forEach(p => {
+      const t = String(p).trim();
+      if (t && !barParts.some(x => x.toLowerCase() === t.toLowerCase())) barParts.push(t);
+    });
     bar.innerHTML = `<span class="ship-ico">${shipVisual(ship)}</span>
-      <span><strong>${esc(S.loadout.shipName)}</strong> · ${esc(ship.class || '')}${ship.size ? ' · ' + esc(ship.size[0].toUpperCase() + ship.size.slice(1)) : ''}${ship.role ? ' · ' + esc(ship.role) : ''} · ${n}/${total} guns${surv && surv.totalArmor ? ' · 🛡️ ' + fmt(surv.totalArmor) : ''}</span>
+      <span><strong>${esc(S.loadout.shipName)}</strong> · ${esc(barParts.join(' · '))} · ${n}/${total} guns${surv && surv.totalArmor ? ' · 🛡️ ' + fmt(surv.totalArmor) : ''}</span>
       ${r ? `<span class="live-dps">${fmt(r.sustainedDps)} dps</span>` : ''}`;
   }
   if (pill) {

@@ -107,6 +107,10 @@ body {
 #fleet-modal #ship-list {
   flex: 1; min-height: 0; overflow-y: auto;
   grid-template-columns: 1fr 1fr; gap: .5rem;
+  /* Rows must size to the tallest card's full content. Plain `auto` rows
+   * sized to the header line only (43px), so the subtitle spilled 30-70px
+   * below each card and the next row painted over it. */
+  grid-auto-rows: min-content;
   border: 1px solid var(--line); border-radius: 12px; padding: .55rem;
   background: rgba(10, 13, 18, 0.7);
 }
@@ -516,7 +520,7 @@ input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--
 .node-card-head strong { color: var(--gold-bright); font-size: 1rem; }
 .node-card-effect { font-size: .88rem; color: var(--ink); margin-top: .35rem; }
 .node-card-meta { font-size: .78rem; color: var(--ink-dim); margin-top: .4rem; }
-#tree-svg { display: block; width: 100%; min-width: 620px; height: auto; touch-action: manipulation; transform-origin: 0 0; }
+#tree-svg { display: block; width: 100%; min-width: 620px; height: auto; touch-action: none; transform-origin: 0 0; }
 #tree-svg [data-key] { cursor: pointer; }
 #tree-center, #tree-math, #tree-selected-list { font-size: .88rem; line-height: 1.5; margin-bottom: .8rem; }
 
@@ -601,6 +605,7 @@ input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--
 /* ---------- Tabular nums & live pill header ---------- */
 .tabnum, .dps-number, #pill-dps, #pill-alpha, #pill-armor, #qdps-total, #qdps-alpha { font-variant-numeric: tabular-nums; }
 .live-pill-row { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.live-pill-row[hidden] { display: none; }
 .live-pill {
   display: inline-flex; align-items: center; gap: .25rem;
   background: rgba(13,24,40,0.85); border: 1px solid var(--gold-dim);

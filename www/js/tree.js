@@ -20,6 +20,14 @@ const MasteryTree = {
   center: { '10': 'batteringForce', '30': 'weaknessFinder', '50': 'stormblazeOrder' },
   zoom: 1,
   searchQuery: '',
+  // View state for pinch/pan: null = centered on the map. Gestures and the
+  // +/−/Reset buttons all read/write the same zoom + view, so they stay in sync.
+  view: null,
+  _bounds: null,
+  _pointers: null,
+  _dragging: false,
+  _pinched: false,
+  _suppressClick: false,
 
   clusterColor(name) {
     if (name === 'Reactive Compounds') return '#ff8c42';
@@ -70,6 +78,177 @@ const MasteryTree = {
     return m ? { label: m[1], value: parseInt(m[2], 10) } : null;
   },
 
+  // Current viewBox from zoom + pan center (map center when view is null).
+  _viewBox() {
+    const b = this._bounds;
+    if (!b) return null;
+    const w = b.baseW / this.zoom;
+    const h = b.baseH / this.zoom;
+    const cx = this.view ? this.view.cx : b.cx;
+    const cy = this.view ? this.view.cy : b.cy;
+    return { x: cx - w / 2, y: cy - h / 2, w, h };
+  },
+
+  // Apply zoom/pan to the SVG without rebuilding the nodes (cheap, used
+  // during gestures and by the zoom buttons).
+  applyView() {
+    const svg = document.getElementById('tree-svg');
+    const vb = this._viewBox();
+    if (!svg || !vb) return;
+    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  },
+
+  resetView() {
+    this.zoom = 1;
+    this.view = null;
+    this.applyView();
+  },
+
+  // Screen point -> SVG coords under the current viewBox.
+  _screenToSvg(clientX, clientY) {
+    const svg = document.getElementById('tree-svg');
+    const vb = this._viewBox();
+    if (!svg || !vb) return null;
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return {
+      x: vb.x + (clientX - r.left) * vb.w / r.width,
+      y: vb.y + (clientY - r.top) * vb.h / r.height,
+      rect: r
+    };
+  },
+
+  _clampView() {
+    const b = this._bounds;
+    if (!b || !this.view) return;
+    this.view.cx = Math.min(b.cx + b.baseW, Math.max(b.cx - b.baseW, this.view.cx));
+    this.view.cy = Math.min(b.cy + b.baseH, Math.max(b.cy - b.baseH, this.view.cy));
+  },
+
+  // Pinch to zoom (toward the pinch center) + drag to pan, with tap
+  // detection so node taps still select. Pointer Events cover touch + mouse.
+  bindGestures() {
+    const svg = document.getElementById('tree-svg');
+    if (!svg || svg._gesturesBound) return;
+    svg._gesturesBound = true;
+    const TAP_PX = 8;
+    const self = this;
+    let pointers = new Map(); // pointerId -> {x, y}
+    let downPos = null; // {x, y} of the single-pointer start
+    let pinch = null; // {startDist, startMid, startZoom, startView}
+
+    const midOf = () => {
+      const pts = Array.from(pointers.values());
+      return { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    };
+    const distOf = () => {
+      const pts = Array.from(pointers.values());
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    };
+    const armClickGuard = () => {
+      self._suppressClick = true;
+      setTimeout(() => { self._suppressClick = false; }, 350);
+    };
+
+    svg.addEventListener('pointerdown', e => {
+      if (!self._bounds || !self.nodes.length) return;
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        // Second finger down: switch from pan to pinch.
+        const mid = midOf();
+        pinch = {
+          startDist: Math.max(distOf(), 1),
+          startMid: mid,
+          startZoom: self.zoom,
+          startView: self.view ? { ...self.view } : { cx: self._bounds.cx, cy: self._bounds.cy }
+        };
+        self._dragging = false;
+        downPos = null;
+      } else if (pointers.size === 1) {
+        downPos = { x: e.clientX, y: e.clientY };
+        self._dragging = false;
+      }
+    });
+
+    svg.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId) || !self._bounds) return;
+      const prev = pointers.get(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2 && pinch) {
+        self._pinched = true;
+        const mid = midOf();
+        const d = Math.max(distOf(), 1);
+        // SVG point under the pinch midpoint, under the OLD viewBox.
+        const p = self._screenToSvg(mid.x, mid.y);
+        if (!p) return;
+        const newZoom = Math.min(3.5, Math.max(0.75, +(pinch.startZoom * d / pinch.startDist).toFixed(3)));
+        self.zoom = newZoom;
+        // Keep p under the same screen point at the new zoom.
+        const w2 = self._bounds.baseW / newZoom;
+        const h2 = self._bounds.baseH / newZoom;
+        const r = p.rect;
+        const cx2 = p.x - (mid.x - r.left - r.width / 2) * (w2 / r.width);
+        const cy2 = p.y - (mid.y - r.top - r.height / 2) * (h2 / r.height);
+        self.view = { cx: cx2, cy: cy2 };
+        self._clampView();
+        self.applyView();
+      } else if (pointers.size === 1 && downPos) {
+        const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        if (moved > TAP_PX) self._dragging = true;
+        if (self._dragging) {
+          const vb = self._viewBox();
+          const r = svg.getBoundingClientRect();
+          if (!vb || !r.width) return;
+          const dxSvg = (e.clientX - prev.x) * vb.w / r.width;
+          const dySvg = (e.clientY - prev.y) * vb.h / r.height;
+          const cur = self.view ? { ...self.view } : { cx: self._bounds.cx, cy: self._bounds.cy };
+          self.view = { cx: cur.cx - dxSvg, cy: cur.cy - dySvg };
+          self._clampView();
+          self.applyView();
+        }
+      }
+    });
+
+    const endPointer = e => {
+      if (!pointers.has(e.pointerId)) return;
+      const wasPinch = pointers.size === 2;
+      pointers.delete(e.pointerId);
+      if (wasPinch) {
+        // Pinch over: the lifted finger's click must not select a node.
+        armClickGuard();
+        pinch = null;
+        self._pinched = false;
+        // Remaining finger becomes a fresh pan baseline (no jump).
+        const rest = Array.from(pointers.values())[0];
+        if (rest) downPos = { x: rest.x, y: rest.y };
+        self._dragging = false;
+      } else if (pointers.size === 0) {
+        if (self._dragging) armClickGuard();
+        downPos = null;
+        self._dragging = false;
+      }
+    };
+    svg.addEventListener('pointerup', endPointer);
+    svg.addEventListener('pointercancel', e => {
+      pointers.delete(e.pointerId);
+      pinch = null;
+      downPos = null;
+      self._dragging = false;
+      self._pinched = false;
+    });
+
+    // Capture-phase click guard: a pointerup that ended a drag/pinch must not
+    // toggle a node. Runs before the nodes' own click handlers.
+    svg.addEventListener('click', e => {
+      if (self._suppressClick) {
+        e.stopPropagation();
+        e.preventDefault();
+        self._suppressClick = false;
+      }
+    }, true);
+  },
+
   render() {
     const svg = document.getElementById('tree-svg');
     if (!svg || !this.nodes.length) return;
@@ -83,12 +262,11 @@ const MasteryTree = {
 
     const baseW = maxX - minX;
     const baseH = maxY - minY;
-    const w = baseW / this.zoom;
-    const h = baseH / this.zoom;
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
+    this._bounds = { minX, maxX, minY, maxY, baseW, baseH, cx, cy };
 
-    svg.setAttribute('viewBox', `${cx - w / 2} ${cy - h / 2} ${w} ${h}`);
+    this.applyView();
 
     const q = this.searchQuery.trim().toLowerCase();
     const parts = [];
@@ -271,8 +449,7 @@ const MasteryTree = {
       this.render();
     });
     if (btnZoomReset) btnZoomReset.addEventListener('click', () => {
-      this.zoom = 1;
-      this.render();
+      this.resetView();
     });
     if (searchInp) searchInp.addEventListener('input', e => {
       this.searchQuery = e.target.value;
@@ -285,6 +462,7 @@ const MasteryTree = {
 
   async init() {
     this.bindControls();
+    this.bindGestures();
     this.loadSaved();
 
     const applyTreeData = (d) => {
