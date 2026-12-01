@@ -555,7 +555,11 @@ const FirstMateUI = {
 
   open() {
     const d = this._el('fm-drawer');
-    if (d) d.hidden = false;
+    if (d) {
+      if (d._closeTimer) { clearTimeout(d._closeTimer); d._closeTimer = null; }
+      d.classList.remove('is-closing');
+      d.hidden = false;
+    }
     this._refreshAccess();
     const input = this._el('fm-input');
     if (input) input.focus();
@@ -563,7 +567,10 @@ const FirstMateUI = {
 
   close() {
     const d = this._el('fm-drawer');
-    if (d) d.hidden = true;
+    if (!d || d.hidden) return;
+    if (d._closeTimer) { clearTimeout(d._closeTimer); d._closeTimer = null; }
+    d.classList.add('is-closing');
+    d._closeTimer = setTimeout(() => { d.hidden = true; d.classList.remove('is-closing'); d._closeTimer = null; }, 140);
   },
 
   toggle() {

@@ -4,7 +4,7 @@
 const S = {
   loadout: null,
   buffs: {},
-  mastery: { relentlessForce: false, weaknessFinder: false, firepowerOrder: false },
+  mastery: { batteringForce: false, relentlessForce: false, weaknessFinder: false, firepowerOrder: false },
   stacking: null,
   assumptions: {
     rangeM: 300,
@@ -16,7 +16,7 @@ const S = {
   },
 };
 
-const MASTERY_COSTS = { relentlessForce: 10, weaknessFinder: 30, firepowerOrder: 50 };
+const MASTERY_COSTS = { batteringForce: 10, relentlessForce: 10, weaknessFinder: 30, firepowerOrder: 50 };
 const LS_KEY = 'snb-loadouts-v1';
 const ONBOARD_KEY = 'snb-v2-onboarded';
 let _lastDps = null;
@@ -24,6 +24,23 @@ let _lastDps = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => (n == null ? '—' : Number(n).toLocaleString());
+
+/* Sheet close animation (pinned spec: 140ms close, ease-out, no bounce).
+ * hideSheet adds .is-closing (CSS runs the 140ms slide/fade), then hides.
+ * showSheet cancels a pending close so a fast reopen never strands the
+ * sheet hidden. Same helpers serve fleet / picker / weapon modals. */
+function showSheet(el) {
+  if (!el) return;
+  if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+  el.classList.remove('is-closing');
+  el.hidden = false;
+}
+function hideSheet(el) {
+  if (!el || el.hidden) return;
+  if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+  el.classList.add('is-closing');
+  el._closeTimer = setTimeout(() => { el.hidden = true; el.classList.remove('is-closing'); el._closeTimer = null; }, 140);
+}
 
 function itemBadge(item) {
   if (typeof Icons !== 'undefined' && Icons.verifiedBadge) return Icons.verifiedBadge(item);
@@ -204,12 +221,10 @@ $('ship-class-filter')?.addEventListener('change', e => renderShips($('ship-sear
 let _fleetSize = '';
 function openFleet() {
   renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '', _fleetSize);
-  const m = $('fleet-modal');
-  if (m) m.hidden = false;
+  showSheet($('fleet-modal'));
 }
 function closeFleet() {
-  const m = $('fleet-modal');
-  if (m) m.hidden = true;
+  hideSheet($('fleet-modal'));
 }
 $('btn-change-ship')?.addEventListener('click', openFleet);
 $('btn-ship-picker')?.addEventListener('click', openFleet);
@@ -306,9 +321,9 @@ function openPicker(title, items, renderFn, onPick, showClear, groupFn) {
   };
   $('picker-search').oninput = e => draw(e.target.value);
   draw('');
-  $('picker-modal').hidden = false;
+  showSheet($('picker-modal'));
 }
-function closePicker() { $('picker-modal').hidden = true; }
+function closePicker() { hideSheet($('picker-modal')); }
 $('picker-close')?.addEventListener('click', closePicker);
 $('picker-modal')?.addEventListener('click', e => { if (e.target === $('picker-modal')) closePicker(); });
 
@@ -583,13 +598,13 @@ ${(w.status_effects || []).map(s => 'Status: ' + (typeof s === 'string' ? s : s.
       value: +r.querySelectorAll('input')[0].value || 0,
       appliesTo: r.querySelectorAll('input')[1].value || 'all',
     })).filter(m => m.value);
-    $('weapon-modal').hidden = true;
+    hideSheet($('weapon-modal'));
     refreshNumbers();
   });
-  $('weapon-modal').hidden = false;
+  showSheet($('weapon-modal'));
 }
-$('weapon-close')?.addEventListener('click', () => $('weapon-modal').hidden = true);
-$('weapon-modal')?.addEventListener('click', e => { if (e.target === $('weapon-modal')) $('weapon-modal').hidden = true; });
+$('weapon-close')?.addEventListener('click', () => hideSheet($('weapon-modal')));
+$('weapon-modal')?.addEventListener('click', e => { if (e.target === $('weapon-modal')) hideSheet($('weapon-modal')); });
 
 /* ---------------- step 3: live damage & survivability ---------------- */
 function quickResult() {
@@ -609,6 +624,8 @@ function renderQuickDps() {
 
   $('qdps-total').textContent = fmt(r.sustainedDps);
   $('qdps-alpha').textContent = fmt(r.broadsideAlpha);
+  if ($('qdps-stock')) $('qdps-stock').textContent = fmt(r.stockSustainedDps);
+  if ($('qdps-peak')) $('qdps-peak').textContent = fmt(r.peakAlpha);
   if ($('qdps-tree-pill')) {
     $('qdps-tree-pill').hidden = !r.treeActiveCount;
     $('qdps-tree-pill').textContent = `+${r.treeActiveCount} tree nodes active`;
@@ -852,10 +869,10 @@ function openFurnitureEditor(fIdx) {
       value: +r.querySelectorAll('input')[0].value || 0,
       appliesTo: r.querySelectorAll('input')[1].value || 'all',
     })).filter(m => m.value);
-    $('weapon-modal').hidden = true;
+    hideSheet($('weapon-modal'));
     refreshNumbers();
   });
-  $('weapon-modal').hidden = false;
+  showSheet($('weapon-modal'));
 }
 
 function renderBuffs() {
@@ -876,6 +893,7 @@ function renderBuffs() {
 }
 
 const MASTERY_PERKS = [
+  { key: 'batteringForce', name: 'Battering Force', unlock: 10, desc: 'Ram or Crew Attack: 5 Impetus, max 10 stacks. +50% weapon damage & +50% repair for 10s.' },
   { key: 'relentlessForce', name: 'Relentless Force', unlock: 10, desc: 'Generate 1 Impetus per 8 weapon hits (32 for demi-cannons), max 10 stacks. +15% weapon damage & +15% repair for 5s.' },
   { key: 'weaknessFinder', name: 'Weakness Finder', unlock: 30, desc: 'Generating Impetus: 20% chance to convert any shot into a weakpoint hit for 5s.' },
   { key: 'firepowerOrder', name: 'Firepower Order', unlock: 50, desc: 'At 10 Impetus, fire an auxiliary weapon to consume all 10: every hit becomes a weakpoint hit for 8s.' },
@@ -903,6 +921,9 @@ function renderMastery() {
         return;
       }
       S.mastery[p.key] = e.target.checked;
+      // T10 picks are mutually exclusive in the tree: Battering or Relentless, never both.
+      if (e.target.checked && p.key === 'batteringForce') S.mastery.relentlessForce = false;
+      if (e.target.checked && p.key === 'relentlessForce') S.mastery.batteringForce = false;
       renderMastery();
       refreshNumbers();
     });
@@ -1059,6 +1080,7 @@ const OptimizerUI = {
   run() {
     const out = Optimizer.optimize($('opt-ship').value, $('opt-enemy').value, $('opt-objective').value, {
       mastery: {
+        batteringForce: $('opt-m-battering').checked,
         relentlessForce: $('opt-m-relentless').checked,
         weaknessFinder: $('opt-m-weakness').checked,
         firepowerOrder: $('opt-m-firepower').checked,
