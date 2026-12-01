@@ -34,6 +34,17 @@ const Calc = {
     'copper fastening station': [
       { pool: 'secondaryDamage', value: 0.12, appliesTo: 'status:electric', note: '+12% electric secondary damage' },
     ],
+    /* Fixed 2026-12-01: these three were inverted in furniture.json ("Reduces").
+       They INCREASE secondary damage by 12% and max range by 8% (range not modeled). */
+    'devils concoction': [
+      { pool: 'secondaryDamage', value: 0.12, appliesTo: 'status:burning', note: '+12% burning secondary damage' },
+    ],
+    'expanding corkscrew station': [
+      { pool: 'secondaryDamage', value: 0.12, appliesTo: 'status:flooding', note: '+12% flooding secondary damage' },
+    ],
+    'high-velocity kegs': [
+      { pool: 'secondaryDamage', value: 0.12, appliesTo: 'status:piercing', note: '+12% piercing secondary damage' },
+    ],
     'ramrod workshop': [
       { pool: 'reload', value: 0.07, appliesTo: 'broadside', note: '-7% broadside reload' },
       { pool: 'secondaryDamage', value: 0.07, appliesTo: 'broadside', note: '+7% broadside secondary damage' },
@@ -154,8 +165,10 @@ const Calc = {
     return wtype.includes(t) || wfam.includes(t) || (wtype && t.includes(wtype));
   },
 
-  /* Convert selected Mastery Tree nodes into structured Calc modifiers. */
-  treeModifiers(selectedKeys) {
+  /* Convert selected Mastery Tree nodes into structured Calc modifiers.
+     peak=true: evaluate at MAX Impetus stacks (15 with Battle Tempo) — only
+     Heavy Bombardment's max-stack bonus lives here; everything else is the same. */
+  treeModifiers(selectedKeys, peak) {
     if (!selectedKeys || !selectedKeys.length || typeof DB === 'undefined') return [];
     const byKey = {};
     DB.masteryNodes().forEach(n => { byKey[n.key] = n; });
@@ -238,6 +251,10 @@ const Calc = {
         case 'Reactive Compounds':
           mods.push({ pool: 'secondaryDamage', value: 0.20, appliesTo: 'all', src: 'Tree: Reactive Compounds' });
           break;
+        case 'Heavy Bombardment':
+          // +20% secondary only at MAX Impetus stacks (15 with Battle Tempo) — peak only.
+          if (peak) mods.push({ pool: 'secondaryDamage', value: 0.20, appliesTo: 'all', src: 'Tree: Heavy Bombardment (max Impetus stacks)' });
+          break;
       }
     });
     return mods;
@@ -307,6 +324,14 @@ const Calc = {
       const uptime = ctx.assumptions.impetusUptime != null ? ctx.assumptions.impetusUptime : 0.5;
       pushMod('weaponDamage', 0.15 * uptime);
       notes.push('Relentless Force @ ' + Math.round(uptime * 100) + '% uptime (estimated)');
+      estimated = true;
+    }
+    if (ctx.mastery && ctx.mastery.batteringForce) {
+      // T10 alternative to Relentless Force (mutually exclusive in the tree;
+      // the UI enforces one or the other — if both flags are ever set, both apply).
+      const uptime = ctx.assumptions.impetusUptime != null ? ctx.assumptions.impetusUptime : 0.5;
+      pushMod('weaponDamage', 0.50 * uptime);
+      notes.push('Battering Force @ ' + Math.round(uptime * 100) + '% uptime (estimated)');
       estimated = true;
     }
     (ctx.buffMods || []).forEach(m => {
@@ -397,22 +422,65 @@ const Calc = {
       }
     });
 
-    const treeMods = (ctx.includeTree && ctx.treeKeys) ? this.treeModifiers(ctx.treeKeys) : [];
+    const treeMods = (ctx.includeTree && ctx.treeKeys) ? this.treeModifiers(ctx.treeKeys, false) : [];
     const fullCtx = { ...ctx, furnitureMods, treeMods };
 
-    const weapons = (loadout.weaponSlots || [])
-      .filter(s => s.weapon)
-      .map(s => this.weaponDps(s, fullCtx));
+    const slots = (loadout.weaponSlots || []).filter(s => s.weapon);
+    const weapons = slots.map(s => this.weaponDps(s, fullCtx));
 
     const sustained = weapons.reduce((a, w) => a + w.dps, 0);
     const alpha = weapons
       .filter(w => w.position.toLowerCase().startsWith('broadside'))
       .reduce((a, w) => a + w.volleyDamage, 0);
 
+    /* Stock Sustained DPS / Stock Alpha: pure base numbers — damage_per_shot
+       and reload only. No furniture, tree, mastery, ascension, weakpoint or
+       range effects. This is the "what does the gun do naked" figure, so buffed
+       numbers can never inflate it. */
+    const stockNotes = [];
+    const stock = slots.map(s => {
+      const w = s.weapon;
+      const base = w.damage_per_shot || 0;
+      const reload = w.reload_time_s || 6;
+      if (w.damage_per_shot == null) stockNotes.push(w.name + ': base damage unpublished — stock DPS excludes it');
+      if (!w.reload_time_s) stockNotes.push(w.name + ': reload unpublished — stock DPS assumes 6s');
+      const shots = s.shotsPerVolley || 1;
+      return { position: s.position, dps: (base * shots) / Math.max(0.1, reload), alpha: base * shots };
+    });
+    const stockSustainedDps = Math.round(stock.reduce((a, s) => a + s.dps, 0));
+    const stockAlpha = Math.round(stock
+      .filter(s => (s.position || '').toLowerCase().startsWith('broadside'))
+      .reduce((a, s) => a + s.alpha, 0));
+
+    /* Peak Buffed Alpha: the broadside volley with everything firing at once —
+       Impetus generating (Battering/Relentless + Weakness Finder live, uptime 100%),
+       Firepower Order window if picked, max Impetus stacks (15 with Battle Tempo,
+       so Heavy Bombardment's +20% secondary applies), point-blank range (no
+       demi-cannon falloff). Stormblaze Order's burst (150% max hull) is AoE, not
+       volley damage, and is NOT included. */
+    const peakTreeMods = (ctx.includeTree && ctx.treeKeys) ? this.treeModifiers(ctx.treeKeys, true) : [];
+    const peakCtx = {
+      ...fullCtx,
+      treeMods: peakTreeMods,
+      assumptions: { ...(fullCtx.assumptions || {}), impetusUptime: 1, firepowerOrderUptime: 1, rangeM: 120 },
+    };
+    const peakAlpha = Math.round(slots
+      .map(s => this.weaponDps(s, peakCtx))
+      .filter(w => w.position.toLowerCase().startsWith('broadside'))
+      .reduce((a, w) => a + w.volleyDamage, 0));
+
     return {
       weapons,
       sustainedDps: Math.round(sustained),
       broadsideAlpha: Math.round(alpha),
+      stockSustainedDps,
+      stockAlpha,
+      peakAlpha,
+      stockNotes,
+      peakNotes: [
+        'Peak assumes Impetus generating, Firepower window if picked, max stacks (15 with Battle Tempo), point-blank range.',
+        'Stormblaze Order burst (150% max hull) not included.',
+      ],
       estimated: weapons.some(w => w.estimated),
       unparsedFurniture: unparsed,
       treeActiveCount: treeMods.length,
