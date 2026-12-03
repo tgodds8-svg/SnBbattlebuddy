@@ -71,11 +71,14 @@ const AiFallback = {
     return 'dps';
   },
 
-  // "i don't have X" / "i don't own X" — split on " and " / commas.
+  // "i don't have X" / "i don't own X" — split on " and " / " or " / commas.
+  // The capture class includes '.' so "St. Elmo's Chains" survives intact.
+  // ('or' is a split word only — putting it in the match tail would cut the
+  // capture short at the first "or" and lose the items after it.)
   _excludesIn(text) {
-    const m = this._lower(text).match(/don'?t (?:have|own) ([a-z0-9 '’\-,\/]+?)(?:,| and | optimize| build| tune|$)/);
+    const m = this._lower(text).match(/don'?t (?:have|own) ([a-z0-9 '’\-,\/.]+?)(?:,| and | optimize| build| tune|$)/);
     if (!m) return [];
-    return m[1].split(/,|\band\b/).map(s => s.trim()).filter(Boolean).slice(0, 5);
+    return m[1].split(/,|\band\b|\bor\b/).map(s => s.trim()).filter(Boolean).slice(0, 5);
   },
 
   answer(text) {
@@ -225,10 +228,11 @@ const AiFallback = {
           if (weapon) {
             const w = DB.weaponByName(weapon);
             const perk = (w.perks && w.perks[0]) || '';
+            const statusNames = (w.status_effects || []).map(s => (typeof s === 'string' ? s : (s && (s.effect || s.name)) || '')).filter(Boolean);
             return {
               reply: weapon + ' — ' + (w.type || 'weapon') + ', ' + (w.damage_per_shot || '?') + ' damage per shot, ' +
                 (w.reload_time_s || '?') + 's reload' +
-                (w.status_effects && w.status_effects.length ? ', status: ' + w.status_effects.join(', ') : '') + '.' +
+                (statusNames.length ? ', status: ' + statusNames.join(', ') : '') + '.' +
                 (perk ? ' ' + perk : ''),
               result: this._emptyResult(),
             };

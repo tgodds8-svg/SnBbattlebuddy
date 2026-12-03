@@ -13,7 +13,8 @@
 
 const Calc = {
 
-  POOLS: ['weaponDamage', 'secondaryDamage', 'reload'],
+  // Weakpoint bonus from the Tune tab is a pool too (optimizer + UI list it).
+  POOLS: ['weaponDamage', 'secondaryDamage', 'reload', 'weakpointBonus'],
 
   defaultStacking() {
     return { weaponDamage: 'multiplicative', secondaryDamage: 'multiplicative', reload: 'multiplicative' };
@@ -23,6 +24,16 @@ const Calc = {
     if (!values.length) return 1;
     if (mode === 'additive') return 1 + values.reduce((a, b) => a + b, 0);
     return values.reduce((a, b) => a * (1 + b), 1);
+  },
+
+  combineReload(values, mode) {
+    // Reload values are reductions (0.06 = -6% reload). Additive stacks them
+    // as 1 - sum, multiplicative as the product of (1 - v); both clamped to
+    // [0.1, 1] so a reload factor can never go zero or negative.
+    let f;
+    if (mode === 'additive') f = 1 - values.reduce((a, b) => a + b, 0);
+    else f = values.reduce((a, b) => a * (1 - b), 1);
+    return Math.min(1, Math.max(0.1, f));
   },
 
   /* Verified Y3S2 furniture modifiers. Keys normalized via DB._resolveKey */
@@ -77,7 +88,8 @@ const Calc = {
     'sea fire works i': [
       { pool: 'secondaryDamage', value: 0.19, appliesTo: 'sea fire', note: '+19% sea fire secondary damage' },
     ],
-    'tuning station': [
+    // Furniture name is "Tuning Station I" (norm -> "tuning station i").
+    'tuning station i': [
       { pool: 'secondaryDamage', value: 0.20, appliesTo: 'torpedo', note: '+20% torpedo secondary damage' },
     ],
     'torpedo works i': [
@@ -95,14 +107,17 @@ const Calc = {
     'starboard powder kegs i': [
       { pool: 'weaponDamage', value: 0.10, appliesTo: 'broadside_starboard', note: '+10% starboard weapon damage' },
     ],
-    'atelier de cuivrage': [
-      { pool: 'weaponDamage', value: 0.10, appliesTo: 'all', note: '+10% weapon damage (above 50% hull)' },
-    ],
+    // NOTE: Atelier de Cuivrage is deliberately NOT modeled here. Its +10%
+    // weapon damage only applies above 50% hull and the calculator has no
+    // hull state, so applying it unconditionally inflated DPS. It now shows
+    // in the "not modeled" furniture notice instead.
     'siphon furnace': [
       { pool: 'weaponDamage', value: 0.10, appliesTo: 'status:Poisoned', note: '+10% toxic weapon damage vs Poisoned' },
     ],
     'stinkpot station': [
-      { pool: 'weaponDamage', value: 0.08, appliesTo: 'status:toxic', note: '+8% toxic damage (+10% within 250m)' },
+      // +8% toxic damage is unconditional. The +12% vs bracing / +10% vs
+      // Poisoned lines only apply within 250m and are NOT modeled.
+      { pool: 'weaponDamage', value: 0.08, appliesTo: 'status:toxic', note: '+8% toxic damage (conditional +12%/+10% within 250m not modeled)' },
     ],
     'wyrms breath churner': [
       { pool: 'weaponDamage', value: 0.05, appliesTo: 'explosive', note: '+5% explosive weapon damage' },
@@ -127,21 +142,38 @@ const Calc = {
       { pool: 'secondaryDamage', value: 0.15, appliesTo: 'sea fire', note: '+15% sea fire secondary damage' },
     ],
     'breechlock furnace': [
-      { pool: 'secondaryDamage', value: 0.10, appliesTo: 'all', note: '+~10% avg secondary up close (+20% at 0m, -2%/50m)' },
+      // Perk text: +20% secondary up close, -2% per 50m. Range-scaled at
+      // evaluation time (see templateFor): +20% at 0m, +8% at 300m, 0% at 500m+.
+      { pool: 'secondaryDamage', rangeScale: { base: 0.20, per50m: 0.02, min: 0 }, appliesTo: 'all', note: '+20% secondary up close, -2% per 50m (range-scaled)' },
     ],
     'organ harvesting station': [
-      { pool: 'weaponDamage', value: 0.05, appliesTo: 'rocket', note: '+5% rocket damage per 20% hull missing' },
+      // The +5% rocket damage per 20% hull missing is NOT modeled (no hull
+      // state); only the unconditional +10% secondary / -5% reload lines are.
       { pool: 'secondaryDamage', value: 0.10, appliesTo: 'rocket', note: '+10% rocket secondary damage' },
       { pool: 'reload', value: 0.05, appliesTo: 'rocket', note: '-5% rocket reload' },
     ],
   },
 
-  templateFor(furnitureName) {
+  // Return a copy of the template modifiers for a furniture item (or []).
+  // Range-scaled entries (e.g. Breechlock Furnace) are evaluated at the
+  // given range in metres (default 300m, the standard engagement range).
+  templateFor(furnitureName, rangeM) {
     if (!furnitureName) return [];
     const key = (typeof DB !== 'undefined' && DB._resolveKey)
       ? DB._resolveKey(furnitureName)
       : furnitureName.toLowerCase().replace(/[\u2018\u2019']/g, '').trim();
-    return this.MOD_TEMPLATES[key] || [];
+    const t = this.MOD_TEMPLATES[key];
+    if (!t) return [];
+    const range = (rangeM == null || isNaN(rangeM)) ? 300 : +rangeM;
+    return t.map(m => {
+      const out = { ...m };
+      if (m.rangeScale) {
+        const rs = m.rangeScale;
+        out.value = Math.max(rs.min || 0, rs.base - rs.per50m * (range / 50));
+        delete out.rangeScale;
+      }
+      return out;
+    });
   },
 
   modifierMatches(mod, weapon, slotPosition) {
@@ -152,9 +184,19 @@ const Calc = {
     const pos = (slotPosition || '').toLowerCase();
 
     if (t.startsWith('status:')) {
-      const want = t.slice(7);
-      const blob = JSON.stringify([weapon.status_effects, weapon.damage_types, weapon.perks]).toLowerCase();
-      return blob.includes(want);
+      const want = t.slice(7).trim();
+      // Elemental damage ("+8% burning damage") matches the weapon's
+      // damage_types; a status name ("vs Stormstruck targets") matches only
+      // status_effects. The two must not be conflated: a piercing damage
+      // type is not a "piercing" status effect.
+      const ELEMENTS = ['electric', 'burning', 'flooding', 'piercing', 'toxic', 'explosive', 'fire', 'basic'];
+      if (ELEMENTS.includes(want)) {
+        return Object.keys(weapon.damage_types || {})
+          .some(k => k.toLowerCase().replace(/-/g, ' ') === want);
+      }
+      const effects = (weapon.status_effects || []).map(s =>
+        (typeof s === 'string' ? s : (s.effect || '')).toLowerCase().replace(/-/g, ' '));
+      return effects.some(e => e === want || e.split(' ').includes(want));
     }
     if (t === 'broadside') return pos.startsWith('broadside');
     if (t === 'broadside_port' || t === 'broadside_starboard') return pos === t;
@@ -167,15 +209,41 @@ const Calc = {
 
   /* Convert selected Mastery Tree nodes into structured Calc modifiers.
      peak=true: evaluate at MAX Impetus stacks (15 with Battle Tempo) — only
-     Heavy Bombardment's max-stack bonus lives here; everything else is the same. */
+     Heavy Bombardment's max-stack bonus lives here; everything else is the same.
+     Returns { mods, ignored, centerFlags }: ignored = selected keys with no
+     DPS effect (hull/speed/repair nodes, etc.); centerFlags = center-perk
+     nodes found in the selection, so the Tune-tab checkboxes stay in sync
+     with what the tree actually has picked. */
   treeModifiers(selectedKeys, peak) {
-    if (!selectedKeys || !selectedKeys.length || typeof DB === 'undefined') return [];
-    const byKey = {};
-    DB.masteryNodes().forEach(n => { byKey[n.key] = n; });
+    const empty = { mods: [], ignored: 0, centerFlags: {} };
+    if (!selectedKeys || !selectedKeys.length || typeof DB === 'undefined') return empty;
+    const nodes = DB.masteryNodes();
+    if (this._treeByKeyNodes !== nodes) {
+      this._treeByKey = {};
+      nodes.forEach(n => { this._treeByKey[n.key] = n; });
+      this._treeByKeyNodes = nodes;
+    }
+    const byKey = this._treeByKey;
     const mods = [];
+    let ignored = 0;
+    const centerFlags = {};
+    // Exact names only — "Battering Prow" is a different node from "Battering Force".
+    const CENTER = {
+      'Battering Force': 'batteringForce',
+      'Relentless Force': 'relentlessForce',
+      'Weakness Finder': 'weaknessFinder',
+      'Firepower Order': 'firepowerOrder',
+      'Stormblaze Order': 'stormblazeOrder',
+      'Mending Order': 'mendingOrder',
+      'Battle Tempo': 'battleTempo',
+      'Heavy Bombardment': 'heavyBombardment',
+      'Impetus Order': 'impetusOrder',
+    };
     selectedKeys.forEach(k => {
       const n = byKey[k];
-      if (!n) return;
+      if (!n) { ignored++; return; }
+      const flag = CENTER[n.name];
+      if (flag) centerFlags[flag] = true;
       switch (n.name) {
         case 'Enhanced Damage':
           mods.push({ pool: 'weaponDamage', value: 0.10, appliesTo: 'all', src: 'Tree: Enhanced Damage' });
@@ -255,9 +323,14 @@ const Calc = {
           // +20% secondary only at MAX Impetus stacks (15 with Battle Tempo) — peak only.
           if (peak) mods.push({ pool: 'secondaryDamage', value: 0.20, appliesTo: 'all', src: 'Tree: Heavy Bombardment (max Impetus stacks)' });
           break;
+        default:
+          // Nodes with no DPS effect (hull/speed/repair/etc.) — counted, not
+          // silently dropped, so the UI can say how many are unmodeled.
+          // Center perks are tracked via centerFlags, not counted here.
+          if (!flag) ignored++;
       }
     });
-    return mods;
+    return { mods, ignored, centerFlags };
   },
 
   rangeMultiplier(weapon, rangeM) {
@@ -271,14 +344,20 @@ const Calc = {
 
   statusDps(weapon, assumptions) {
     let dps = 0;
+    let stormstruckDps = 0;
     const notes = [];
     const unmodeled = [];
     (weapon.status_effects || []).forEach(s => {
       const eff = (typeof s === 'string' ? s : (s.effect || '')).toLowerCase();
       if (eff.includes('stormstruck')) {
+        // Stormstruck ticks are per-LOADOUT, not per weapon: every electric
+        // weapon in the build feeds the same DoT. Compute it here so the
+        // number lives in one place, but return it separately — loadoutDps
+        // adds it exactly once. (It used to be counted once per weapon,
+        // phantom-adding ~15k DPS on a 5-gun electric build.)
         const arcs = assumptions.stormstruckArcs != null ? assumptions.stormstruckArcs : 2;
-        dps += 1000 / 3 + Math.min(4, arcs) * (2000 / 3);
-        notes.push('Stormstruck DoT modeled (published ticks)');
+        stormstruckDps = Math.max(stormstruckDps, 1000 / 3 + Math.min(4, arcs) * (2000 / 3));
+        notes.push('Stormstruck DoT counted once per loadout (shared across weapons)');
       } else if (eff) {
         unmodeled.push(typeof s === 'string' ? s : s.effect);
       }
@@ -288,10 +367,13 @@ const Calc = {
       dps += assumptions.extraStatusDps;
       notes.push('User-assumed status DPS included');
     }
-    return { dps, notes };
+    return { dps, stormstruckDps, notes };
   },
 
   weaponDps(slot, ctx) {
+    if (!slot || !slot.weapon) return null;
+    ctx = ctx || {};
+    ctx.assumptions = ctx.assumptions || {};
     const weapon = slot.weapon;
     const notes = [];
     let estimated = !!weapon.estimated;
@@ -325,10 +407,10 @@ const Calc = {
       pushMod('weaponDamage', 0.15 * uptime);
       notes.push('Relentless Force @ ' + Math.round(uptime * 100) + '% uptime (estimated)');
       estimated = true;
-    }
-    if (ctx.mastery && ctx.mastery.batteringForce) {
-      // T10 alternative to Relentless Force (mutually exclusive in the tree;
-      // the UI enforces one or the other — if both flags are ever set, both apply).
+    } else if (ctx.mastery && ctx.mastery.batteringForce) {
+      // T10 alternative to Relentless Force — mutually exclusive in the tree,
+      // so only one of the two can ever apply. If both flags are ever set,
+      // Relentless wins (they can never both be active in-game).
       const uptime = ctx.assumptions.impetusUptime != null ? ctx.assumptions.impetusUptime : 0.5;
       pushMod('weaponDamage', 0.50 * uptime);
       notes.push('Battering Force @ ' + Math.round(uptime * 100) + '% uptime (estimated)');
@@ -343,6 +425,10 @@ const Calc = {
     const dmgMult = this.combine('weaponDamage', pools.weaponDamage, stacking.weaponDamage);
     const secMult = this.combine('secondaryDamage', pools.secondaryDamage, stacking.secondaryDamage);
 
+    // Secondary-damage share is a HEURISTIC, not a published split: the data
+    // lists damage by type, not by "weapon vs secondary" bucket, so we assume
+    // the elemental share of base damage is the secondary share. Any figure
+    // that uses it is an estimate.
     let effectiveMult = dmgMult;
     if (secMult > 1 && weapon.damage_types) {
       const dt = weapon.damage_types;
@@ -352,12 +438,13 @@ const Calc = {
       if (elemSum > 0 && baseDamage > 0) {
         const secShare = Math.min(1, elemSum / baseDamage);
         effectiveMult = dmgMult * (1 + secShare * (secMult - 1));
+        estimated = true;
       }
     }
 
-    const reloadFactor = stacking.reload === 'additive'
-      ? Math.max(0.1, 1 - pools.reload.reduce((a, b) => a + b, 0))
-      : pools.reload.reduce((a, b) => a * (1 - b), 1);
+    // Reload reductions stack through combineReload() like the other pools
+    // and are clamped to [0.1, 1] — a negative reload factor is nonsense.
+    const reloadFactor = this.combineReload(pools.reload, stacking.reload);
 
     const reload = weapon.reload_time_s || 6;
     if (!weapon.reload_time_s) { notes.push('Reload unpublished — assumed 6s'); estimated = true; }
@@ -377,7 +464,8 @@ const Calc = {
       notes.push('Firepower Order window included (estimated)');
       estimated = true;
     }
-    const wpBonus = ((ctx.assumptions.weakpointBonus || 50) / 100) + extraWpBonus;
+    // A 0% weakpoint bonus is a real choice, not a missing value.
+    const wpBonus = ((ctx.assumptions.weakpointBonus != null ? ctx.assumptions.weakpointBonus : 50) / 100) + extraWpBonus;
     const wpMult = 1 + Math.min(1, wpRate) * wpBonus;
 
     const range = ctx.assumptions.rangeM != null ? ctx.assumptions.rangeM : 300;
@@ -393,6 +481,10 @@ const Calc = {
     });
     st.notes.forEach(n => notes.push(n));
     if (st.notes.some(n => n.startsWith('Unmodeled'))) estimated = true;
+    // Stormstruck DoT is counted once per loadout (see loadoutDps), never
+    // per weapon — but a weapon that feeds it still makes the figure an
+    // estimate, since the ticks assume the DoT stays up.
+    if (st.stormstruckDps > 0) estimated = true;
 
     const totalDps = hitDps + st.dps;
     return {
@@ -403,6 +495,7 @@ const Calc = {
       cycle: +cycle.toFixed(2),
       hitDps: Math.round(hitDps),
       statusDps: Math.round(st.dps),
+      stormstruckDps: Math.round(st.stormstruckDps),
       dps: Math.round(totalDps),
       estimated,
       notes,
@@ -410,11 +503,15 @@ const Calc = {
   },
 
   loadoutDps(loadout, ctx) {
+    if (!loadout) return null;
+    ctx = ctx || {};
+    ctx.assumptions = ctx.assumptions || {};
+    const rangeM = ctx.assumptions.rangeM != null ? ctx.assumptions.rangeM : 300;
     const furnitureMods = [];
     const unparsed = [];
     (loadout.furniture || []).forEach(f => {
       if (!f.item) return;
-      const tmpl = this.templateFor(f.item.name);
+      const tmpl = this.templateFor(f.item.name, rangeM);
       tmpl.forEach(m => furnitureMods.push({ ...m, src: f.item.name }));
       (f.customMods || []).forEach(m => furnitureMods.push({ ...m, src: f.item.name + ' (custom)' }));
       if (!tmpl.length && !(f.customMods || []).length) {
@@ -422,15 +519,26 @@ const Calc = {
       }
     });
 
-    const treeMods = (ctx.includeTree && ctx.treeKeys) ? this.treeModifiers(ctx.treeKeys, false) : [];
-    const fullCtx = { ...ctx, furnitureMods, treeMods };
+    const treeRes = (ctx.includeTree && ctx.treeKeys)
+      ? this.treeModifiers(ctx.treeKeys, false)
+      : { mods: [], ignored: 0, centerFlags: {} };
+    const treeMods = treeRes.mods;
+    // Center-perk nodes picked in the tree set the mastery flags, so the
+    // Tune-tab checkboxes and the tree stay in sync either way (the tree
+    // wins when they disagree — it is what the player actually owns).
+    const treeMastery = { ...(ctx.mastery || {}), ...treeRes.centerFlags };
+    const fullCtx = { ...ctx, mastery: treeMastery, furnitureMods, treeMods };
 
     const slots = (loadout.weaponSlots || []).filter(s => s.weapon);
-    const weapons = slots.map(s => this.weaponDps(s, fullCtx));
+    const weapons = slots.map(s => this.weaponDps(s, fullCtx)).filter(Boolean);
 
-    const sustained = weapons.reduce((a, w) => a + w.dps, 0);
+    // Stormstruck DoT is shared across the whole loadout: take the largest
+    // per-weapon figure (the ticks are identical per weapon — same arcs
+    // assumption) and add it exactly once.
+    const stormstruckDps = Math.max(0, ...weapons.map(w => w.stormstruckDps || 0));
+    const sustained = weapons.reduce((a, w) => a + w.dps, 0) + stormstruckDps;
     const alpha = weapons
-      .filter(w => w.position.toLowerCase().startsWith('broadside'))
+      .filter(w => (w.position || '').toLowerCase().startsWith('broadside'))
       .reduce((a, w) => a + w.volleyDamage, 0);
 
     /* Stock Sustained DPS / Stock Alpha: pure base numbers — damage_per_shot
@@ -453,20 +561,44 @@ const Calc = {
       .reduce((a, s) => a + s.alpha, 0));
 
     /* Peak Buffed Alpha: the broadside volley with everything firing at once —
-       Impetus generating (Battering/Relentless + Weakness Finder live, uptime 100%),
-       Firepower Order window if picked, max Impetus stacks (15 with Battle Tempo,
+       Impetus center perks live (Relentless/Battering + Weakness Finder +
+       Firepower Order, 100% uptime), max Impetus stacks (15 with Battle Tempo,
        so Heavy Bombardment's +20% secondary applies), point-blank range (no
        demi-cannon falloff). Stormblaze Order's burst (150% max hull) is AoE, not
        volley damage, and is NOT included. */
-    const peakTreeMods = (ctx.includeTree && ctx.treeKeys) ? this.treeModifiers(ctx.treeKeys, true) : [];
+    const peakTreeRes = (ctx.includeTree && ctx.treeKeys)
+      ? this.treeModifiers(ctx.treeKeys, true)
+      : { mods: [], ignored: 0, centerFlags: {} };
+    // Peak assumes the Impetus center perks are live. The old code only
+    // applied them when the user had ticked the Tune-tab boxes, so Peak was
+    // really just "a buffed volley" unless the boxes were set.
+    const peakMastery = {
+      ...treeMastery,
+      ...peakTreeRes.centerFlags,
+      weaknessFinder: true,
+      firepowerOrder: true,
+    };
+    if (!peakMastery.batteringForce) peakMastery.relentlessForce = true;
+    // Furniture mods are re-evaluated at peak range (120m): range-scaled
+    // entries like Breechlock Furnace are worth more up close.
+    const peakFurnitureMods = [];
+    (loadout.furniture || []).forEach(f => {
+      if (!f.item) return;
+      const tmpl = this.templateFor(f.item.name, 120);
+      tmpl.forEach(m => peakFurnitureMods.push({ ...m, src: f.item.name }));
+      (f.customMods || []).forEach(m => peakFurnitureMods.push({ ...m, src: f.item.name + ' (custom)' }));
+    });
     const peakCtx = {
       ...fullCtx,
-      treeMods: peakTreeMods,
+      treeMods: peakTreeRes.mods,
+      furnitureMods: peakFurnitureMods,
+      mastery: peakMastery,
       assumptions: { ...(fullCtx.assumptions || {}), impetusUptime: 1, firepowerOrderUptime: 1, rangeM: 120 },
     };
     const peakAlpha = Math.round(slots
+      .filter(s => (s.position || '').toLowerCase().startsWith('broadside'))
       .map(s => this.weaponDps(s, peakCtx))
-      .filter(w => w.position.toLowerCase().startsWith('broadside'))
+      .filter(Boolean)
       .reduce((a, w) => a + w.volleyDamage, 0));
 
     return {
@@ -478,12 +610,15 @@ const Calc = {
       peakAlpha,
       stockNotes,
       peakNotes: [
-        'Peak assumes Impetus generating, Firepower window if picked, max stacks (15 with Battle Tempo), point-blank range.',
+        'Peak assumes Impetus center perks live (Relentless/Battering + Weakness Finder + Firepower Order), max stacks (15 with Battle Tempo), point-blank range.',
         'Stormblaze Order burst (150% max hull) not included.',
       ],
       estimated: weapons.some(w => w.estimated),
       unparsedFurniture: unparsed,
+      stormstruckDps: Math.round(stormstruckDps),
       treeActiveCount: treeMods.length,
+      treeSelectedCount: (ctx.includeTree && ctx.treeKeys) ? ctx.treeKeys.length : 0,
+      treeIgnoredCount: treeRes.ignored,
     };
   },
 
@@ -493,17 +628,27 @@ const Calc = {
     let armorVal = (armor && armor.armor_value) || ship.armor || 0;
     let hullPct = 0;
     let armorPct = 0;
+    let flatArmor = 0;
 
+    // Perk text is scanned with GLOBAL regexes (all matches, not just the
+    // first) and decimal percents. Limitation, stated plainly: conditional
+    // lines ("while trimming", "above 50% hull") are counted as written —
+    // the calculator has no state for those conditions.
     (furnitureList || []).forEach(f => {
       const txt = (f && f.item && f.item.perk_text) || '';
-      const hm = /increases max hull health by (\d+)%/i.exec(txt);
-      if (hm) hullPct += parseInt(hm[1], 10) / 100;
-      const am = /increases armor rating(?: of equipped armor)? by (\d+)%/i.exec(txt);
-      if (am) armorPct += parseInt(am[1], 10) / 100;
+      let m;
+      const hullRe = /increases? max hull (?:health )?by ([\d.]+)%/gi;
+      while ((m = hullRe.exec(txt))) hullPct += parseFloat(m[1]) / 100;
+      const armorPctRe = /increases? armor rating(?: of equipped armor)? by ([\d.]+)%/gi;
+      while ((m = armorPctRe.exec(txt))) armorPct += parseFloat(m[1]) / 100;
+      const armorPctShortRe = /\+([\d.]+)% (?:equipped )?armor rating/gi;
+      while ((m = armorPctShortRe.exec(txt))) armorPct += parseFloat(m[1]) / 100;
+      const armorFlatRe = /increases? armor rating by (\d+)(?!%)/gi;
+      while ((m = armorFlatRe.exec(txt))) flatArmor += parseInt(m[1], 10);
     });
 
     const totalHull = hull ? Math.round(hull * (1 + hullPct)) : null;
-    const totalArmor = armorVal ? Math.round(armorVal * (1 + armorPct)) : null;
+    const totalArmor = armorVal ? Math.round(armorVal * (1 + armorPct) + flatArmor) : null;
     const mitigation = (armor && armor.damage_mitigation) || {};
 
     return {
@@ -513,6 +658,9 @@ const Calc = {
       totalHull,
       baseArmor: armorVal || null,
       totalArmor,
+      hullPct,
+      armorPct,
+      flatArmor,
       mitigation,
     };
   },
@@ -520,12 +668,15 @@ const Calc = {
   compare(a, b, ctx) {
     const ra = this.loadoutDps(a, ctx);
     const rb = this.loadoutDps(b, ctx);
-    const pct = (x, y) => y ? ((x - y) / y) * 100 : 0;
+    // No baseline (y === 0) with a real value (x !== 0) is an infinite
+    // delta, not 0% — return null so the UI can show "—" instead of "+0%".
+    const pct = (x, y) => (y ? ((x - y) / y) * 100 : (x !== 0 ? null : 0));
+    const fmtPct = v => (v == null ? null : +v.toFixed(1));
     return {
       a: { name: a.name, sustainedDps: ra.sustainedDps, broadsideAlpha: ra.broadsideAlpha },
       b: { name: b.name, sustainedDps: rb.sustainedDps, broadsideAlpha: rb.broadsideAlpha },
-      sustainedDeltaPct: +pct(ra.sustainedDps, rb.sustainedDps).toFixed(1),
-      alphaDeltaPct: +pct(ra.broadsideAlpha, rb.broadsideAlpha).toFixed(1),
+      sustainedDeltaPct: fmtPct(pct(ra.sustainedDps, rb.sustainedDps)),
+      alphaDeltaPct: fmtPct(pct(ra.broadsideAlpha, rb.broadsideAlpha)),
     };
   },
 };

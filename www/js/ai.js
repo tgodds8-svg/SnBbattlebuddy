@@ -43,7 +43,7 @@ Allowed actions (use exact names, exact item names from the data given):
 - {"action":"selectShip","ship":"<exact ship name>"}
 - {"action":"setWeapon","slot":"bow"|"broadside-1"|"broadside-2"|"stern"|"aux","weapon":"<exact weapon name>"}
 - {"action":"setArmor","armor":"<exact armor name>"}
-- {"action":"setFurniture","kind":"major"|"minor","slot":0-4,"furniture":"<exact furniture name>"}
+- {"action":"setFurniture","kind":"major"|"minor","slot":0-4,"furniture":"<exact furniture name>"} ("slot" is minors only — omit it for a major)
 - {"action":"setMasteryNodes","nodes":["<node key>",...]} (replaces selection; [] clears)
 - {"action":"optimize","ship":"<name>","enemy":"open-seas"|"la-peste"|"maelstrom"|"pvp"|"kraken","objective":"dps"|"alpha"|"survive"|"speed","exclude":["<item name>",...]}
 - {"action":"calculate"}
@@ -206,7 +206,7 @@ User: "delete my saved oppressor"
     selectShip: ['ship'],
     setWeapon: ['slot', 'weapon'],
     setArmor: ['armor'],
-    setFurniture: ['kind', 'slot', 'furniture'],
+    setFurniture: ['kind', 'furniture'],
     setMasteryNodes: ['nodes'],
     optimize: [],
     calculate: [],
@@ -272,7 +272,19 @@ const AiAdapter = {
   _fail(msg) { throw new Error(msg); },
 
   _needGlobal(name) {
-    if (typeof globalThis[name] === 'undefined') this._fail('App code not loaded yet (' + name + ' missing).');
+    // Top-level `const` in a classic <script> is a global LEXICAL binding,
+    // not a window/globalThis property: `globalThis.DB` is undefined even
+    // when DB is loaded (the old check used globalThis, so EVERY adapter
+    // verb failed with "App code not loaded yet" — the bot could never
+    // serve a request). Check the bare identifiers instead.
+    const present = {
+      DB: typeof DB !== 'undefined',
+      Calc: typeof Calc !== 'undefined',
+      Optimizer: typeof Optimizer !== 'undefined',
+      MasteryTree: typeof MasteryTree !== 'undefined',
+      getSaved: typeof getSaved !== 'undefined',
+    };
+    if (!present[name]) this._fail('App code not loaded yet (' + name + ' missing).');
   },
 
   _needLoadout() {
@@ -339,8 +351,11 @@ const AiAdapter = {
     const loadout = this._needLoadout();
     const pos = this.SLOT_ALIASES[String(a.slot || '').toLowerCase()];
     if (!pos) this._fail('Unknown slot: ' + a.slot + ' (use bow, broadside-1, broadside-2, stern, aux).');
-    const slot = loadout.weaponSlots.find(s => (s.position || '').toLowerCase() === pos);
-    if (!slot) this._fail('This ship has no ' + a.slot + ' slot.');
+    const slotsAtPos = loadout.weaponSlots.filter(s => (s.position || '').toLowerCase() === pos);
+    if (!slotsAtPos.length) this._fail('This ship has no ' + a.slot + ' slot.');
+    // Dual stations (Frigate/Corvette aux): fill the first EMPTY one so a
+    // second aux weapon doesn't silently overwrite the first.
+    const slot = slotsAtPos.find(s => !s.weapon) || slotsAtPos[0];
     const weapon = DB.weaponByName(a.weapon);
     if (!weapon) this._fail('Unknown weapon: ' + a.weapon);
     // Slot legality, using the app's own filter — a bow-only gun in a stern
@@ -424,7 +439,7 @@ const AiAdapter = {
     if (!shipName) this._fail('No ship named — pick a ship first.');
     const enemy = a.enemy || 'open-seas';
     const objective = a.objective || 'dps';
-    if (!Optimizer.ENEMIES[enemy]) this._fail('Unknown enemy: ' + enemy + ' (open-seas, la-peste, maelstrom, pvp).');
+    if (!Optimizer.ENEMIES[enemy]) this._fail('Unknown enemy: ' + enemy + ' (open-seas, la-peste, maelstrom, pvp, kraken).');
     if (!Optimizer.OBJECTIVES[objective]) this._fail('Unknown objective: ' + objective + ' (dps, alpha, survive, speed).');
     const exclude = Array.isArray(a.exclude) ? a.exclude.filter(x => typeof x === 'string') : [];
     // Same opts shape the app's own Optimize tab passes (app.js OptimizerUI.run).
@@ -788,15 +803,16 @@ const AiClient = {
         armor: l.armor ? l.armor.name : null,
         weapons: (l.weaponSlots || []).filter(s => s.weapon).map(s => ({ slot: s.position, weapon: s.weapon.name })),
         furniture: (l.furniture || []).filter(f => f.item).map(f => ({ kind: f.kind, furniture: f.item.name })),
-        mastery: (typeof MasteryTree !== 'undefined' && MasteryTree.selectedKeys) ? MasteryTree.selectedKeys() : [],
+        // Center-perk picks live in MasteryTree.center, not in selectedKeys.
+        mastery: (typeof MasteryTree !== 'undefined' && MasteryTree.selectedKeys)
+          ? [...new Set([...MasteryTree.selectedKeys(), ...Object.values(MasteryTree.center || {})])]
+          : [],
       };
     } catch (e) { return null; }
   },
 
   _contextFor(message) {
-    // ai-context.js (plan step 3) picks the data slice for the question.
-    // Until it lands, the model still gets the open build + its instructions;
-    // navigation and optimize work, grounded Q&A gets better once it exists.
+    // ai-context.js picks the data slice for the question.
     try {
       if (typeof AiContext !== 'undefined' && AiContext.build) {
         return AiContext.build(message, (typeof S !== 'undefined' ? S.loadout : null)) || '';

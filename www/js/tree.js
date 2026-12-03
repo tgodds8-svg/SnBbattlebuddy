@@ -17,7 +17,10 @@ const MasteryTree = {
   selected: new Set(),
   nodes: [],
   byKey: {},
-  center: { '10': 'batteringForce', '30': 'weaknessFinder', '50': 'stormblazeOrder' },
+  // Center picks are NODE KEYS (e.g. 'SPBF'), not the nodes' `id` fields —
+  // byKey is keyed by `key`, so an id here never resolves and the tier lines
+  // show "none". (The old defaults held ids: 'batteringForce' etc.)
+  center: { '10': 'SPBF', '30': 'SPWF', '50': 'SPSO' },
   zoom: 1,
   searchQuery: '',
   // View state for pinch/pan: null = centered on the map. Gestures and the
@@ -56,9 +59,21 @@ const MasteryTree = {
         raw.sel.forEach(k => this.selected.add(k));
       }
       if (raw && raw.center) {
+        // Stored raw — resolved to node keys in applyTreeData, once the
+        // nodes exist (old saves hold node `id`s like 'batteringForce';
+        // current saves hold keys like 'SPBF').
         this.center = { ...this.center, ...raw.center };
       }
     } catch (e) {}
+  },
+
+  // A center value may be a node key ('SPBF') or a legacy node id
+  // ('batteringForce'). Returns the key, or null when it matches nothing.
+  _resolveCenterKey(v) {
+    if (!v) return null;
+    if (this.byKey[v]) return v;
+    const hit = this.nodes.find(n => n.id === v);
+    return hit ? hit.key : null;
   },
 
   presetKeys() {
@@ -318,8 +333,20 @@ const MasteryTree = {
     svg.querySelectorAll('[data-key]').forEach(el => {
       el.addEventListener('click', () => {
         const k = el.getAttribute('data-key');
-        if (this.selected.has(k)) this.selected.delete(k);
-        else this.selected.add(k);
+        const added = !this.selected.has(k);
+        if (added) this.selected.add(k);
+        else this.selected.delete(k);
+        // Tapping a center-perk node on the map makes it that tier's pick —
+        // the dropdown and the DPS both follow. (Tapping it off leaves the
+        // tier's pick as-is: a tier always has one.)
+        if (added) {
+          const n = this.byKey[k];
+          if (n && n.role === 'seasonalPerk' && ['10', '30', '50'].includes(String(n.group))) {
+            this.center[String(n.group)] = k;
+            const sel = document.getElementById('center-' + n.group);
+            if (sel) sel.value = k;
+          }
+        }
         this.save();
         this.render();
         this.showNodeCard(k);
@@ -388,7 +415,7 @@ const MasteryTree = {
       }).join('');
     }
     const noteEl = document.getElementById('tree-unstoppable-note');
-    if (noteEl) noteEl.hidden = this.center['10'] !== 'unstoppableForce';
+    if (noteEl) noteEl.hidden = this.center['10'] !== 'SPUF';
   },
 
   buildCenterSelects() {
@@ -409,6 +436,9 @@ const MasteryTree = {
         this.center[tier] = sel.value;
         this.save();
         this.updatePanel();
+        // A center pick feeds the DPS (buildCtx merges the center keys), so
+        // the numbers must refresh — the old handler never did.
+        if (typeof refreshNumbers === 'function') refreshNumbers();
       });
     });
   },
@@ -442,18 +472,24 @@ const MasteryTree = {
     });
     if (btnZoomIn) btnZoomIn.addEventListener('click', () => {
       this.zoom = Math.min(3.5, +(this.zoom + 0.35).toFixed(2));
-      this.render();
+      // Cheap view change only — a full render() rebuilds all 565 nodes
+      // and rebinds every click handler for a zoom step.
+      this.applyView();
     });
     if (btnZoomOut) btnZoomOut.addEventListener('click', () => {
       this.zoom = Math.max(0.75, +(this.zoom - 0.35).toFixed(2));
-      this.render();
+      this.applyView();
     });
     if (btnZoomReset) btnZoomReset.addEventListener('click', () => {
       this.resetView();
     });
     if (searchInp) searchInp.addEventListener('input', e => {
-      this.searchQuery = e.target.value;
-      this.render();
+      // Debounced: a full 565-node rebuild on every keystroke is janky.
+      clearTimeout(this._searchTimer);
+      this._searchTimer = setTimeout(() => {
+        this.searchQuery = e.target.value;
+        this.render();
+      }, 150);
     });
     if (syncChk) syncChk.addEventListener('change', () => {
       if (typeof refreshNumbers === 'function') refreshNumbers();
@@ -469,6 +505,13 @@ const MasteryTree = {
       this.nodes = (d && d.nodes) || [];
       this.byKey = {};
       this.nodes.forEach(n => { this.byKey[n.key] = n; });
+      // Resolve center picks to node keys now that the nodes exist.
+      const resolved = {};
+      Object.entries(this.center).forEach(([tier, v]) => {
+        const key = this._resolveCenterKey(v);
+        if (key) resolved[tier] = key;
+      });
+      this.center = { ...this.center, ...resolved };
       const errEl = document.getElementById('tree-error');
       if (errEl) errEl.hidden = this.nodes.length > 0;
       if (this.nodes.length) {

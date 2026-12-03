@@ -207,12 +207,24 @@ const Optimizer = {
   pickWeapons(ship, archetype, ctx, objective, includeEstimated, exclude) {
     const rangeM = (ctx.assumptions && ctx.assumptions.rangeM) || 300;
     const slots = DB.slotsForShip(ship);
-    return slots.map(s => {
+    const warnings = [];
+    // Corvette's data says its dual aux stations are mirrored and only one
+    // fires — picking for both would double-count the same weapon's DPS.
+    const auxFiresOnce = (ship.weapon_slots || []).some(ws =>
+      (ws.position || '').toLowerCase() === 'auxiliary' && /one fires/i.test(ws.notes || ''));
+    let auxPicked = false;
+    const picks = [];
+    slots.forEach(s => {
+      if (s.position === 'auxiliary' && auxFiresOnce) {
+        if (auxPicked) return;
+        auxPicked = true;
+      }
       let cands = DB.weaponsForSlot(s.position)
         .filter(w => (w.range_m || 9999) >= rangeM)
         .filter(w => includeEstimated || !w.estimated)
         .filter(w => !this._isExcluded(w, exclude));
 
+      let fallbackNote = null;
       if (archetype !== 'general') {
         const strict = cands.filter(w => Archetypes.weaponArchetypes(w).includes(archetype));
         const withGeneral = cands.filter(w => {
@@ -220,7 +232,14 @@ const Optimizer = {
           return a.includes(archetype) || a.includes('general');
         });
         if (strict.length >= 2) cands = strict;
-        else if (withGeneral.length >= 2) cands = withGeneral;
+        else if (withGeneral.length >= 2) {
+          cands = withGeneral;
+          fallbackNote = strict.length === 1
+            ? `Only one ${archetype} weapon fits the ${s.position} slot at ${rangeM}m — general weapons included.`
+            : `No ${archetype} weapons fit the ${s.position} slot at ${rangeM}m — general weapons included.`;
+        } else {
+          fallbackNote = `No ${archetype} weapons fit the ${s.position} slot at ${rangeM}m — showing any weapon that fits.`;
+        }
       }
 
       let best = null;
@@ -229,10 +248,18 @@ const Optimizer = {
         const finalScore = (objective === 'alpha' && s.position.toLowerCase().startsWith('broadside'))
           ? (w.damage_per_shot || 0)
           : score;
-        if (!best || finalScore > best.score) best = { position: s.position, weapon: w, score: finalScore };
+        if (!best || finalScore > best.score) best = { position: s.position, index: s.index || 0, weapon: w, score: finalScore };
       });
-      return best;
-    }).filter(Boolean);
+      if (!best) {
+        warnings.push(`No weapon fits the ${s.position} slot at ${rangeM}m — left empty.`);
+        return;
+      }
+      if (fallbackNote) warnings.push(fallbackNote);
+      // Unknown range was treated as "reaches anything" above — say so.
+      if (!best.weapon.range_m) warnings.push(`${best.weapon.name}: range unpublished — assumed to reach ${rangeM}m.`);
+      picks.push(best);
+    });
+    return { picks, warnings };
   },
 
   pickMajor(archetype, exclude) {
@@ -251,7 +278,8 @@ const Optimizer = {
         score: (arch.includes(archetype) ? 3 : 0) + (tmpl.length > 0 ? 2 : 0) + (f.verified_from_gameplay ? 1 : 0),
       };
     }).filter(s => s.score > 0);
-    scored.sort((a, b) => b.score - a.score);
+    // Deterministic tie-break: equal scores always resolve the same way.
+    scored.sort((a, b) => (b.score - a.score) || a.item.name.localeCompare(b.item.name));
     return scored.length ? scored[0].item : null;
   },
 
@@ -261,20 +289,18 @@ const Optimizer = {
     const scored = cands.map(f => {
       const tmpl = Calc.templateFor(f.name);
       let value = 0;
-      const hits = [];
+      // Each template mod counts once, at its single largest weapon hit —
+      // summing the same mod across every weapon let a mediocre mod that
+      // touches five guns beat a strong mod that transforms one.
       tmpl.forEach(m => {
-        weapons.forEach(w => {
-          if (Calc.modifierMatches(m, w.weapon, w.position)) {
-            value += m.value;
-            hits.push(m.note);
-          }
-        });
+        if (weapons.some(w => Calc.modifierMatches(m, w.weapon, w.position))) value += m.value;
       });
       const arch = Archetypes.furnitureArchetypes(f);
       if (arch.includes(archetype)) value += 0.05;
-      return { item: f, value, hits, hasTemplate: tmpl.length > 0 };
+      return { item: f, value, hasTemplate: tmpl.length > 0 };
     });
-    scored.sort((a, b) => b.value - a.value);
+    // Deterministic tie-break: equal scores always resolve the same way.
+    scored.sort((a, b) => (b.value - a.value) || a.item.name.localeCompare(b.item.name));
     return scored.slice(0, count);
   },
 
@@ -286,7 +312,7 @@ const Optimizer = {
       armor: armorItem || null,
       weaponSlots: weaponPicks.map(p => ({
         position: p.position,
-        index: 0,
+        index: p.index || 0,
         weapon: p.weapon,
         shotsPerVolley: DB.defaultVolleyFor(ship, p.position),
         ascension: { tier: 'none', flat: 0, pct: 0 },
@@ -362,10 +388,18 @@ const Optimizer = {
     if (objectiveId === 'speed') archetypes = ['general', ...archetypes];
     archetypes = [...new Set(archetypes)].slice(0, 3);
 
-    const minorCount = Math.max(0, ((ship.furniture_slots && ship.furniture_slots.total) || 5) - 1);
+    // A furniture total of 0 is real (Dhow: no furniture at all) — only
+    // null/undefined falls back to 4 minors. Ships with an unpublished slot
+    // count are flagged in the warnings.
+    const furnTotal = ship.furniture_slots && ship.furniture_slots.total;
+    const minorCount = furnTotal != null ? Math.max(0, furnTotal - 1) : 4;
+    const warnings = [];
+    if (furnTotal == null) warnings.push('Furniture slot count unpublished for ' + shipName + ' — assuming 1 major + 4 minors.');
+    if (!DB.slotsForShip(ship).length) warnings.push('Weapon layout unpublished for ' + shipName + ' — no weapons picked.');
 
     const results = archetypes.map(arch => {
-      const weaponPicks = this.pickWeapons(ship, arch, ctx, objectiveId, includeEstimated, exclude);
+      const { picks: weaponPicks, warnings: pickWarnings } = this.pickWeapons(ship, arch, ctx, objectiveId, includeEstimated, exclude);
+      const allWarnings = [...warnings, ...pickWarnings];
       let major, minors, furnNote = null;
       let armorPick = DB.armorByName('Leviathan');
       if (this._isExcluded(armorPick, exclude)) armorPick = DB.armorByName('Black Prince');
@@ -385,7 +419,7 @@ const Optimizer = {
         minors = this.pickMinors(weaponPicks, 'general', minorCount, exclude);
         const ct = DB.furnitureByName('COUNTERTHRUST LOCKER');
         if (ct && !this._isExcluded(ct, exclude) && minors.length && !minors.some(m => m.item.name === ct.name)) {
-          minors[minors.length - 1] = { item: ct, value: 0, hits: [], hasTemplate: false };
+          minors[minors.length - 1] = { item: ct, value: 0, hasTemplate: false };
         }
         furnNote = 'Speed furniture prioritized: mobility & ramming first.';
       } else {
@@ -407,13 +441,39 @@ const Optimizer = {
       if (major && !Calc.templateFor(major.name).length) {
         why += `<br><span class="why-caveat">${this._esc(major.name)}: utility/proc perk — picked for build synergy.</span>`;
       }
-      return { loadout, archetype: arch, result, why, weaponPicks };
+      if (allWarnings.length) {
+        why += `<br><span class="why-caveat">Warnings: ${allWarnings.map(w => this._esc(w)).join(' · ')}.</span>`;
+      }
+      return { loadout, archetype: arch, result, why, weaponPicks, warnings: allWarnings };
     });
 
-    const key = objectiveId === 'alpha'
-      ? (r => r.result.broadsideAlpha)
-      : (r => r.result.sustainedDps);
-    results.sort((a, b) => key(b) - key(a));
+    // Rank by the objective asked for, not always by DPS. Survive ranks by
+    // a rough survivability index (armor rating adjusted by hull%/armor%
+    // furniture bonuses); speed ranks by the ship's top speed plus sailing
+    // furniture in the build. DPS is the tiebreak in both cases.
+    const survIndex = r => {
+      const s0 = DB.shipByName(r.loadout.shipName);
+      const armor = r.loadout.armor;
+      const surv = Calc.armorSummary(s0, armor, r.loadout.furniture);
+      const base = (armor && armor.armor_value) || (s0 && s0.armor) || 0;
+      return base * (1 + (surv ? surv.hullPct : 0)) * (1 + (surv ? surv.armorPct : 0));
+    };
+    const speedIndex = r => {
+      const s0 = DB.shipByName(r.loadout.shipName);
+      const sailing = (r.loadout.furniture || []).filter(f =>
+        f.item && /sail|top speed|acceleration|turn/i.test(f.item.perk_text || '')).length;
+      return ((s0 && s0.speed_kn) || 0) + sailing;
+    };
+    const keyFor = r => {
+      if (objectiveId === 'alpha') return [r.result.broadsideAlpha, 0];
+      if (objectiveId === 'survive') return [survIndex(r), r.result.sustainedDps];
+      if (objectiveId === 'speed') return [speedIndex(r), r.result.sustainedDps];
+      return [r.result.sustainedDps, 0];
+    };
+    results.sort((a, b) => {
+      const ka = keyFor(a), kb = keyFor(b);
+      return (kb[0] - ka[0]) || (kb[1] - ka[1]);
+    });
 
     return { results, scenario: { enemy, objective, shipName } };
   },
@@ -422,8 +482,12 @@ const Optimizer = {
     const p = this.PRESETS.find(x => x.id === presetId);
     if (!p) return null;
     const ship = DB.shipByName(p.ship);
+    // Missing items are reported in _presetMissing instead of silently
+    // dropped, so a renamed weapon shows up as a gap rather than a hole.
+    const missing = [];
     const weaponSlots = p.weapons.map(w => {
       const weapon = DB.weaponByName(w.name);
+      if (!weapon) missing.push(w.name);
       return {
         position: w.position,
         index: 0,
@@ -435,8 +499,14 @@ const Optimizer = {
       };
     }).filter(s => s.weapon);
     const major = DB.furnitureByName(p.furniture.major);
-    const minors = p.furniture.minors.map(n => DB.furnitureByName(n)).filter(Boolean);
+    if (!major) missing.push(p.furniture.major);
+    const minors = p.furniture.minors.map(n => {
+      const f = DB.furnitureByName(n);
+      if (!f) missing.push(n);
+      return f;
+    }).filter(Boolean);
     const armor = p.armor ? DB.armorByName(p.armor) : null;
+    if (p.armor && !armor) missing.push(p.armor);
     return {
       name: p.name,
       shipName: p.ship,
@@ -449,6 +519,7 @@ const Optimizer = {
       minorSlots: minors.length,
       _presetWhy: p.why,
       _presetTagline: p.tagline,
+      _presetMissing: missing,
     };
   },
 };

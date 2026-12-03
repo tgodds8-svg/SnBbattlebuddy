@@ -22,8 +22,37 @@ const ONBOARD_KEY = 'snb-v2-onboarded';
 let _lastDps = null;
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => (n == null ? '—' : Number(n).toLocaleString());
+
+/* Toast (replaces prompt()/alert() — native dialogs are janky on
+ * mobile and trap focus). One fixed banner above the bottom nav. */
+let _toastTimer = null;
+function toast(msg) {
+  let t = $('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* Keyboard activation for tap targets built as plain divs/spans:
+ * Enter/Space triggers the same click a tap would. */
+function kb(el) {
+  if (!el) return el;
+  el.setAttribute('tabindex', '0');
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+  });
+  return el;
+}
 
 /* Sheet close animation (pinned spec: 140ms close, ease-out, no bounce).
  * hideSheet adds .is-closing (CSS runs the 140ms slide/fade), then hides.
@@ -113,7 +142,8 @@ function newLoadout(shipName) {
     armor: null,
     weaponSlots: DB.slotsForShip(ship).map(s => blankSlot(s.position, s.index, ship)),
     furniture: [{ kind: 'major', item: null, customMods: [] }],
-    minorSlots: Math.max(0, ((ship && ship.furniture_slots && ship.furniture_slots.total) || 5) - 1),
+    // A total of 0 is real (Dhow: no furniture) — only null/undefined falls back.
+    minorSlots: Math.max(0, ((ship && ship.furniture_slots && ship.furniture_slots.total) != null ? ship.furniture_slots.total : 5) - 1),
   };
 }
 
@@ -148,8 +178,19 @@ function readAssumptions() {
 function buildCtx() {
   readAssumptions();
   const syncOn = $('tree-apply-dps') ? $('tree-apply-dps').checked : true;
-  const treeBridge = (typeof MasteryTree !== 'undefined' && MasteryTree.selectedKeys && syncOn)
-    ? { includeTree: true, treeKeys: MasteryTree.selectedKeys() }
+  // Center-perk picks (T10/T30/T50 dropdowns) are NOT in selectedKeys —
+  // they live in MasteryTree.center — so they ride along as extra keys.
+  // Without them, picking Battering Force in the dropdown changed nothing
+  // in the DPS.
+  let treeKeys = [];
+  if (typeof MasteryTree !== 'undefined' && MasteryTree.selectedKeys && syncOn) {
+    treeKeys = MasteryTree.selectedKeys();
+    if (MasteryTree.center) {
+      Object.values(MasteryTree.center).forEach(k => { if (k && !treeKeys.includes(k)) treeKeys.push(k); });
+    }
+  }
+  const treeBridge = syncOn
+    ? { includeTree: true, treeKeys }
     : { includeTree: false, treeKeys: [] };
   return {
     stacking: S.stacking || Calc.defaultStacking(),
@@ -158,6 +199,22 @@ function buildCtx() {
     assumptions: { ...S.assumptions },
     ...treeBridge,
   };
+}
+
+/* Meta line for a ship: size · role. The data's `class` is the ship's
+ * own name (Frigate's class is "Frigate"), so showing it would just
+ * repeat the name — it is dropped when it matches the name (and the
+ * old case-insensitive dedupe against size is kept for Garuda). */
+function shipMetaParts(ship) {
+  if (!ship) return [];
+  const parts = [];
+  [ship.class || '', ship.size ? ship.size[0].toUpperCase() + ship.size.slice(1) : '', ship.role || ''].forEach(p => {
+    const t = String(p).trim();
+    if (!t) return;
+    if (t.toLowerCase() === String(ship.name || '').trim().toLowerCase()) return;
+    if (!parts.some(x => x.toLowerCase() === t.toLowerCase())) parts.push(t);
+  });
+  return parts;
 }
 
 /* ---------------- step 1: ships ---------------- */
@@ -175,7 +232,6 @@ function renderShips(filter = '', cls = '', size = '') {
     });
   }
   list.innerHTML = '';
-  const sizeLabel = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   DB.ships
     .filter(s => s.playable !== false)
     .filter(s => !filter || s.name.toLowerCase().includes(filter.toLowerCase()))
@@ -185,14 +241,7 @@ function renderShips(filter = '', cls = '', size = '') {
       const d = document.createElement('div');
       d.className = 'card' + (S.loadout && S.loadout.shipName === s.name ? ' selected' : '');
       const guns = DB.slotsForShip(s).length;
-      // Meta line: class · size · role, with case-insensitive dedupe so a ship
-      // whose class repeats its size (e.g. Garuda: class "Medium", size "medium")
-      // doesn't render the same word twice.
-      const metaParts = [];
-      [s.class || '', s.size ? sizeLabel(s.size) : '', s.role || ''].forEach(p => {
-        const t = String(p).trim();
-        if (t && !metaParts.some(x => x.toLowerCase() === t.toLowerCase())) metaParts.push(t);
-      });
+      const metaParts = shipMetaParts(s);
       d.innerHTML = `<div class="card-top"><span class="card-ico ship-ico-wrap">${shipVisual(s)}</span>
         <div><h3>${esc(s.name)} ${itemBadge(s)}</h3>
         <div class="meta">${esc(metaParts.join(' · '))}</div></div></div>
@@ -202,6 +251,7 @@ function renderShips(filter = '', cls = '', size = '') {
           <span class="stat">Slots <b>${guns}</b></span>
         </div>`;
       d.addEventListener('click', () => selectShip(s.name));
+      kb(d);
       list.appendChild(d);
     });
 }
@@ -261,24 +311,34 @@ function renderTemplates() {
 function loadTemplate(t) {
   const L = newLoadout(t.ship);
   L.name = t.name;
-  if (t.armor) L.armor = DB.armorByName(t.armor);
+  // Missing items are reported instead of silently dropped, so a renamed
+  // weapon shows up as a gap rather than an empty slot.
+  const missing = [];
+  if (t.armor) {
+    L.armor = DB.armorByName(t.armor);
+    if (!L.armor) missing.push(t.armor);
+  }
   (t.weapons || []).forEach(spec => {
     const s = L.weaponSlots.find(x => x.position === spec.position && !x.weapon);
-    if (!s) return;
+    if (!s) { missing.push(spec.name + ' (no free ' + spec.position + ' slot)'); return; }
     const w = DB.weaponByName(spec.name);
     if (w) { s.weapon = w; s.shotsPerVolley = spec.shots || s.shotsPerVolley; }
+    else missing.push(spec.name);
   });
   if (t.furniture) {
     const fm = DB.furnitureByName(t.furniture.major);
     if (fm) L.furniture[0] = { kind: 'major', item: fm, customMods: [] };
+    else missing.push(t.furniture.major);
     L.minorSlots = (t.furniture.minors || []).length;
     (t.furniture.minors || []).forEach(nm => {
       const it = DB.furnitureByName(nm);
       if (it) L.furniture.push({ kind: 'minor', item: it, customMods: [] });
+      else missing.push(nm);
     });
   }
   S.loadout = L;
   ensureMinorSlots();
+  if (missing.length) toast('Template "' + t.name + '" — not in data: ' + missing.join(', '));
   renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '', _fleetSize);
   switchTab('build');
   document.querySelector('[data-step="step-2"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -382,6 +442,7 @@ function makeWeaponSlotEl(slot, i) {
     $('picker-clear').onclick = () => { slot.weapon = null; closePicker(); refreshNumbers(); };
   });
   d.querySelector('.slot-edit')?.addEventListener('click', e => { e.stopPropagation(); openWeaponEditor(i); });
+  kb(d);
   return d;
 }
 
@@ -483,9 +544,8 @@ $('btn-mirror-broadsides')?.addEventListener('click', () => {
   refreshNumbers();
 });
 
-/* Share / Import Build Code */
-$('btn-share-build')?.addEventListener('click', () => {
-  if (!S.loadout) return;
+/* Share / Import Build Code — in-app modal + toast, no prompt()/alert(). */
+function buildShareCode() {
   const payload = {
     n: S.loadout.name,
     s: S.loadout.shipName,
@@ -493,14 +553,30 @@ $('btn-share-build')?.addEventListener('click', () => {
     w: S.loadout.weaponSlots.map(sl => sl.weapon ? [sl.position, sl.weapon.name, sl.shotsPerVolley, sl.ascension] : null).filter(Boolean),
     f: S.loadout.furniture.map(fn => fn.item ? [fn.kind, fn.item.name] : null).filter(Boolean),
   };
-  const code = 'SNB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-  prompt('Copy your shareable build code:', code);
+  return 'SNB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+$('btn-share-build')?.addEventListener('click', () => {
+  if (!S.loadout) return;
+  const code = buildShareCode();
+  $('weapon-modal-title').textContent = 'Share Build Code';
+  $('weapon-modal-body').innerHTML = `
+    <div class="field"><label>Long-press to copy, or tap Copy below</label>
+      <input id="share-code-out" type="text" readonly value="${esc(code)}"></div>
+    <button id="share-code-copy" type="button" class="btn btn-primary">Copy Code</button>`;
+  $('weapon-modal-body').querySelector('#share-code-copy').addEventListener('click', () => {
+    const done = () => { hideSheet($('weapon-modal')); toast('Build code copied — share it anywhere.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done).catch(() => toast('Copy failed — long-press the code to copy it.'));
+    } else {
+      $('weapon-modal-body').querySelector('#share-code-out').select();
+      toast('Long-press the code to copy it.');
+    }
+  });
+  showSheet($('weapon-modal'));
 });
 
-$('btn-import-build')?.addEventListener('click', () => {
-  const raw = prompt('Paste a build code (SNB1:...):');
-  if (!raw || !raw.trim().startsWith('SNB1:')) return;
+function importBuildCode(raw) {
+  if (!raw || !raw.trim().startsWith('SNB1:')) { toast('That is not a build code — it should start with SNB1:'); return; }
   try {
     const data = JSON.parse(decodeURIComponent(escape(atob(raw.trim().slice(5)))));
     const L = newLoadout(data.s);
@@ -527,10 +603,23 @@ $('btn-import-build')?.addEventListener('click', () => {
     }
     S.loadout = L;
     ensureMinorSlots();
+    hideSheet($('weapon-modal'));
     switchTab('build');
+    toast('Build imported.');
   } catch {
-    alert('Invalid build code.');
+    toast('Invalid build code.');
   }
+}
+$('btn-import-build')?.addEventListener('click', () => {
+  $('weapon-modal-title').textContent = 'Import Build Code';
+  $('weapon-modal-body').innerHTML = `
+    <div class="field"><label>Paste a build code (SNB1:...)</label>
+      <input id="import-code-in" type="text" placeholder="SNB1:..." autocomplete="off"></div>
+    <button id="import-code-go" type="button" class="btn btn-primary">Import Build</button>`;
+  $('weapon-modal-body').querySelector('#import-code-go').addEventListener('click', () => {
+    importBuildCode($('weapon-modal-body').querySelector('#import-code-in').value);
+  });
+  showSheet($('weapon-modal'));
 });
 
 /* ---------------- weapon detail editor + verified card rolls ---------------- */
@@ -627,8 +716,9 @@ function renderQuickDps() {
   if ($('qdps-stock')) $('qdps-stock').textContent = fmt(r.stockSustainedDps);
   if ($('qdps-peak')) $('qdps-peak').textContent = fmt(r.peakAlpha);
   if ($('qdps-tree-pill')) {
-    $('qdps-tree-pill').hidden = !r.treeActiveCount;
-    $('qdps-tree-pill').textContent = `+${r.treeActiveCount} tree nodes active`;
+    $('qdps-tree-pill').hidden = !r.treeActiveCount && !r.treeIgnoredCount;
+    $('qdps-tree-pill').textContent = `+${r.treeActiveCount} tree nodes in DPS` +
+      (r.treeIgnoredCount ? ` · ${r.treeIgnoredCount} selected don't affect DPS` : '');
   }
 
   // Ship Details matrix: core stats + per-position damage breakdown
@@ -655,7 +745,7 @@ function renderQuickDps() {
       <div class="sd-head">
         <span class="sd-ship-ico">${shipVisual(ship)}</span>
         <div><strong>${esc(S.loadout.shipName)}</strong>
-        <div class="meta">${esc(ship ? (ship.class || '') : '')}${ship && ship.size ? ' · ' + esc(ship.size[0].toUpperCase() + ship.size.slice(1)) : ''}${ship && ship.role ? ' · ' + esc(ship.role) : ''}${perks ? ' · ' + perks : ''}</div></div>
+        <div class="meta">${esc(shipMetaParts(ship).join(' · '))}${perks ? ' · ' + perks : ''}</div></div>
       </div>
       <div class="sd-core">
         <div class="sd-stat"><span>Hull Health</span><b>${surv && surv.totalHull ? fmt(surv.totalHull) : '—'}</b></div>
@@ -684,10 +774,17 @@ function renderQuickDps() {
       ${w.notes.length ? `<div class="wstats">⚠ ${w.notes.map(esc).join(' · ')}</div>` : ''}`;
     box.appendChild(d);
   });
+  if (r.stormstruckDps) {
+    const s = document.createElement('div');
+    s.className = 'dps-row';
+    s.innerHTML = `<span class="wdps">${fmt(r.stormstruckDps)} <small>dps</small></span>
+      <div class="wname">Stormstruck DoT <small>· counted once per loadout (shared across electric weapons)</small></div>`;
+    box.appendChild(s);
+  }
   if (r.unparsedFurniture.length) {
     const n = document.createElement('div');
     n.className = 'notice small';
-    n.innerHTML = `Utility/unmodeled furniture (no flat DPS modifier): ${r.unparsedFurniture.map(esc).join(', ')}`;
+    n.innerHTML = `Furniture not modeled in DPS (conditional or utility effects): ${r.unparsedFurniture.map(esc).join(', ')}`;
     box.prepend(n);
   }
 }
@@ -712,14 +809,9 @@ function renderStatusBar() {
   if (pickerName) pickerName.textContent = S.loadout.shipName + ' ▾';
   if (bar) {
     bar.hidden = false;
-    // Same case-insensitive dedupe as the fleet cards (Garuda: class "Medium" == size "medium").
-    const barParts = [];
-    [ship.class || '', ship.size ? ship.size[0].toUpperCase() + ship.size.slice(1) : '', ship.role || ''].forEach(p => {
-      const t = String(p).trim();
-      if (t && !barParts.some(x => x.toLowerCase() === t.toLowerCase())) barParts.push(t);
-    });
+    const barParts = shipMetaParts(ship);
     bar.innerHTML = `<span class="ship-ico">${shipVisual(ship)}</span>
-      <span><strong>${esc(S.loadout.shipName)}</strong> · ${esc(barParts.join(' · '))} · ${n}/${total} guns${surv && surv.totalArmor ? ' · 🛡️ ' + fmt(surv.totalArmor) : ''}</span>
+      <span class="status-text"><strong>${esc(S.loadout.shipName)}</strong> · ${esc(barParts.join(' · '))} · ${n}/${total} guns${surv && surv.totalArmor ? ' · 🛡️ ' + fmt(surv.totalArmor) : ''}</span>
       ${r ? `<span class="live-dps">${fmt(r.sustainedDps)} dps</span>` : ''}`;
   }
   if (pill) {
@@ -791,6 +883,7 @@ function renderSavedList() {
         switchTab('build');
       }
     });
+    kb(c);
     box.appendChild(c);
   });
   if (!Object.keys(all).length) box.innerHTML = '<span class="hint">No saved loadouts yet.</span>';
@@ -835,6 +928,7 @@ function renderFurniture() {
       $('picker-clear').onclick = () => { f.item = null; f.customMods = []; closePicker(); renderFurniture(); refreshNumbers(); };
     });
     d.querySelector('.slot-edit')?.addEventListener('click', e => { e.stopPropagation(); openFurnitureEditor(i); });
+    kb(d);
     fs.appendChild(d);
   });
 }
@@ -917,7 +1011,7 @@ function renderMastery() {
     d.querySelector('input').addEventListener('change', e => {
       if (e.target.checked && masteryUsed() + MASTERY_COSTS[p.key] > 90) {
         e.target.checked = false;
-        alert('Exceeds 90-point cap.');
+        toast('Exceeds 90-point cap.');
         return;
       }
       S.mastery[p.key] = e.target.checked;
@@ -980,8 +1074,8 @@ $('btn-compare')?.addEventListener('click', () => {
   const box = $('compare-result');
   if (!a || !b) { box.innerHTML = '<span class="hint">Pick two loadouts.</span>'; return; }
   const r = Calc.compare(a, b, buildCtx());
-  const cls = v => v >= 0 ? 'win' : 'lose';
-  const sign = v => (v >= 0 ? '+' : '') + v + '%';
+  const cls = v => v == null ? '' : (v >= 0 ? 'win' : 'lose');
+  const sign = v => v == null ? '—' : (v >= 0 ? '+' : '') + v + '%';
   box.innerHTML = `<div class="dps-row">
     <div class="wname">${esc(r.a.name)} vs ${esc(r.b.name)}</div>
     <div class="wstats">Sustained DPS: ${fmt(r.a.sustainedDps)} vs ${fmt(r.b.sustainedDps)} → <span class="${cls(r.sustainedDeltaPct)}">${sign(r.sustainedDeltaPct)}</span></div>
@@ -1120,11 +1214,14 @@ const OptimizerUI = {
       if (!l) return '';
       const res = Calc.loadoutDps(l, Optimizer.scoreCtx({}));
       const guns = l.weaponSlots.map(s => esc(s.weapon.name)).join(' · ');
+      const missing = l._presetMissing && l._presetMissing.length
+        ? `<div class="why-caveat">Missing from data: ${l._presetMissing.map(esc).join(', ')}.</div>` : '';
       return `<div class="template-card">
         <div class="t-head"><h3>${esc(p.name)}</h3><span class="meta">${esc(p.tagline)}</span></div>
         <div class="t-kit">Sustained <strong>${fmt(res.sustainedDps)}</strong> DPS · Alpha <strong>${fmt(res.broadsideAlpha)}</strong></div>
         <div class="t-kit">${guns}</div>
         <div class="t-synergy">${esc(p.why)}</div>
+        ${missing}
         <button class="t-use" data-preset="${p.id}">Load in Builder →</button>
       </div>`;
     }).join('');
@@ -1143,6 +1240,13 @@ const OptimizerUI = {
     await DB.load();
   } catch (err) {
     if ($('main')) $('main').innerHTML = '<div class="notice">Failed to load game data: ' + esc(err.message) + '</div>';
+    return;
+  }
+  // A failed core file (weapons/ships/furniture/armor) must not render the
+  // builder on an empty database — say which files failed instead.
+  if (!DB.loadOk) {
+    const failed = (DB.loadErrors || []).map(e => esc(e.url)).join(', ');
+    if ($('main')) $('main').innerHTML = '<div class="notice">Game data failed to load (' + failed + '). The builder cannot run on an empty database — check the connection and reload.</div>';
     return;
   }
   try {

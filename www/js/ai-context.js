@@ -55,7 +55,10 @@ const AiContext = {
     if (typeof w.reload_time_s === 'number') parts.push('reload ' + w.reload_time_s + 's');
     if (typeof w.range_m === 'number') parts.push('range ' + w.range_m + 'm');
     if (Array.isArray(w.status_effects) && w.status_effects.length) {
-      const names = w.status_effects.map(s => (typeof s === 'string' ? s : (s && s.name) || '')).filter(Boolean);
+      // Status effects are strings OR { effect, application } objects —
+      // the field is `effect`, not `name` (the old code read .name and
+      // silently dropped every object-form status).
+      const names = w.status_effects.map(s => (typeof s === 'string' ? s : (s && (s.effect || s.name)) || '')).filter(Boolean);
       if (names.length) parts.push('status: ' + names.join(', '));
     }
     if (w.estimated) parts.push('(estimated — unverified)');
@@ -98,16 +101,32 @@ const AiContext = {
     return found;
   },
 
+  // Status key -> the effect/damage words that count as that status on a
+  // weapon (a Stormstruck weapon with no electric damage type still counts
+  // as electric — its status IS the electric effect).
+  _STATUS_EFFECTS: {
+    toxic: ['toxic', 'poison', 'poisoned'],
+    electric: ['electric', 'stormstruck', 'lightning'],
+    fire: ['fire', 'burning', 'blaze', 'ablaze'],
+    flooding: ['flooding', 'flooded', 'flood', 'drown'],
+    explosive: ['explosive', 'explosion', 'shell-shocked'],
+    piercing: ['piercing', 'pierce', 'punctured'],
+    tearing: ['tearing', 'torn sails', 'sail'],
+  },
+
   _weaponMatchesStatus(w, statuses) {
     if (!statuses.length) return false;
     const statusNames = (w) => (Array.isArray(w.status_effects) ? w.status_effects : [])
-      .map(s => (typeof s === 'string' ? s : (s && s.name) || '')).join(' ');
+      .map(s => (typeof s === 'string' ? s : (s && (s.effect || s.name)) || '')).join(' ');
     const hay = this._lower(
       (w.name || '') + ' ' + (w.type || '') + ' ' + statusNames(w) + ' ' +
       Object.keys(w.damage_types || {}).join(' ') + ' ' +
       (Array.isArray(w.perks) ? w.perks.join(' ') : '')
     );
-    return statuses.some(s => hay.includes(s) || (s === 'toxic' && hay.includes('poison')));
+    return statuses.some(s => {
+      const words = this._STATUS_EFFECTS[s] || [s];
+      return words.some(word => hay.includes(word)) || (s === 'toxic' && hay.includes('poison'));
+    });
   },
 
   _furnitureMatchesStatus(f, statuses) {

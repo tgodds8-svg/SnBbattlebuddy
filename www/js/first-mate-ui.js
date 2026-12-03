@@ -250,12 +250,19 @@ const FirstMateUI = {
     const status = this._el('fm-code-status');
     const code = codeEl ? codeEl.textContent.trim() : '';
     if (!code) return;
+    // Only claim "Copied." when the write actually succeeded — the old
+    // code said it unconditionally while the write failed silently.
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).catch(() => {});
+        navigator.clipboard.writeText(code)
+          .then(() => { if (status) status.textContent = 'Copied.'; })
+          .catch(() => { if (status) status.textContent = 'Copy failed — long-press the code to copy it.'; });
+      } else if (status) {
+        status.textContent = 'Long-press the code to copy it.';
       }
-      if (status) status.textContent = 'Copied.';
-    } catch (e) { /* copy just didn't happen */ }
+    } catch (e) {
+      if (status) status.textContent = 'Copy failed — long-press the code to copy it.';
+    }
   },
   /* ADMIN:END */
 
@@ -515,6 +522,11 @@ const FirstMateUI = {
       }
     }
     if (result.savedDiff) this._renderDiffCard(result.savedDiff);
+    // Share code: show it in the chat so a failed clipboard write still
+    // leaves the user with the code (the reply text alone claims "copied").
+    (result.applied || []).forEach(a => {
+      if (a.action === 'copyShareCode' && a.code) this._bubble(a.code, 'num');
+    });
     (result.failed || []).forEach(f => {
       this._bubble("Couldn't do: " + (f.action || '?') + ' — ' + (f.error || 'failed'), 'err');
     });
