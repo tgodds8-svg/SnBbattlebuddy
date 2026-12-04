@@ -4,10 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#08111c" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Unofficial Skull &amp; Bones loadout, DPS and seasonal mastery planner." />
   <title>SnB Loadouts — Ship Loadout &amp; Mastery Planner</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <noscript><p style="padding:1rem">SnB Loadouts needs JavaScript to run.</p></noscript>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
@@ -34,11 +37,11 @@
 
   <main id="main">
     <!-- ==================== TAB 1: SHIP LOADOUT ==================== -->
-    <section id="tab-build" class="tab-panel active" role="tabpanel">
+    <section id="tab-build" class="tab-panel active" role="tabpanel" aria-labelledby="tabbtn-build">
       <div id="onboard-card" class="onboard" hidden>
         <div class="onboard-top">
           <h2>Chart Your Warship</h2>
-          <button id="onboard-dismiss" class="btn btn-sm">Dismiss</button>
+          <button type="button" id="onboard-dismiss" class="btn btn-sm">Dismiss</button>
         </div>
         <ol>
           <li><strong>Select a Hull</strong> — Pick your ship from My Fleet.</li>
@@ -48,9 +51,9 @@
       </div>
 
       <nav class="steps" aria-label="Build steps">
-        <button class="step active" data-step="step-1"><span class="step-num">1</span>Fleet</button>
-        <button class="step" data-step="step-2"><span class="step-num">2</span>Arsenal</button>
-        <button class="step" data-step="step-3"><span class="step-num">3</span>Ship Details</button>
+        <button type="button" class="step active" data-step="step-1"><span class="step-num">1</span>Fleet</button>
+        <button type="button" class="step" data-step="step-2"><span class="step-num">2</span>Arsenal</button>
+        <button type="button" class="step" data-step="step-3"><span class="step-num">3</span>Ship Details</button>
       </nav>
 
       <!-- STEP 1: MY FLEET — ACTIVE SHIP -->
@@ -59,10 +62,10 @@
           <h2>My Fleet — Active Ship</h2>
           <span class="hint">Your warship, ready for battle</span>
         </div>
-        <div id="build-status" class="status-bar" hidden></div>
+        <div id="build-status" class="status-bar" role="status" hidden></div>
         <div id="build-no-ship" class="empty-state">
           <p>No warship selected yet — open My Fleet and pick your hull.</p>
-          <button id="btn-goto-ships" class="btn btn-primary">Choose a Ship</button>
+          <button type="button" id="btn-goto-ships" class="btn btn-primary">Choose a Ship</button>
         </div>
         <button id="btn-change-ship" class="btn btn-primary full-btn" type="button">⚓ Change Ship — Open My Fleet</button>
       </div>
@@ -72,8 +75,8 @@
         <div class="sec-head">
           <h2>Weapons &amp; Armor</h2>
           <div class="quick-actions" id="quick-swap-bar" hidden>
-            <button id="btn-mirror-broadsides" class="btn btn-sm" title="Copy Port broadside to Starboard">⇄ Mirror Broadsides</button>
-            <button id="btn-share-build" class="btn btn-sm" title="Copy shareable build code">⎘ Share Code</button>
+            <button type="button" id="btn-mirror-broadsides" class="btn btn-sm" title="Copy Port broadside to Starboard">⇄ Mirror Broadsides</button>
+            <button type="button" id="btn-share-build" class="btn btn-sm" title="Copy shareable build code">⎘ Share Code</button>
           </div>
         </div>
         <div id="weapon-slots"></div>
@@ -106,7 +109,7 @@
           <div id="ship-details-matrix"></div>
           <p class="honesty">Armor mitigation curves are unpublished by Ubisoft — treat absolute DPS as an estimate and use <strong>Compare</strong> in the Loadouts tab for armor-independent rankings.</p>
           <div id="qdps-breakdown"></div>
-          <button id="btn-goto-tune" class="btn btn-primary">⚙ Furniture, Mastery &amp; Stacking</button>
+          <button type="button" id="btn-goto-tune" class="btn btn-primary">⚙ Furniture, Mastery &amp; Stacking</button>
         </div>
       </div>
 
@@ -121,7 +124,7 @@
     </section>
 
     <!-- ==================== TAB 2: AUTO-BUILD ==================== -->
-    <section id="tab-optimize" class="tab-panel" role="tabpanel">
+    <section id="tab-optimize" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-optimize">
       <div class="sec-head">
         <h2>Auto-Build</h2>
         <span class="hint">Scenario-driven recommendations</span>
@@ -141,33 +144,33 @@
         <label><input type="checkbox" id="opt-m-firepower" /> Firepower Order</label>
       </div>
       <label class="opt-check"><input type="checkbox" id="opt-estimated" /> Include community-estimated (unverified) weapons</label>
-      <button id="btn-optimize" class="btn btn-primary full-btn">Calculate Best Loadouts</button>
-      <div id="opt-results" style="margin-top:1rem;"></div>
+      <button type="button" id="btn-optimize" class="btn btn-primary full-btn">Calculate Best Loadouts</button>
+      <div id="opt-results" class="opt-results"></div>
 
       <h2>Curated Fleet Presets</h2>
       <div id="opt-presets"></div>
     </section>
 
     <!-- ==================== TAB 3: SEASONAL MASTERY ==================== -->
-    <section id="tab-tree" class="tab-panel" role="tabpanel">
+    <section id="tab-tree" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-tree">
       <div class="sec-head">
         <h2>Seasonal Mastery</h2>
         <span class="hint">Seasonal Journey · Y3S2 · 565 Nodes</span>
       </div>
       <div class="tree-controls">
-        <button id="btn-tree-optimum" class="btn btn-primary btn-sm">Load Optimum (80)</button>
-        <button id="btn-tree-clear" class="btn btn-sm">Clear</button>
-        <button id="btn-tree-zoom-in" class="btn btn-sm" title="Zoom in">+</button>
-        <button id="btn-tree-zoom-out" class="btn btn-sm" title="Zoom out">−</button>
-        <button id="btn-tree-reset" class="btn btn-sm">Reset View</button>
+        <button type="button" id="btn-tree-optimum" class="btn btn-primary btn-sm">Load Optimum (80)</button>
+        <button type="button" id="btn-tree-clear" class="btn btn-sm">Clear</button>
+        <button type="button" id="btn-tree-zoom-in" class="btn btn-sm" title="Zoom in">+</button>
+        <button type="button" id="btn-tree-zoom-out" class="btn btn-sm" title="Zoom out">−</button>
+        <button type="button" id="btn-tree-reset" class="btn btn-sm">Reset View</button>
         <span id="tree-count" class="hint">0 / 90 pts</span>
       </div>
       <div class="tree-bridge-bar">
-        <label class="opt-check" style="margin:0;">
+        <label class="opt-check">
           <input type="checkbox" id="tree-apply-dps" checked />
           <span>Sync selected tree nodes into DPS Calculator</span>
         </label>
-        <input id="tree-search" type="search" placeholder="Highlight node name…" style="max-width:210px;min-height:38px;padding:.35rem .6rem;font-size:.85rem;" />
+        <input id="tree-search" type="search" placeholder="Highlight node name…" />
       </div>
       <div id="tree-error" class="notice" hidden>Unable to load mastery tree data.</div>
       <div id="tree-node-card" class="node-card" hidden>
@@ -192,17 +195,17 @@
     </section>
 
     <!-- ==================== TAB 4: LOADOUTS & TUNE ==================== -->
-    <section id="tab-advanced" class="tab-panel" role="tabpanel">
+    <section id="tab-advanced" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-advanced">
       <h2>Saved Loadouts &amp; Sharing</h2>
       <div id="adv-no-loadout" class="notice">Select a ship in the <strong>Ship</strong> tab to save, share, or equip furniture.</div>
       <div id="adv-loadout" hidden>
         <div class="loadout-header">
           <input id="loadout-name" type="text" placeholder="Loadout name…" aria-label="Loadout name" />
           <div class="loadout-actions">
-            <button id="btn-save-loadout" class="btn btn-primary">Save</button>
-            <button id="btn-load-loadout" class="btn">Saved…</button>
-            <button id="btn-export-code" class="btn">Export</button>
-            <button id="btn-import-build" class="btn">Import</button>
+            <button type="button" id="btn-save-loadout" class="btn btn-primary">Save</button>
+            <button type="button" id="btn-load-loadout" class="btn">Saved…</button>
+            <button type="button" id="btn-export-code" class="btn">Export</button>
+            <button type="button" id="btn-import-build" class="btn">Import</button>
           </div>
         </div>
         <div id="saved-list" class="saved-list" hidden></div>
@@ -219,7 +222,7 @@
         <label>Worker URL<input id="fm-worker-url" type="url" placeholder="https://shipbuilder-first-mate.<you>.workers.dev" autocomplete="off" /></label>
         <label>Buddy Code<input id="fm-buddy-code" type="text" placeholder="LUKE" autocomplete="off" /></label>
         <label>Personal EarthRuntime Key (BYOK — bypasses the Worker)<input id="fm-byok-key" type="password" placeholder="Leave blank to use the Worker" autocomplete="off" /></label>
-        <button id="fm-save-settings" class="btn btn-primary">Save First Mate Settings</button>
+        <button type="button" id="fm-save-settings" class="btn btn-primary">Save First Mate Settings</button>
         <span id="fm-settings-status" class="hint"></span>
         <p class="hint">The Worker URL and buddy code are what the bot uses by default. A personal key calls EarthRuntime direct and skips the Worker's daily cap — usage for those calls shows on EarthRuntime's own dashboard, not /stats. Your key is stored only on this phone. <!-- ADMIN:BEGIN -->Admin tools (approving requests, making codes) live on the Admin tab, locked behind the admin secret.<!-- ADMIN:END --></p>
       </div>
@@ -246,7 +249,7 @@
         <select id="compare-a" aria-label="Loadout A"></select>
         <span class="vs">vs</span>
         <select id="compare-b" aria-label="Loadout B"></select>
-        <button id="btn-compare" class="btn btn-primary">Compare</button>
+        <button type="button" id="btn-compare" class="btn btn-primary">Compare</button>
       </div>
       <div id="compare-result"></div>
 
@@ -283,20 +286,20 @@
 
     <!-- ADMIN:BEGIN -->
     <!-- ==================== TAB 5: ADMIN (First Mate) ==================== -->
-    <section id="tab-admin" class="tab-panel" role="tabpanel">
+    <section id="tab-admin" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-admin">
       <div class="sec-head">
         <h2>🔑 First Mate Admin</h2>
         <span class="hint">Invite codes &amp; access requests</span>
       </div>
       <div id="fm-admin-lock" class="fm-admin-lock">
-        <p class="hint" style="margin:0;">Admin tools are locked. Type the admin secret once — it stays only on this phone.</p>
+        <p class="hint">Admin tools are locked. Type the admin secret once — it stays only on this phone.</p>
         <label>Admin secret<input id="fm-admin-key" type="password" placeholder="Admin secret" autocomplete="off" /></label>
         <button id="fm-admin-unlock" class="btn btn-primary" type="button">Unlock admin</button>
         <span id="fm-admin-lock-status" class="hint"></span>
       </div>
       <div id="fm-admin-tools" class="fm-admin-tools" hidden>
-        <button id="fm-generate-code" class="btn">Generate buddy code</button>
-        <div id="fm-code-row" class="fm-code-row" hidden><strong id="fm-new-code" class="fm-code"></strong><button id="fm-copy-code" class="btn">Copy</button></div>
+        <button type="button" id="fm-generate-code" class="btn">Generate buddy code</button>
+        <div id="fm-code-row" class="fm-code-row" hidden><strong id="fm-new-code" class="fm-code"></strong><button type="button" id="fm-copy-code" class="btn">Copy</button></div>
         <span id="fm-code-status" class="hint"></span>
         <div class="fm-requests">
           <strong>Access requests</strong>
@@ -312,18 +315,18 @@
   </main>
 
   <nav class="bottomnav" role="tablist" aria-label="Main navigation">
-    <button class="btab active" data-tab="build" role="tab" aria-selected="true"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 Q10 17 17 13 L15 16 Q10 18 5 16Z"/><path d="M9 12 L9 5 L15 11Z"/></svg></span>Ship</button>
-    <button class="btab" data-tab="optimize" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="10" y1="3" x2="10" y2="1"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="3" y1="10" x2="1" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg></span>Auto-Build</button>
-    <button class="btab" data-tab="tree" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="4" r="2.5"/><circle cx="4" cy="14" r="2.5"/><circle cx="16" cy="14" r="2.5"/><line x1="10" y1="6.5" x2="10" y2="10"/><line x1="10" y1="10" x2="4" y2="11.5"/><line x1="10" y1="10" x2="16" y2="11.5"/></svg></span>Mastery</button>
-    <button class="btab" data-tab="advanced" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg></span>Loadouts</button>
+    <button type="button" id="tabbtn-build" class="btab active" data-tab="build" role="tab" aria-controls="tab-build" aria-selected="true" tabindex="0"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 Q10 17 17 13 L15 16 Q10 18 5 16Z"/><path d="M9 12 L9 5 L15 11Z"/></svg></span>Ship</button>
+    <button type="button" id="tabbtn-optimize" class="btab" data-tab="optimize" role="tab" aria-controls="tab-optimize" aria-selected="false" tabindex="-1"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><line x1="10" y1="3" x2="10" y2="1"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="3" y1="10" x2="1" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg></span>Auto-Build</button>
+    <button type="button" id="tabbtn-tree" class="btab" data-tab="tree" role="tab" aria-controls="tab-tree" aria-selected="false" tabindex="-1"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="4" r="2.5"/><circle cx="4" cy="14" r="2.5"/><circle cx="16" cy="14" r="2.5"/><line x1="10" y1="6.5" x2="10" y2="10"/><line x1="10" y1="10" x2="4" y2="11.5"/><line x1="10" y1="10" x2="16" y2="11.5"/></svg></span>Mastery</button>
+    <button type="button" id="tabbtn-advanced" class="btab" data-tab="advanced" role="tab" aria-controls="tab-advanced" aria-selected="false" tabindex="-1"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="7" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="13" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="14" r="1.8" fill="currentColor" stroke="none"/></svg></span>Loadouts</button>
     <!-- ADMIN:BEGIN -->
-    <button class="btab" data-tab="admin" role="tab" aria-selected="false"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L4 5 V10 C4 14 6.5 17 10 18 C13.5 17 16 14 16 10 V5 Z"/><polyline points="7.5,10 9.5,12 13,8"/></svg></span>Admin</button>
+    <button type="button" id="tabbtn-admin" class="btab" data-tab="admin" role="tab" aria-controls="tab-admin" aria-selected="false" tabindex="-1"><span class="btab-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L4 5 V10 C4 14 6.5 17 10 18 C13.5 17 16 14 16 10 V5 Z"/><polyline points="7.5,10 9.5,12 13,8"/></svg></span>Admin</button>
     <!-- ADMIN:END -->
   </nav>
 
   <!-- FIRST MATE DRAWER -->
   <button id="fm-fab" class="fm-fab" type="button" aria-label="Open First Mate chat">⚓ First Mate</button>
-  <section id="fm-drawer" class="fm-drawer" hidden aria-label="First Mate chat">
+  <section id="fm-drawer" class="fm-drawer" role="dialog" aria-label="First Mate chat" hidden>
     <div class="fm-head">
       <h3>⚓ First Mate</h3>
       <span id="fm-status" class="fm-status"></span>
@@ -341,7 +344,7 @@
         <span id="fm-access-status" class="hint"></span>
       </div>
     </div>
-    <div id="fm-messages" class="fm-messages"></div>
+    <div id="fm-messages" class="fm-messages" role="log" aria-live="polite"></div>
     <div class="fm-input-row">
       <input id="fm-input" type="text" placeholder="Ask your First Mate…" autocomplete="off" aria-label="Message First Mate" />
       <button id="fm-send" class="btn btn-primary" type="button">Send</button>
@@ -353,10 +356,10 @@
   </section>
 
   <!-- MY FLEET MODAL -->
-  <div id="fleet-modal" class="modal" hidden>
+  <div id="fleet-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="fleet-title" hidden>
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>⚓ My Fleet</h3>
+        <h3 id="fleet-title">⚓ My Fleet</h3>
         <button id="fleet-close" class="btn" type="button" aria-label="Close My Fleet">✕</button>
       </div>
       <div class="fleet-filters">
@@ -378,23 +381,23 @@
   </div>
 
   <!-- PICKER MODAL -->
-  <div id="picker-modal" class="modal" hidden>
+  <div id="picker-modal" class="modal" role="dialog" aria-modal="true" aria-label="Pick an item" hidden>
     <div class="modal-sheet">
       <div class="modal-head">
-        <input id="picker-search" type="search" placeholder="Search…" />
-        <button id="picker-close" class="btn">✕</button>
+        <input id="picker-search" type="search" placeholder="Search…" aria-label="Search items" />
+        <button type="button" id="picker-close" class="btn" aria-label="Close picker">✕</button>
       </div>
-      <div id="picker-clear-row"><button id="picker-clear" class="btn btn-danger full-btn">Clear Slot</button></div>
+      <div id="picker-clear-row"><button type="button" id="picker-clear" class="btn btn-danger full-btn">Clear Slot</button></div>
       <div id="picker-list" class="picker-list"></div>
     </div>
   </div>
 
   <!-- DETAIL EDITOR MODAL -->
-  <div id="weapon-modal" class="modal" hidden>
+  <div id="weapon-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="weapon-modal-title" hidden>
     <div class="modal-sheet">
       <div class="modal-head">
         <h3 id="weapon-modal-title">Configure</h3>
-        <button id="weapon-close" class="btn">✕</button>
+        <button type="button" id="weapon-close" class="btn" aria-label="Close editor">✕</button>
       </div>
       <div id="weapon-modal-body" class="modal-body"></div>
     </div>
@@ -406,7 +409,7 @@
   <script src="js/optimizer.js"></script>
   <script src="js/tree.js"></script>
   <script src="js/icons.js"></script>
-    <script src="js/app.js"></script>
+  <script src="js/app.js"></script>
   <script src="js/ai-context.js"></script>
   <script src="js/ai-fallback.js"></script>
   <script src="js/ai.js"></script>

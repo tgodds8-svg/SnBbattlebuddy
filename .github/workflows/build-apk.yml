@@ -3,17 +3,46 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
+# Least privilege: these jobs only read the repo and upload artifacts.
+permissions:
+  contents: read
+
+# A newer push to the same ref supersedes an in-flight build.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  # Fast offline checks (syntax, JSON, ADMIN markers, element ids, secrets).
+  # Both APK builds wait for this, so a broken push never burns a Gradle run.
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Run checks
+        run: npm run check
+
+  build:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
       - uses: actions/setup-java@v4
         with:
@@ -28,7 +57,7 @@ jobs:
           packages: platform-tools
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Add Android platform
         run: npx cap add android
@@ -43,6 +72,8 @@ jobs:
         with:
           name: snb-battlebuddy-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
 
   # Public flavor: same source, no admin UI at all. scripts/make-public.js
   # strips every ADMIN-marked span and re-points the Capacitor config at
@@ -50,13 +81,17 @@ jobs:
   # installs side by side with the admin build. Runs on every push, on a
   # fresh checkout, so the admin job above is untouched.
   build-public:
+    needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Make public flavor (strip admin UI, public appId/label)
         run: node scripts/make-public.js
@@ -74,7 +109,7 @@ jobs:
           packages: platform-tools
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Add Android platform
         run: npx cap add android
@@ -89,3 +124,5 @@ jobs:
         with:
           name: snb-battlebuddy-public-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

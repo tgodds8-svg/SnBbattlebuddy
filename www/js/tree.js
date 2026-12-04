@@ -29,6 +29,10 @@ const MasteryTree = {
   _pinched: false,
   _suppressClick: false,
 
+  _esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  },
+
   clusterColor(name) {
     if (name === 'Reactive Compounds') return '#ff8c42';
     if (name === 'Persistent Compounds' || name === 'Enhanced Payload' || name === 'Concentrated Payload') return '#b388ff';
@@ -301,7 +305,7 @@ const MasteryTree = {
       const fill = isSel ? this.clusterColor(n.name) : (isMatch ? '#3fd0c9' : '#16202e');
       const stroke = isMatch ? '#3fd0c9' : (isSel ? '#E8A825' : '#6c7c94');
       const sw = isMatch ? 4 : 2;
-      const tip = `${n.name} — ${n.effect || ''}`.replace(/"/g, '&quot;');
+      const tip = this._esc(`${n.name} — ${n.effect || ''}`);
 
       if (isSel && !isCenter) {
         parts.push(`<circle cx="${n.position.x}" cy="${n.position.y}" r="${r + 6}" fill="none" stroke="#E8A825" stroke-width="1.5" opacity="0.55" pointer-events="none" />`);
@@ -315,18 +319,6 @@ const MasteryTree = {
     });
 
     svg.innerHTML = parts.join('');
-    svg.querySelectorAll('[data-key]').forEach(el => {
-      el.addEventListener('click', () => {
-        const k = el.getAttribute('data-key');
-        if (this.selected.has(k)) this.selected.delete(k);
-        else this.selected.add(k);
-        this.save();
-        this.render();
-        this.showNodeCard(k);
-        if (typeof refreshNumbers === 'function') refreshNumbers();
-      });
-    });
-
     this.updatePanel();
   },
 
@@ -345,8 +337,8 @@ const MasteryTree = {
   updatePanel() {
     const countEl = document.getElementById('tree-count');
     if (countEl) {
-      const over = this.selected.size > 90 ? ' ⚠ over 90 cap' : '';
-      countEl.textContent = `${this.selected.size} / 80 preset · / 90 max${over}`;
+      const over = this.selected.size > 90 ? ' · over the 90 cap' : '';
+      countEl.textContent = `${this.selected.size} / 90 pts${over}`;
     }
 
     const groups = {};
@@ -359,7 +351,7 @@ const MasteryTree = {
     const listEl = document.getElementById('tree-selected-list');
     if (listEl) {
       listEl.innerHTML = names.length
-        ? names.map(nm => `<div class="tree-chip">${nm} <b>×${groups[nm]}</b></div>`).join('')
+        ? names.map(nm => `<span class="tree-chip">${this._esc(nm)} <b>×${groups[nm]}</b></span>`).join('')
         : '<p class="hint">Tap nodes on the map to select, or load the preset allocation.</p>';
     }
 
@@ -374,7 +366,7 @@ const MasteryTree = {
     if (mathEl) {
       const lines = Object.keys(sums).map(lb => {
         const v = sums[lb];
-        return `<div>${lb}: <strong>${v > 0 ? '+' : ''}${v}%</strong> <span class="hint">(sum of node texts)</span></div>`;
+        return `<div>${this._esc(lb)}: <strong>${v > 0 ? '+' : ''}${v}%</strong> <span class="hint">(sum of node texts)</span></div>`;
       });
       mathEl.innerHTML = (lines.length ? lines.join('') : '<p class="hint">No simple % stat nodes selected yet.</p>') +
         '<p class="hint">Stacking mode (additive vs multiplicative) is configurable in the Tune tab.</p>';
@@ -384,7 +376,7 @@ const MasteryTree = {
     if (cEl) {
       cEl.innerHTML = ['10', '30', '50'].map(tier => {
         const n = this.byKey[this.center[tier]];
-        return `<div><strong>Tier ${tier}:</strong> ${n ? `${n.name} — ${n.effect}` : 'none'}</div>`;
+        return `<div><strong>Tier ${tier}:</strong> ${n ? `${this._esc(n.name)} — ${this._esc(n.effect)}` : 'none'}</div>`;
       }).join('');
     }
     const noteEl = document.getElementById('tree-unstoppable-note');
@@ -410,6 +402,25 @@ const MasteryTree = {
         this.save();
         this.updatePanel();
       });
+    });
+  },
+
+  // Single delegated click handler for every node (render() rebuilds the SVG,
+  // so per-node listeners were re-created ~565 times on each tap).
+  bindNodeClicks() {
+    const svg = document.getElementById('tree-svg');
+    if (!svg || svg._clicksBound) return;
+    svg._clicksBound = true;
+    svg.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest('[data-key]');
+      if (!el) return;
+      const k = el.getAttribute('data-key');
+      if (this.selected.has(k)) this.selected.delete(k);
+      else this.selected.add(k);
+      this.save();
+      this.render();
+      this.showNodeCard(k);
+      if (typeof refreshNumbers === 'function') refreshNumbers();
     });
   },
 
@@ -442,18 +453,20 @@ const MasteryTree = {
     });
     if (btnZoomIn) btnZoomIn.addEventListener('click', () => {
       this.zoom = Math.min(3.5, +(this.zoom + 0.35).toFixed(2));
-      this.render();
+      this.applyView();
     });
     if (btnZoomOut) btnZoomOut.addEventListener('click', () => {
       this.zoom = Math.max(0.75, +(this.zoom - 0.35).toFixed(2));
-      this.render();
+      this.applyView();
     });
     if (btnZoomReset) btnZoomReset.addEventListener('click', () => {
       this.resetView();
     });
+    let searchTimer;
     if (searchInp) searchInp.addEventListener('input', e => {
       this.searchQuery = e.target.value;
-      this.render();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => this.render(), 120);
     });
     if (syncChk) syncChk.addEventListener('change', () => {
       if (typeof refreshNumbers === 'function') refreshNumbers();
@@ -463,6 +476,7 @@ const MasteryTree = {
   async init() {
     this.bindControls();
     this.bindGestures();
+    this.bindNodeClicks();
     this.loadSaved();
 
     const applyTreeData = (d) => {

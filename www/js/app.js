@@ -22,8 +22,60 @@ const ONBOARD_KEY = 'snb-v2-onboarded';
 let _lastDps = null;
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fmt = n => (n == null ? '—' : Number(n).toLocaleString());
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => (n == null ? '—' : Number(n).toLocaleString('en-US'));
+
+/* ---------------- shared UI helpers ---------------- */
+const debounce = (fn, ms = 120) => {
+  let t;
+  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+};
+
+let _toastTimer;
+function toast(msg, kind) {
+  let el = $('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.className = 'toast' + (kind === 'err' ? ' err' : '');
+  void el.offsetWidth; // restart the transition
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* Modals: one place handles visibility, background scroll lock and focus
+ * restore, so every sheet behaves the same (and Escape closes the top one). */
+const MODAL_IDS = ['weapon-modal', 'picker-modal', 'fleet-modal'];
+const _modalFocus = {};
+function setModal(id, open) {
+  const m = $(id);
+  if (!m) return;
+  if (open) {
+    _modalFocus[id] = document.activeElement;
+    m.hidden = false;
+    const sheet = m.querySelector('.modal-sheet');
+    if (sheet) { sheet.tabIndex = -1; sheet.focus({ preventScroll: true }); }
+  } else {
+    m.hidden = true;
+    const prev = _modalFocus[id];
+    _modalFocus[id] = null;
+    try { if (prev && prev.focus && document.contains(prev)) prev.focus({ preventScroll: true }); } catch {}
+  }
+  document.body.classList.toggle('modal-open', MODAL_IDS.some(i => $(i) && !$(i).hidden));
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const open = MODAL_IDS.find(id => $(id) && !$(id).hidden);
+  if (open) { setModal(open, false); return; }
+  const d = $('fm-drawer');
+  if (d && !d.hidden) $('fm-close')?.click();
+});
 
 function itemBadge(item) {
   if (typeof Icons !== 'undefined' && Icons.verifiedBadge) return Icons.verifiedBadge(item);
@@ -50,6 +102,7 @@ function switchTab(name) {
     const on = b.dataset.tab === name;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
   });
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   const panel = $('tab-' + name);
@@ -60,6 +113,15 @@ function switchTab(name) {
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.btab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.querySelector('.bottomnav')?.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const tabs = [...document.querySelectorAll('.btab')];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  next.focus();
+  next.click();
+});
 
 document.querySelectorAll('.step').forEach(st => st.addEventListener('click', () => {
   document.querySelectorAll('.step').forEach(x => x.classList.remove('active'));
@@ -197,19 +259,17 @@ function selectShip(name) {
   closeFleet();
   document.querySelector('[data-step="step-2"]')?.click();
 }
-$('ship-search')?.addEventListener('input', e => renderShips(e.target.value, $('ship-class-filter')?.value || '', _fleetSize));
+$('ship-search')?.addEventListener('input', debounce(e => renderShips(e.target.value, $('ship-class-filter')?.value || '', _fleetSize), 100));
 $('ship-class-filter')?.addEventListener('change', e => renderShips($('ship-search')?.value || '', e.target.value, _fleetSize));
 
 /* ---------------- My Fleet modal ---------------- */
 let _fleetSize = '';
 function openFleet() {
   renderShips($('ship-search')?.value || '', $('ship-class-filter')?.value || '', _fleetSize);
-  const m = $('fleet-modal');
-  if (m) m.hidden = false;
+  setModal('fleet-modal', true);
 }
 function closeFleet() {
-  const m = $('fleet-modal');
-  if (m) m.hidden = true;
+  setModal('fleet-modal', false);
 }
 $('btn-change-ship')?.addEventListener('click', openFleet);
 $('btn-ship-picker')?.addEventListener('click', openFleet);
@@ -244,6 +304,7 @@ function renderTemplates() {
 }
 
 function loadTemplate(t) {
+  if (!DB.shipByName(t.ship)) { toast('That template needs a ship missing from the data.', 'err'); return; }
   const L = newLoadout(t.ship);
   L.name = t.name;
   if (t.armor) L.armor = DB.armorByName(t.armor);
@@ -306,9 +367,9 @@ function openPicker(title, items, renderFn, onPick, showClear, groupFn) {
   };
   $('picker-search').oninput = e => draw(e.target.value);
   draw('');
-  $('picker-modal').hidden = false;
+  setModal('picker-modal', true);
 }
-function closePicker() { $('picker-modal').hidden = true; }
+function closePicker() { setModal('picker-modal', false); }
 $('picker-close')?.addEventListener('click', closePicker);
 $('picker-modal')?.addEventListener('click', e => { if (e.target === $('picker-modal')) closePicker(); });
 
@@ -468,55 +529,109 @@ $('btn-mirror-broadsides')?.addEventListener('click', () => {
   refreshNumbers();
 });
 
-/* Share / Import Build Code */
-$('btn-share-build')?.addEventListener('click', () => {
-  if (!S.loadout) return;
+/* Share / Import Build Code. Same SNB1: format as before (UTF-8 JSON,
+ * base64), so existing codes keep working. */
+function encodeBuild(L) {
   const payload = {
-    n: S.loadout.name,
-    s: S.loadout.shipName,
-    a: S.loadout.armor ? S.loadout.armor.name : null,
-    w: S.loadout.weaponSlots.map(sl => sl.weapon ? [sl.position, sl.weapon.name, sl.shotsPerVolley, sl.ascension] : null).filter(Boolean),
-    f: S.loadout.furniture.map(fn => fn.item ? [fn.kind, fn.item.name] : null).filter(Boolean),
+    n: L.name,
+    s: L.shipName,
+    a: L.armor ? L.armor.name : null,
+    w: L.weaponSlots.map(sl => sl.weapon ? [sl.position, sl.weapon.name, sl.shotsPerVolley, sl.ascension] : null).filter(Boolean),
+    f: L.furniture.map(fn => fn.item ? [fn.kind, fn.item.name] : null).filter(Boolean),
   };
-  const code = 'SNB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-  prompt('Copy your shareable build code:', code);
-});
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return 'SNB1:' + btoa(bin);
+}
 
-$('btn-import-build')?.addEventListener('click', () => {
-  const raw = prompt('Paste a build code (SNB1:...):');
-  if (!raw || !raw.trim().startsWith('SNB1:')) return;
+function decodeBuild(raw) {
+  const text = String(raw || '').trim();
+  if (!text.startsWith('SNB1:')) throw new Error('That is not a build code (it should start with SNB1:).');
+  let data;
   try {
-    const data = JSON.parse(decodeURIComponent(escape(atob(raw.trim().slice(5)))));
-    const L = newLoadout(data.s);
-    L.name = data.n || L.name;
-    if (data.a) L.armor = DB.armorByName(data.a);
-    (data.w || []).forEach(([pos, wname, shots, asc]) => {
-      const slot = L.weaponSlots.find(x => x.position === pos && !x.weapon);
-      const w = DB.weaponByName(wname);
-      if (slot && w) {
-        slot.weapon = w;
-        slot.shotsPerVolley = shots || slot.shotsPerVolley;
-        if (asc) slot.ascension = asc;
-      }
-    });
-    if (data.f && data.f.length) {
-      L.furniture = [];
-      let minors = 0;
-      data.f.forEach(([kind, fname]) => {
-        const it = DB.furnitureByName(fname);
-        L.furniture.push({ kind, item: it || null, customMods: [] });
-        if (kind === 'minor') minors++;
-      });
-      L.minorSlots = Math.max(L.minorSlots, minors);
+    const bin = atob(text.slice(5));
+    data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+  } catch { throw new Error('Invalid build code.'); }
+  if (!data || !DB.shipByName(data.s)) throw new Error('Unknown ship in build code.');
+  const L = newLoadout(data.s);
+  if (data.n) L.name = String(data.n).slice(0, 60);
+  if (data.a) L.armor = DB.armorByName(data.a);
+  (Array.isArray(data.w) ? data.w : []).forEach(([pos, wname, shots, asc]) => {
+    const slot = L.weaponSlots.find(x => x.position === pos && !x.weapon);
+    const w = DB.weaponByName(wname);
+    if (slot && w) {
+      slot.weapon = w;
+      slot.shotsPerVolley = shots || slot.shotsPerVolley;
+      if (asc && typeof asc === 'object') slot.ascension = asc;
     }
-    S.loadout = L;
-    ensureMinorSlots();
-    switchTab('build');
-  } catch {
-    alert('Invalid build code.');
+  });
+  if (Array.isArray(data.f) && data.f.length) {
+    L.furniture = [];
+    let minors = 0;
+    data.f.forEach(([kind, fname]) => {
+      const k = kind === 'major' ? 'major' : 'minor';
+      L.furniture.push({ kind: k, item: DB.furnitureByName(fname) || null, customMods: [] });
+      if (k === 'minor') minors++;
+    });
+    if (!L.furniture.some(f => f.kind === 'major')) L.furniture.unshift({ kind: 'major', item: null, customMods: [] });
+    L.minorSlots = Math.max(L.minorSlots, minors);
   }
-});
+  return L;
+}
+
+/* Small dialog (reuses the editor sheet) so codes never go through prompt(). */
+function openCodeDialog({ title, value = '', readonly = false, actionLabel, onAction, hint }) {
+  $('weapon-modal-title').textContent = title;
+  const body = $('weapon-modal-body');
+  body.innerHTML = `${hint ? `<p class="hint">${esc(hint)}</p>` : ''}
+    <textarea id="code-text" class="code-box" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Build code"${readonly ? ' readonly' : ''}></textarea>
+    <button id="code-action" type="button" class="btn btn-primary">${esc(actionLabel)}</button>`;
+  const ta = body.querySelector('#code-text');
+  ta.value = value;
+  if (readonly) ta.addEventListener('focus', () => ta.select());
+  body.querySelector('#code-action').addEventListener('click', () => onAction(ta.value));
+  setModal('weapon-modal', true);
+}
+
+function shareBuild() {
+  if (!S.loadout) { toast('Pick a ship first.', 'err'); return; }
+  const code = encodeBuild(S.loadout);
+  openCodeDialog({
+    title: 'Share build code',
+    value: code,
+    readonly: true,
+    actionLabel: 'Copy code',
+    hint: 'Send this to a friend. They paste it with Import.',
+    onAction: async () => {
+      try { await navigator.clipboard.writeText(code); toast('Code copied'); }
+      catch { const ta = $('code-text'); if (ta) { ta.focus(); ta.select(); } toast('Select the code and copy it manually.', 'err'); }
+    },
+  });
+}
+
+function importBuild() {
+  openCodeDialog({
+    title: 'Import build code',
+    actionLabel: 'Import',
+    hint: 'Paste a code that starts with SNB1:',
+    onAction: raw => {
+      try {
+        S.loadout = decodeBuild(raw);
+        ensureMinorSlots();
+        setModal('weapon-modal', false);
+        toast('Imported ' + S.loadout.name);
+        switchTab('build');
+      } catch (err) {
+        toast(err.message || 'Invalid build code.', 'err');
+      }
+    },
+  });
+}
+
+$('btn-share-build')?.addEventListener('click', shareBuild);
+$('btn-export-code')?.addEventListener('click', shareBuild);
+$('btn-import-build')?.addEventListener('click', importBuild);
 
 /* ---------------- weapon detail editor + verified card rolls ---------------- */
 function openWeaponEditor(slotIdx) {
@@ -583,13 +698,13 @@ ${(w.status_effects || []).map(s => 'Status: ' + (typeof s === 'string' ? s : s.
       value: +r.querySelectorAll('input')[0].value || 0,
       appliesTo: r.querySelectorAll('input')[1].value || 'all',
     })).filter(m => m.value);
-    $('weapon-modal').hidden = true;
+    setModal('weapon-modal', false);
     refreshNumbers();
   });
-  $('weapon-modal').hidden = false;
+  setModal('weapon-modal', true);
 }
-$('weapon-close')?.addEventListener('click', () => $('weapon-modal').hidden = true);
-$('weapon-modal')?.addEventListener('click', e => { if (e.target === $('weapon-modal')) $('weapon-modal').hidden = true; });
+$('weapon-close')?.addEventListener('click', () => setModal('weapon-modal', false));
+$('weapon-modal')?.addEventListener('click', e => { if (e.target === $('weapon-modal')) setModal('weapon-modal', false); });
 
 /* ---------------- step 3: live damage & survivability ---------------- */
 function quickResult() {
@@ -739,15 +854,18 @@ function refreshNumbers() {
 function getSaved() {
   try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; }
 }
-function setSaved(o) { localStorage.setItem(LS_KEY, JSON.stringify(o)); }
+function setSaved(o) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(o)); return true; }
+  catch { toast('Could not save on this device (storage full or blocked).', 'err'); return false; }
+}
 
 $('btn-save-loadout')?.addEventListener('click', () => {
   if (!S.loadout) return;
   const nm = ($('loadout-name')?.value || S.loadout.name || 'Unnamed').trim();
   S.loadout.name = nm;
   const all = getSaved();
-  all[nm] = S.loadout;
-  setSaved(all);
+  all[nm] = JSON.parse(JSON.stringify(S.loadout));
+  if (setSaved(all)) toast('Saved “' + nm + '”');
   renderSavedList();
   refreshCompareSelects();
 });
@@ -852,10 +970,10 @@ function openFurnitureEditor(fIdx) {
       value: +r.querySelectorAll('input')[0].value || 0,
       appliesTo: r.querySelectorAll('input')[1].value || 'all',
     })).filter(m => m.value);
-    $('weapon-modal').hidden = true;
+    setModal('weapon-modal', false);
     refreshNumbers();
   });
-  $('weapon-modal').hidden = false;
+  setModal('weapon-modal', true);
 }
 
 function renderBuffs() {
@@ -899,7 +1017,7 @@ function renderMastery() {
     d.querySelector('input').addEventListener('change', e => {
       if (e.target.checked && masteryUsed() + MASTERY_COSTS[p.key] > 90) {
         e.target.checked = false;
-        alert('Exceeds 90-point cap.');
+        toast('That would exceed the 90-point cap.', 'err');
         return;
       }
       S.mastery[p.key] = e.target.checked;
@@ -999,9 +1117,9 @@ function renderReference() {
         .map(a => `<tr><td><strong>${esc(a.name)}</strong> ${itemBadge(a)}</td><td>${esc(a.category || '—')}</td><td class="num">${a.armor_value ? fmt(a.armor_value) : '—'}</td><td>${esc(((a.perks || [])[0] || a.perk || '—').slice(0, 80))}</td></tr>`).join('') + '</table>';
   };
   drawShips(''); drawWeapons(''); drawArmors('');
-  $('ref-ship-search')?.addEventListener('input', e => drawShips(e.target.value));
-  $('ref-weapon-search')?.addEventListener('input', e => drawWeapons(e.target.value));
-  $('ref-armor-search')?.addEventListener('input', e => drawArmors(e.target.value));
+  $('ref-ship-search')?.addEventListener('input', debounce(e => drawShips(e.target.value), 100));
+  $('ref-weapon-search')?.addEventListener('input', debounce(e => drawWeapons(e.target.value), 100));
+  $('ref-armor-search')?.addEventListener('input', debounce(e => drawArmors(e.target.value), 100));
 }
 
 function renderAdvanced() {
@@ -1057,6 +1175,25 @@ const OptimizerUI = {
     this.renderPresets();
   },
   run() {
+    const btn = $('btn-optimize');
+    if (!btn || btn.disabled) return;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Calculating…';
+    $('opt-results').innerHTML = '<p class="hint" role="status">Evaluating combinations…</p>';
+    // Yield once so the button state paints before the heavy search runs.
+    setTimeout(() => {
+      try { this._compute(); }
+      catch (err) {
+        console.error(err);
+        $('opt-results').innerHTML = '<div class="notice">Something went wrong while calculating. Try a different ship or objective.</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }, 30);
+  },
+  _compute() {
     const out = Optimizer.optimize($('opt-ship').value, $('opt-enemy').value, $('opt-objective').value, {
       mastery: {
         relentlessForce: $('opt-m-relentless').checked,
@@ -1117,10 +1254,22 @@ const OptimizerUI = {
 
 /* ---------------- boot ---------------- */
 (async function boot() {
+  const showLoadError = msg => {
+    const main = $('main');
+    if (!main) return;
+    main.innerHTML = '<div class="notice load-error"><p>' + esc(msg) + '</p><button type="button" id="btn-reload" class="btn btn-primary">Try again</button></div>';
+    $('btn-reload').addEventListener('click', () => location.reload());
+  };
   try {
     await DB.load();
   } catch (err) {
-    if ($('main')) $('main').innerHTML = '<div class="notice">Failed to load game data: ' + esc(err.message) + '</div>';
+    showLoadError('Failed to load game data: ' + err.message);
+    return;
+  }
+  // DB.load() falls back to empty lists per file; an empty core list means
+  // the app would render blank with no explanation.
+  if (!DB.ships.length || !DB.weapons.length) {
+    showLoadError('Game data did not load (ships or weapons are missing). Check your connection or reinstall the app.');
     return;
   }
   try {

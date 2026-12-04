@@ -1,1 +1,16 @@
-{"dependencies":{"@capacitor/android":"^7.0.0","@capacitor/cli":"^7.0.0","@capacitor/core":"^7.0.0"},"name":"snb-loadouts","private":true,"version":"1.0.0"}
+{
+  "name": "snb-loadouts",
+  "version": "1.1.0",
+  "description": "Unofficial Skull & Bones loadout, DPS and seasonal mastery planner (Capacitor Android app).",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/check.js",
+    "serve": "python3 -m http.server 8080 --directory www"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
