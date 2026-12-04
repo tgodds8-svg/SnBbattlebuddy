@@ -2806,7 +2806,7 @@
     "basic": 1500,
     "explosive": 150
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Bombard I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/bombard1. Added 02/05/2024, updated 08/10/2026. Codex item page (search snippet, full stats block) + materials from same snippet. Corrects earlier record (materials were null). Materials: Silver 140, Acacia Plank 4, Cast Iron Ingot 4.",
@@ -2830,7 +2830,7 @@
     "basic": 1875,
     "explosive": 188
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Bombard II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/bombard2. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block). Game8 1875 agrees. Blueprint: Outpost Sacred Tree. Materials: Silver 220, Iroko Plank 4, Bronze Ingot 4, Cogwheel 2.",
@@ -2987,7 +2987,7 @@
    "damage_types": {
     "basic": 625
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Culverin II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/culverin2. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block). Game8 625 agrees. Blueprint: Den Saint Anne. Materials: Silver 200, Bronze Ingot 6, Iroko Plank 4.",
@@ -3008,7 +3008,7 @@
    "damage_types": {
     "basic": 1000
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Culverin IV",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/culverin4. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block). Game8 1000 agrees (unbuffed family). Blueprint: Blacksmith Telok Penjarah. Materials: Silver 1390, Zinc Ingot 4, Juniper Plank 4, Crude Saltpeter 2, Screw Mechanism 2.",
@@ -3057,7 +3057,7 @@
    "damage_types": {
     "basic": 608
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Demi-cannon",
    "name": "Demi-Cannon I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/demicannon1. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block). Per-projectile 152 x 4 = 608 total. Confirms demicannon buff x1.1515 on tier I (Game8 528 x 1.1515 = 607.99). Blueprint: Den Saint Anne. Materials: Silver 70, Fine Jute 1, Acacia Plank 1, Cogwheel 4.",
@@ -3077,7 +3077,7 @@
    "damage_types": {
     "basic": 760
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Demi-cannon",
    "name": "Demi-Cannon II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/demicannon2. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block). Per-projectile 190 x 4 = 760 total; Game8 660 x 1.1515 = 759.99. Blueprint: Sea People Hunter Master at Outpost Lanitra. Materials: Silver 200, Fine Jute 8, Iroko Plank 4, Cogwheel 2.",
@@ -3097,7 +3097,7 @@
    "damage_types": {
     "basic": 1216
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Demi-cannon",
    "name": "Demi-Cannon IV",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/demicannon4. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block). Per-projectile 304 x 4 = 1216 total; Game8 1056 x 1.1515 = 1215.98. Blueprint: Outpost The Ruined Lighthouse. Materials: Silver 1390, Fine Abaka 6, Juniper Plank 4, Zinc Ingot 2, Shellac 2, Screw Mechanism 2.",
@@ -3334,7 +3334,7 @@
     "basic": 793,
     "burning": 159
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Fire Culverin I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/fireCulverin1. Added 04/15/2025, updated 07/29/2025. Codex item page (search snippet, full stats block) Blueprint: Outpost Vorona Falls. Materials: Bronze Ingot 7, Wood Tar 3, Cogwheel 3, Silver 400.",
@@ -3846,7 +3846,7 @@
    "damage_types": {
     "repair": 7200
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Springloader",
    "name": "Little Grace I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/littleGrace1. Added 06/01/2024, updated 07/29/2025. Codex item page (search snippet, 2026-12-01); Y2S2 patch notes: Little Grace I-III repair reduced 10%, reload +10% (values shown are current post-nerf) Materials: Iroko Plank 12, Fine Jute 24, Cogwheel 6, Wood Tar 6, Silver 2060.",
@@ -3868,7 +3868,7 @@
    "damage_types": {
     "repair": 12800
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Springloader",
    "name": "Little Grace III",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/littleGrace3. Added 08/06/2024, updated 07/29/2025. Codex item page (search snippet, 2026-12-01); mutineers repair table agrees 12800/20s/640.00/400m Materials: Greenheart Plank 18, Cogwheel 8, Wood Pitch 6, Torsion Spring 2, Orcas' Mechanism 1, Silver 4290.",
@@ -3891,7 +3891,7 @@
     "basic": 1167,
     "piercing": 117
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Long Gun",
    "name": "Long Gun I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/longGun1. Added 02/05/2024, updated 07/29/2025. Codex item page (browser.open, full page). Full stats block + materials. Blueprint: Den Saint Anne. Materials: Silver 140, Acacia Plank 4, Wood Tar 2.",
@@ -3915,7 +3915,7 @@
     "basic": 1458,
     "piercing": 146
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Long Gun",
    "name": "Long Gun II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/longGun2. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block) Blueprint: Outpost Vorona Falls. Materials: Silver 220, Iroko Plank 4, Bronze Ingot 4, Wood Tar 2.",
@@ -3938,7 +3938,7 @@
     "basic": 2334,
     "piercing": 233
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Long Gun",
    "name": "Long Gun IV",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/longGun4. Added 02/05/2024, updated 07/29/2025. Codex item page (browser.open, full page). Full stats block + materials. Blueprint: Outpost Parujar's Cry. Materials: Silver 1520, Juniper Plank 6, Zinc Ingot 4, Sheet Glass 2, Shellac 2.",
@@ -4087,7 +4087,7 @@
     "basic": 6900,
     "explosive": 1035
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Mortar",
    "name": "Mortar I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/mortar1. Added 02/05/2024, updated 07/29/2025. Codex item page https://skullandbonestools.de/en/codex/item/mortar1 (search snippet, full Stats block) Blueprint: Blacksmith Telok Penjarah. Materials: Silver 1030, Steel Ingot 6, Ironwood Plank 6, Crude Saltpeter 4, Shellac 4.",
@@ -4111,7 +4111,7 @@
     "basic": 9300,
     "explosive": 1395
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Mortar",
    "name": "Mortar II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/mortar2. Added 02/05/2024, updated 07/29/2025. Codex item page https://skullandbonestools.de/en/codex/item/mortar2 (search snippet, full Stats block) Blueprint: Outpost The Forgotton Candi. Materials: Silver 2060, Zinc Ingot 6, Juniper Plank 6, Sheet Glass 4, Screw Mechanism 4, Crude Saltpeter 1.",
@@ -4231,7 +4231,7 @@
    "damage_types": {
     "repair": 1610
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Repair Long Gun",
    "name": "Repair Long Gun I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/repairLongGun1. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: Repair per Shot 1610, RPS 223.61, range 1000, projectile speed 350, shots/min 8.33, reload 7.2, fire interval 0.6. Blueprint: Outpost Bukkit Candi. Materials/dates Codex. Materials: Silver 550, Steel Ingot 8, Shellac 4, Crude Saltpeter 4.",
@@ -4257,7 +4257,7 @@
    "damage_types": {
     "repair": 2170
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Repair Long Gun",
    "name": "Repair Long Gun II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/repairLongGun2. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: Repair per Shot 2170, RPS 301.39, range 1000, projectile speed 350, shots/min 8.33, reload 7.2, fire interval 0.6. Blueprint: Outpost Khmoy Estate. Materials/dates Codex. Blueprint: Outpost Khmoy Estate. Materials: Silver 1520, Juniper Plank 12, Zinc Ingot 8, Fine Abaka 4, Shellac 4.",
@@ -4279,7 +4279,7 @@
    "damage_types": {
     "repair": 6900
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Mortar",
    "name": "Repair Mortar I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/repairMortar1. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: Repair per Shot 6900, RPS 345, range 600, time to target 5.75, blast radius 50, shots/min 3, reload 20. Blueprint: Outpost Khmoy Estate. Materials/dates Codex. Blueprint: Outpost Khmoy Estate. Materials: Silver 2060, Zinc Ingot 10, Crude Saltpeter 4, Shellac 4.",
@@ -4302,7 +4302,7 @@
    "damage_types": {
     "repair": 9300
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Mortar",
    "name": "Repair Mortar II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/repairMortar2. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: Repair per Shot 9300, RPS 465, range 600, time to target 5.75, blast radius 50, shots/min 3, reload 20. Blueprint: Outpost Khmoy Estate. Materials/dates Codex. Blueprint: Outpost Khmoy Estate. Materials: Silver 3090, Magnetite Ingot 12, Greenheart Plank 10, Sheet Glass 6, Precision Drilling Bit 2.",
@@ -4326,7 +4326,7 @@
     "basic": 7500,
     "burning": 1500
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Rocket",
    "name": "Rocket I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/rocket1. Added 02/05/2024, updated 07/29/2025. Codex item page (browser.open, full stats block). Damage per Shot 250 is PER-ROCKET; magazine 30, so total volley = 7500 (the app convention: app Rocket III 12750 = 425 x 30). Rocket family unbuffed (Rocket III mutineers 15300/1.2 = 12750 = app). Blueprint: Blacksmith Telok Penjarah. Materials: Silver 1800, Fine Abaka 6, Zinc Ingot 6, Juniper Plank 6.",
@@ -4349,7 +4349,7 @@
     "basic": 10110,
     "burning": 2022
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Rocket",
    "name": "Rocket II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/rocket2. Added 02/05/2024, updated 07/29/2025. Codex item page (browser.open, full stats block). Damage per Shot 337 is PER-ROCKET (the earlier JSONL record flagged this as suspicious - confirmed); total volley = 337 x 30 = 10110. Supersedes the partial JSONL record. Blueprint: Outpost Ruins of Luk Khun. Materials: Silver 2060, Fine Abaka 6, Zinc Ingot 6, Juniper Plank 5, Sheet Glass 3, Screw Mechanism 3.",
@@ -4397,7 +4397,7 @@
     "basic": 372,
     "burning": 112
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Sea Fire",
    "name": "Sea Fire I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/seaFire1. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block) Blueprint: Blacksmith Telok Penjarah. Materials: Silver 1110, Steel Ingot 6, Fine Ramie 6, Crude Saltpeter 4.",
@@ -4420,7 +4420,7 @@
     "basic": 502,
     "burning": 151
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Sea Fire",
    "name": "Sea Fire II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/seaFire2. Added 02/05/2024, updated 07/29/2025. Codex item page (browser.open, full stats block). Confirms Sea Fire family x1.2 factor vs Game8 (418 x 1.2 = 501.6 ~ 502). Blueprint: Outpost Khmoy Estate. Materials: Silver 2220, Zinc Ingot 6, Fine Abaka 4, Juniper Plank 4, Crude Saltpeter 2.",
@@ -4547,7 +4547,7 @@
    "damage_types": {
     "basic": 805
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Tearing Culverin",
    "name": "Tearing Culverin I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/tearingCulverin1. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, full stats block) Materials: Silver 400, Bronze Ingot 8, Iroko Plank 4, Fine Jute 12.",

@@ -606,6 +606,10 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
   border: 2px solid var(--brass-deep); border-radius: var(--radius);
   padding: .7rem .85rem; cursor: pointer; text-align: left; width: 100%; color: var(--ink);
   min-height: var(--tap);
+  /* Picker rows must size to their full text: as flex items of the column
+   * .picker-list they were shrinking to the 48px min-height and their 2nd
+   * description line spilled under the next card. flex:none stops that. */
+  flex: none;
   box-shadow: inset 0 0 0 1px rgba(240, 208, 96, .12);
   transition: border-color var(--open) var(--ease);
 }
@@ -636,7 +640,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 /* ---------- Template carousel: hide the scrollbar track ---------- */
 #template-list { scrollbar-width: none; }
 #template-list::-webkit-scrollbar { display: none; }
-.arch-group { border: 2px solid var(--brass-deep); border-radius: var(--radius); background: linear-gradient(180deg, #101a29, #0b1320), var(--tex-weave); overflow: hidden; }
+.arch-group { border: 2px solid var(--brass-deep); border-radius: var(--radius); background: linear-gradient(180deg, #101a29, #0b1320), var(--tex-weave); overflow: hidden; flex: none; }
 .arch-group > summary {
   display: flex; align-items: center; gap: .6rem;
   min-height: 54px; padding: .65rem .9rem; cursor: pointer; list-style: none;

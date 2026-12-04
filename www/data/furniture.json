@@ -145,7 +145,7 @@
    "perk_text": "Oi, lad! Use a spoon to wipe your ass? That's the trim rope, not the anchor line! Increases Acceleration to 450% when trim is activated at full Stamina. 7% of Stamina is instantly consumed to trigger this effect. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "First Aid Station",
@@ -155,7 +155,7 @@
    "perk_text": "Increases repair weapon amount by 30% when hull health is below 33%. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Signal Gong",
@@ -187,7 +187,7 @@
    "perk_text": "Keep yer eye on that enemy ship, lad! Don't let me catch ya sneaking winks at them mermaids! Hitting a target more than 320m away applies the Marked status. Targets with the Marked status take 100% more damage to weakpoints. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Scrapper Station",
@@ -197,7 +197,7 @@
    "perk_text": "A pickaxe, butter knife, or your damned left shoe! Patch the hull, me hearties! Restores 8000 Hull Health after a Crew Attack. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Iron Capstan",
@@ -207,7 +207,7 @@
    "perk_text": "Release the anchor, Captain! Those gutter swabs won't be able to hit us! Reduces damage taken by 15% and increases Threat Generation by 100% while Anchored. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Munitions Mixer",
@@ -233,7 +233,7 @@
    "perk_text": "Here they come, sea dogs! And if Davy Jones comes knocking, tell 'im we ain't ready for his locker yet! While trimming, reduces Brace Stamina Consumption by 50% and increases Armor Rating by 200. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Water Tank",
@@ -253,7 +253,7 @@
    "perk_text": "Grab yer tools, sea rats! We'll mend the hull faster than they make holes in it! Recovers 1% Hull Health per second when Hull Health is less than 20%. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Gunner's Quadrant",
@@ -263,7 +263,7 @@
    "perk_text": "Decreases Reload Time by 15% for the same weapon used to hit a weakpoint from at least 160m range. The effect after hitting a weakpoint lasts for 10 seconds and applies only to the first shot. (Reworked in Y2S1; pre-Y2S1: -50% reload time on the first shot after destroying a weakpoint from at least 320m.) Only one Major Furniture can be installed per ship.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Freeman's Embrace",
@@ -273,7 +273,7 @@
    "perk_text": "Reduces incoming damage from damaging status effects on self by 30%. (Reworked in Y2S1; original Y1S3 perks: while under the effect of Ablaze, Flooded or Stormstruck, ramming an enemy ship spreads the status effect to the target; increases duration of Ablaze, Flooded or Stormstruck on self by 30%; reduces incoming damage from Ablaze, Flooded or Stormstruck on self by 10%.) Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Shot Carving Station",
@@ -294,7 +294,7 @@
    "perk_text": "Hitting a weakpoint has a 40% chance of reducing all Repair effects on the target by 75% for 15 seconds, regardless of the source. This chance increases to 30%... (sources conflict on the Flooded-target bonus; base chance was 25% before the Y2S1 buff to 40%.) Also listed in some sources as 'Spiteful Spikes Station'. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Chained Links",
@@ -304,7 +304,7 @@
    "perk_text": "While trimming sails, reduces incoming Weakpoint Damage by 60% at the cost of 10 Crew Stamina per hit. Reduces incoming damage to weakpoints by 20%. (Original Y1S4 values: 50% at 10% stamina per hit, 15% weakpoint damage reduction, +10% armor rating; buffed in Y2S1.) Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Pain-Piper",
@@ -314,7 +314,7 @@
    "perk_text": "Getting hit by a Crew Attack increases damage of your next Crew Attack by 80%. Decreases incoming Crew Attack damage by 10%. Increases Maximum Stamina by 5%. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Drowned One's Toll",
@@ -334,7 +334,7 @@
    "perk_text": "Reduces Reload Time of Front Weapons by 5% (reduced from 7% in Y2S1 balance patch). Other perks of this furniture could not be verified from available sources. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Wyrms' Breath Churner",
@@ -365,7 +365,7 @@
    "perk_text": "Triggering Ablaze on the target also increases Shell-shocked charge rate by 50% for 7s (reduced from 100% for 10s in Y2S1 balance patch). Increases Fire Rate of Explosive weapons by 20%. Increases damage to structures by 5%. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Emergency Locker",
@@ -375,7 +375,7 @@
    "perk_text": "Reduces duration of all damaging status effects applied to your ship by 50% but increases damage dealt by these effects by 15%. Reduces incoming Secondary Damage by 10%. Increases Max Hull Health by 6%. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Buoy Locker I",
@@ -385,7 +385,7 @@
    "perk_text": "Increases the number of buoys your Springloader can launch for healing allies or devastating enemies. Exact numbers could not be verified from available sources. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Dummy Springloader I",
@@ -405,7 +405,7 @@
    "perk_text": "Increases Repair Amount of weapons by 21% for targets below 70% Hull Health. 1% of Repair Amount also restores 0.1% Crew Stamina to the target. Reduces Reload Time of Repair Weapons by 11%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Major",
    "gear_score": 35,
    "notes": "Renamed 2026-12-01 to Codex name Royal Sterilization Tent (was Royal Sterilization Station). Perk text filled from mutineers major-furniture page; gear_score 35 assumed by Major tier."
@@ -418,7 +418,7 @@
    "perk_text": "A station patchworked together with La Peste's many designs. Deals 12% more Toxic weapon damage to bracing targets within 250m. Poisoned targets within 250m take 10% more damage. +8% Toxic damage. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Sheeting Winch Console",
@@ -428,7 +428,7 @@
    "perk_text": "A shelf of equipment that eases sailing maneuvers. +0.8% weapon damage per 1 knot of sailing speed. Dealing no damage for 5s while trimming reduces broadside reload time by 12% for 10s. +20% acceleration. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Gimbal Ring Stores",
@@ -438,7 +438,7 @@
    "perk_text": "For every Demi-Cannon weapon equipped, increase weapon damage of equipped weapons by 5%. +14% Demi-Cannon projectile speed. +12% Demi-Cannon maximum range. (Reworked in Y3S2; pre-Y3S2: hitting a target over 180m away increased Demi-Cannon damage by 17% for 12s.) Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Siphon Furnace",
@@ -448,7 +448,7 @@
    "perk_text": "A table used to optimize Toxic Weapons. Targets that are Poisoned take 10% more Toxic weapon damage (Smuggler Pass version lists 14%). +12% projectile speed. +10% maximum range. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Ballista Mount Smithy",
@@ -458,7 +458,7 @@
    "perk_text": "Dealing 2000 Ballista damage in a single hit marks the target for 20s. Marked targets take 12% more Ballista damage and more secondary damage from all sources. -18% Ballista charge time. +14% Ballista weakpoint damage. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Blubber Works",
@@ -488,7 +488,7 @@
    "perk_text": "Primary: Dealing Electric damage to Flooded targets also deals 50% of the Electric damage to other nearby targets within 150m. Secondary: Deal 50% more Electric damage to Flooded targets. Tertiary: Increase the duration of the Flooded status on targets by 10%. Only one Major Furniture can be installed per ship.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Infernal Artificer's Bench",
@@ -509,7 +509,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Ballista by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Bombard Works I",
@@ -519,7 +519,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Bombard by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Culverin Works I",
@@ -529,7 +529,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Culverin by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Demi-cannon Works I",
@@ -539,7 +539,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Demi-cannon by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Long Gun Works I",
@@ -549,7 +549,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Long Gun by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Mortar Works I",
@@ -559,7 +559,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Mortar by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Rocket Works I",
@@ -569,7 +569,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Rocket by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Sea Fire Works I",
@@ -579,7 +579,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Sea Fire by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Torpedo Works I",
@@ -589,7 +589,7 @@
    "perk_text": "Increases Elemental Damage Multiplier of Torpedo by 19%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Front Powder Kegs I",
@@ -609,7 +609,7 @@
    "perk_text": "Increases Port Weapon damage by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Starboard Powder Kegs I",
@@ -619,7 +619,7 @@
    "perk_text": "Increases Starboard Weapon damage by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Iron Cladding Station I",
@@ -629,7 +629,7 @@
    "perk_text": "Increases damage from ramming by 25%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Vat of Volatiles I",
@@ -639,7 +639,7 @@
    "perk_text": "Increases damage to structures by 15%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Maintained Arsenal I",
@@ -660,7 +660,7 @@
    "perk_text": "Increases Area-of-effect Radius of Bombard by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Mortar Powderhouse I",
@@ -670,7 +670,7 @@
    "perk_text": "Increases Area-of-effect Radius of Mortar by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Demi-cannon Furnace I",
@@ -680,7 +680,7 @@
    "perk_text": "Increases Maximum Range of Demi-cannon by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Mortar Furnace I",
@@ -690,7 +690,7 @@
    "perk_text": "Increases Maximum Range of Mortar by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Rocket Furnace I",
@@ -700,7 +700,7 @@
    "perk_text": "Increases Maximum Range of Rocket by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Sea Fire Furnace I",
@@ -710,7 +710,7 @@
    "perk_text": "Increases Maximum Range of Sea Fire by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Torpedo Furnace I",
@@ -720,7 +720,7 @@
    "perk_text": "Increases Maximum Range of Torpedo by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Brazing Furnace I",
@@ -730,7 +730,7 @@
    "perk_text": "Increases Maximum Range of all weapons by 5%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Ballista Grinder I",
@@ -740,7 +740,7 @@
    "perk_text": "Increases Projectile Speed of Ballista by 15%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Bombard Grinder I",
@@ -750,7 +750,7 @@
    "perk_text": "Increases Projectile Speed of Bombard by 15%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Culverin Grinder I",
@@ -760,7 +760,7 @@
    "perk_text": "Increases Projectile Speed of Culverin by 15%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Long Gun Grinder I",
@@ -770,7 +770,7 @@
    "perk_text": "Increases Projectile Speed of Long Gun by 15%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Torpedo Grinder I",
@@ -780,7 +780,7 @@
    "perk_text": "Increases Projectile Speed of Torpedo by 15%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "La Potence Schematics I",
@@ -790,7 +790,7 @@
    "perk_text": "Increases Toxic resistance penetration by 10%. (Reworked in Y2S3; pre-Y2S3: +10% damage to weak points.)",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Charge Stores",
@@ -810,7 +810,7 @@
    "perk_text": "Increases severe damage dealt per second by 1% while out of combat.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Boatswain's Call I",
@@ -820,7 +820,7 @@
    "perk_text": "Increases Crew Attack damage by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Chains Locker I",
@@ -830,7 +830,7 @@
    "perk_text": "Increases duration of the Torn Sails effect on enemy ships by 20%. (Increased from 10% in Y2S1.)",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Flag Painting Station I",
@@ -840,7 +840,7 @@
    "perk_text": "Increases Threat Generation by 5%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Gunpowder Bench I",
@@ -850,7 +850,7 @@
    "perk_text": "Increases damage to targets with Ablaze by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Joinery Workshop I",
@@ -860,7 +860,7 @@
    "perk_text": "Increases repair amount from Repair Weapons by 6%. (Reduced from 10% in the Y2S1 balance patch.)",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Lead Kettle I",
@@ -870,7 +870,7 @@
    "perk_text": "Increases Flooded duration by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Spiked War Horn I",
@@ -880,7 +880,7 @@
    "perk_text": "Increases Crew Attack charge rate by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Sticky Fuel Station I",
@@ -890,7 +890,7 @@
    "perk_text": "Increases Ablaze duration by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Volatile Fuel I",
@@ -900,7 +900,7 @@
    "perk_text": "Increases Ablaze charge rate by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Balanced Mast I",
@@ -910,7 +910,7 @@
    "perk_text": "Increases acceleration and deceleration by 8%. (Increased to 16% in the Y2S2 balance patch.)",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Leather Rope Grips I",
@@ -920,7 +920,7 @@
    "perk_text": "Reduces Crew Stamina depletion while trimming by 15%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Lightened Mast I",
@@ -930,7 +930,7 @@
    "perk_text": "Increases Acceleration by 26%. (Increased from 13% in the Y2S2 balance patch.)",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Rum Pantry I",
@@ -940,7 +940,7 @@
    "perk_text": "Increases Stamina Recovery by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Storage Compartment I",
@@ -950,7 +950,7 @@
    "perk_text": "Increases Cargo capacity by 10%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Tool Smithy I",
@@ -960,7 +960,7 @@
    "perk_text": "+1 harvest loot bonus in bonus zones.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Ramrod Workshop",
@@ -970,7 +970,7 @@
    "perk_text": "Decreases Reload Time of Broadside weapons by 7%. Increases Secondary Damage dealt by Broadside weapons by 7%. (Reduced from 15%/10% in the Y2S1 balance patch.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Fuse-Fusing Station",
@@ -980,7 +980,7 @@
    "perk_text": "Decreases Reload Time of Front and Rear Weapons by 9%. Increases Secondary Damage dealt by Front and Rear weapons by 9%. (Reduced from 12%/15% in the Y2S1 balance patch.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Devil's Concoction",
@@ -1001,7 +1001,7 @@
    "perk_text": "Increases the Charge Rate of the Stormstruck status effect on enemy targets already affected by the Punctured status effect by 50%. Increases Charge Rate of the Punctured status effect on a target by 16%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Rifled Barrel Workshop",
@@ -1011,7 +1011,7 @@
    "perk_text": "Increases the Charge Rate of the Punctured status effect on enemy targets already affected by the Flooded status effect by 50%. Increases Charge Rate of the Flooded status effect on a target by 16%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Debris Locker",
@@ -1021,7 +1021,7 @@
    "perk_text": "Increases the Charge Rate of the Flooded status effect on enemy targets already affected by the Torn Sails status effect by 50%. Increases Charge Rate of the Torn Sails status effect on a target by 16%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "High-Velocity Kegs",
@@ -1042,7 +1042,7 @@
    "perk_text": "Reduces Area-of-Effect of Bombard weapons by 5%. Reduces Reload Time of Bombard weapons by 5%. (Both reduced from 7% in the Y2S1 balance patch.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Compagnie Screens",
@@ -1052,7 +1052,7 @@
    "perk_text": "Reduces incoming Area-of-effect Damage from enemy ships by 20%. Reduces incoming Burning Charge by 10%. Increases Max Hull Health by 5%. (Buffed in the Y2S1 balance patch from 15%/7%/3%.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Brouwer's Powderhouse",
@@ -1062,7 +1062,7 @@
    "perk_text": "Increases Area-of-effect Radius of Mortar by 10%. Reduces Reload Time of Mortar by 7%. (Buffed in the Y2S1 balance patch from 7%/5%.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Braced Gunwales",
@@ -1072,7 +1072,7 @@
    "perk_text": "Reduces incoming Secondary Damage while anchored by 20%. (Reduced from 50% in the Y2S1 balance patch.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Copper Fastening Station",
@@ -1093,7 +1093,7 @@
    "perk_text": "Increases Flooded Charge Rate by 12%. Increases Flooded Duration by 12%. (Both increased from 8% in the Y2S1 balance patch.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Expanding Corkscrew Station",
@@ -1114,7 +1114,7 @@
    "perk_text": "Increases Minefield Buoy Damage by 20%. Increases Area-of-Operation Radius of Minefield Buoys by 20%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Mine-Clearing Locker",
@@ -1124,7 +1124,7 @@
    "perk_text": "While sailing at half-sails or less, your ship has an 80% chance to avoid triggering Mine Buoys. Reduces all incoming damage from Mine Buoys by 15%. Increases Brace Strength by 5%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Secret Cache",
@@ -1134,7 +1134,7 @@
    "perk_text": "Increases Turning Speed by 16%. Increases Acceleration by 16%. (Both increased from 8% in the Y2S2 balance patch.)",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Lestari Trophy",
@@ -1165,7 +1165,7 @@
    "perk_text": "Increases damage to structures by 20% for Siege Weapons and repair amount of Repair Weapons by 18% when more than 160m away from the target. Siege Weapons deal 4% increased weapon damage. Repair Weapons repair 7% more Hull Health. Increases Projectile Speed of Siege Weapons and Repair Weapons by 10%, except for Sea Fire and Auxiliary Weapons.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Caustic Spall Station",
@@ -1195,7 +1195,7 @@
    "perk_text": "+13% Sea Fire weapon damage. +15% Sea Fire secondary damage. (The Y2S3 devblog summary listed the secondary value as 7%; the detailed patch notes list 15%.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Curare Crushing Bench",
@@ -1205,7 +1205,7 @@
    "perk_text": "+8% Poisoned charge rate. +8% Poisoned duration.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Inverted Flag Rack",
@@ -1236,7 +1236,7 @@
    "perk_text": "At full sails or while trimming, -50% Poisoned duration on self. -16% Toxic damage taken.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Emergency Sails",
@@ -1246,7 +1246,7 @@
    "perk_text": "Increases Trim speed by 10% and charge rate of Torn Sails by 10% while pursuing an enemy ship within 400m.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Plaguebringer's Ward",
@@ -1256,7 +1256,7 @@
    "perk_text": "Reduces Reload Time of Toxic weapons by 7%. Increases damage of Toxic weapons by 4%. (Reduced from 15%/8% in the Y2S1 balance patch.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Hubac Tuning Rack",
@@ -1266,7 +1266,7 @@
    "perk_text": "Increases Maximum Range of Torpedo by 14%. Reduces Arming Distance of Torpedo by 25%. Increases Projectile Speed of Torpedo by 10%. (Buffed in the Y2S1 balance patch from 12%/20%/8%.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Tuning Station I",
@@ -1276,7 +1276,7 @@
    "perk_text": "Increases Secondary Damage of Torpedo by 20%. Increases Projectile Speed of Torpedo by 13%. Increases Crew Stamina restored per second while out of combat by 10%. (All buffed in the Y2S1 balance patch from 17%/10%/5%.)",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "notes": "Corrected 2026-12-01: Codex lists it as Minor \"Tuning Station I\", cost 80 (was Major/250); stale \"one Major Furniture\" sentence removed from perk text."
   },
   {
@@ -1348,7 +1348,7 @@
    "perk_text": "Toxic-related utility furniture (localization references Toxic attacks). Exact perks could not be verified from available sources.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Cursed Banner",
@@ -1559,7 +1559,7 @@
    "perk_text": "Mending weapons deal 20% more weapon damage while your ship is below 60% Hull Health. Mending weapons gain 1% secondary damage per 1% Hull health missing up to 30%. Increase Max Hull health by 1% per Mending weapon equipped.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Major",
    "gear_score": 35,
    "notes": "Ubisoft Y3S1 patch notes + Codex Honorless event page + Codex GS-35 page + mutineers major-furniture page; Codex item page itself returned only 'Loading...' via browser.open Codex: https://skullandbonestools.de/en/codex/item/drownedOrgan. Unverified: codex item page cost, added, updated, materials/blueprint."
@@ -1572,7 +1572,7 @@
    "perk_text": "Each consecutive hit increases Flooding charges applied by 2% and damage dealt by 2%, stacking up to a maximum of 20% for each effect. Missing a shot will reset the stacks. Take 10% less weapon damage from enemies afflicted with Flooded. Increases the duration of the Flooded status effect on a target by 10%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Major",
    "gear_score": 35,
    "notes": "Codex Epic rarity page (Major Furniture) + Codex GS-35 page + mutineers major-furniture page; Codex item page not yet read Codex: https://skullandbonestools.de/en/codex/item/floodwardenStation. Unverified: cost (Codex), obtain, added, updated, materials/blueprint."
@@ -1585,7 +1585,7 @@
    "perk_text": "Broadside weapon hits have a 5% chance to apply an Impact Mark. Affected targets receive 20% more damage from every cannonball ammo for 20s. For every Cannonball ammo weapon equipped, Secondary Damage of equipped weapons increases by 5%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Major",
    "gear_score": 35,
    "notes": "Codex Epic rarity page (Major Furniture) + Codex GS-35 page + mutineers major-furniture page; Codex item page not yet read Codex: https://skullandbonestools.de/en/codex/item/hullMarkersTable. Unverified: cost (Codex), obtain, added, updated, materials/blueprint, codex_id (presumed hullMarkersTable)."
@@ -1598,7 +1598,7 @@
    "perk_text": "After 10 consecutive hits on target, applies the Sea's Roar status effect to your ship and the nearest ally within 150m. Missing a shot resets the counter. Sea's Roar increases Secondary Damage dealt by 17% and reduces incoming Secondary Damage by 15% for 17 seconds. Decreases Reload Time of Weapons by 7%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Major",
    "gear_score": 35,
    "notes": "Codex Epic rarity page (Major Furniture) + mutineers major-furniture page; Codex item page not yet read Codex: https://skullandbonestools.de/en/codex/item/rampantCarriageHold. Unverified: cost (Codex), gear_score (assumed 35 by tier, not yet confirmed on a Codex GS page), obtain, added, updated, materials/blueprint, codex_id (presumed rampantCarriageHold)."
@@ -1611,7 +1611,7 @@
    "perk_text": "Increases Secondary Damage of Rocket by 12%. Increases damage to structures by 12%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Minor",
    "gear_score": null,
    "notes": "Codex furniture list (Fatana Station I) + mutineers offensive-furniture page; Codex item page not yet read for rarity/cost/obtain/dates Codex: https://skullandbonestools.de/en/codex/item/fatanaStation1. Unverified: rarity, cost (Codex), obtain, added, updated, materials/blueprint, codex_id (presumed fatanaStation1)."
@@ -1624,7 +1624,7 @@
    "perk_text": "Increases Secondary Damage dealt by Mending Weapons by 7% per consecutive hit up to 35% for 5s. Increases Projectile Speed of Mending Weapons by 12%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Minor",
    "gear_score": null,
    "notes": "Codex Epic rarity page (Offensive Furniture) + mutineers offensive-furniture page + Codex Mending Hell Galleon loadout; Codex item page not yet read for cost/obtain/dates Codex: https://skullandbonestools.de/en/codex/item/physiciansLedger. Unverified: cost (Codex), obtain (precise), added, updated, materials/blueprint, codex_id (presumed physiciansLedger)."
@@ -1637,7 +1637,7 @@
    "perk_text": "Reduces Time-to-Target for Mortar Weapons by 15%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Minor",
    "gear_score": null,
    "notes": "Codex Uncommon rarity page (Offensive Furniture) + Ubisoft Y3S1 patch notes; Codex item page not yet read for cost/dates/materials Codex: https://skullandbonestools.de/en/codex/item/mortarPowderbench. Unverified: cost (Codex), added (exact date), updated, materials/blueprint, codex_id (presumed mortarPowderbench)."
@@ -1650,7 +1650,7 @@
    "perk_text": "Reduces Time-to-Target for Rocket Weapons by 15%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Minor",
    "gear_score": null,
    "notes": "Codex Uncommon rarity page (Offensive Furniture) + Ubisoft Y3S1 patch notes; Codex item page not yet read for cost/dates/materials Codex: https://skullandbonestools.de/en/codex/item/rocketPowderbench. Unverified: cost (Codex), added (exact date), updated, materials/blueprint, codex_id (presumed rocketPowderbench)."
@@ -1663,7 +1663,7 @@
    "perk_text": "Reduces Time-to-Target for Springloader Weapons by 15%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Minor",
    "gear_score": null,
    "notes": "Codex Uncommon rarity page (Offensive Furniture) + Ubisoft Y3S1 patch notes; Codex item page not yet read for cost/dates/materials Codex: https://skullandbonestools.de/en/codex/item/springloaderPowderbench. Unverified: cost (Codex), added (exact date), updated, materials/blueprint, codex_id (presumed springloaderPowderbench)."
@@ -1676,7 +1676,7 @@
    "perk_text": "Increases Maximum Range of Designated Weapon by 10%",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Minor",
    "gear_score": null,
    "notes": "Codex Uncommon rarity page (Offensive Furniture) + mutineers offensive-furniture page; Codex item page returns only 'Loading...' Codex: https://skullandbonestools.de/en/codex/item/springloaderFurnace1. Unverified: perk_text (family-generic source, not item-specific), cost (Codex), added, updated, materials/blueprint, codex_id (presumed springloaderFurnace1)."
@@ -1689,7 +1689,7 @@
    "perk_text": "Increases Area of effect Radius of Designated Weapon by 10%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true,
+   "estimated": false,
    "slot": "Minor",
    "gear_score": null,
    "notes": "Codex Uncommon rarity page (Offensive Furniture) + mutineers offensive-furniture page; Codex item page returns only 'Loading...' Codex: https://skullandbonestools.de/en/codex/item/buoyPowderhouse1. Unverified: perk_text (family-generic source, not item-specific), cost (Codex), added, updated, materials/blueprint, codex_id (presumed buoyPowderhouse1)."

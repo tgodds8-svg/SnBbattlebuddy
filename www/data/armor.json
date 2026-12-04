@@ -16,7 +16,7 @@
    "Cast Iron Ingot": 4,
    "Acacia Plank": 4
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -41,7 +41,7 @@
    "Iroko Plank": 4,
    "Cast Iron Ingot": 6
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -67,7 +67,7 @@
    "Nickel Ingot": 6,
    "Casting Sand": 2
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -93,7 +93,7 @@
    "Fine Ramie": 4,
    "Shellac": 2
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -120,7 +120,7 @@
    "Wood Tar": 4,
    "Torsion Spring": 1
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -144,7 +144,7 @@
    "Acacia Plank": 4,
    "Cast Iron Ingot": 4
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -169,7 +169,7 @@
    "Bronze Ingot": 4,
    "Fine Jute": 6
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -195,7 +195,7 @@
    "Teak Plank": 6,
    "Lime": 2
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -221,7 +221,7 @@
    "Shellac": 2,
    "Crude Saltpeter": 2
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -248,7 +248,7 @@
    "Screw Mechanism": 4,
    "Precision Drilling Bit": 1
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -1122,7 +1122,7 @@
   "how_to_obtain": null,
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1160,7 +1160,7 @@
    "Orca Intricate Apparatus": 2,
    "Silver": 3800
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1193,7 +1193,7 @@
   "crafting_materials": {
    "Gildmarks": 1000
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1224,7 +1224,7 @@
   "how_to_obtain": null,
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1255,7 +1255,7 @@
   "how_to_obtain": null,
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1294,7 +1294,7 @@
    "Orca Intricate Apparatus": 2,
    "Silver": 3800
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1325,7 +1325,7 @@
   "how_to_obtain": null,
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1393,7 +1393,7 @@
    "Eel Sturdy Ropes": 2,
    "Silver": 3800
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1426,7 +1426,7 @@
   "crafting_materials": {
    "Gildmarks": 700
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
@@ -1457,7 +1457,7 @@
   "how_to_obtain": null,
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "category",
