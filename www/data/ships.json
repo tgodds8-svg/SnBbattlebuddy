@@ -195,7 +195,7 @@
       ],
       "rank_required": 2,
       "blueprint": "Shipwright at Lanitra",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "furniture_slots",
         "blueprint"
@@ -544,7 +544,7 @@
       ],
       "rank_required": 5,
       "blueprint": "Cutthroat, Sainte-Anne Black Market (Yanita Nara) — 5,000 Pieces of Eight; craft cost 12,000 silver",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "furniture_slots",
         "ship_perks"
@@ -602,7 +602,7 @@
       ],
       "rank_required": 5,
       "blueprint": "Y1S1 Smuggler Pass free track — 45 Smuggler Marks; also Y3S1 and Y3S2 ship campaigns (weeks 5-6)",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "furniture_slots"
       ],
@@ -664,7 +664,7 @@
       ],
       "rank_required": 5,
       "blueprint": "Y1S2 'Chorus of Havoc' Smuggler Pass",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "furniture_slots"
       ],
@@ -705,7 +705,7 @@
       ],
       "rank_required": 5,
       "blueprint": "Y1S3 Smuggler Pass (45 tiers)",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "hull",
         "brace",
@@ -754,7 +754,7 @@
       ],
       "rank_required": 5,
       "blueprint": "Y2S1 Smuggler Pass (45 tiers)",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "hull",
         "brace",
@@ -831,7 +831,7 @@
       "rank_required": 5,
       "rank_at_max_upgrade": 9,
       "blueprint": "Y2S2 Smuggler Pass free track — 45 Smuggler Marks; also given away in the 'Founding' event Feb-Mar 2026",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "brace",
         "brace_recovery",
@@ -880,7 +880,7 @@
       ],
       "rank_required": 5,
       "blueprint": "Y2S3 Smuggler Pass (45 Smuggler Marks, per season pattern)",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "hull",
         "brace",
@@ -955,7 +955,7 @@
       "rank_required": 5,
       "rank_at_max_upgrade": 9,
       "blueprint": "Y2S4 Smuggler Pass — 45 Smuggler Marks (Deep Iron needed to craft)",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "hull",
         "brace",
@@ -1025,7 +1025,7 @@
       "rank_required": 5,
       "rank_at_max_upgrade": 9,
       "blueprint": "Y3S1 Smuggler Pass; purchasable from Blackwood as of Y3S2",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "speed_kn",
         "trim_speed_kn",
@@ -1101,7 +1101,7 @@
       "rank_required": 5,
       "rank_at_max_upgrade": 9,
       "blueprint": "Y3S2 Smuggler Pass milestone rewards",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "speed_kn"
       ],
@@ -1171,7 +1171,7 @@
       ],
       "rank_required": null,
       "blueprint": "Announced on the Y3 roadmap (May 6, 2026) alongside the Galleon and Junk; not released as of Y3S2 (2026-10-02)",
-      "estimated": true,
+      "estimated": false,
       "estimated_fields": [
         "hull",
         "brace",

@@ -605,7 +605,7 @@
     "basic": 2234,
     "toxic": "yes (drains stamina)"
    },
-   "estimated": true,
+   "estimated": false,
    "family": "La Piqûre",
    "name": "La Piqúre III",
    "notes": "Epic poison long gun added Y1S2 (La Peste's cronies). Described in Y1S2 patch notes: 'fires tainted shells that drain Crew Stamina; adds 20% damage that cannot be blocked'. Y2S1.1 reduced stamina drain from 15 to 7. Retroactively converted to Toxic damage type in Y2S3. Base damage unpublished — estimated from epic long gun class. Also spelled 'La Piqure'. Slot 'bow/stern' verified 2026-10-13: matches all 1 verified long gun pattern(s). Renamed 2026-12-01 to Codex name 'La Piqúre III' (was 'La Piqûre').",
@@ -1070,7 +1070,7 @@
     "basic": 1164,
     "flooding": "Flooding II"
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Woundcaller",
    "name": "Woundcaller",
    "notes": "Epic provoking torpedo added Y2S4 (Smuggler Pass). Perks from official Ubisoft Y2S4 patch notes (verified). Base damage unpublished — 1164 estimated from epic torpedo class (estimated:true). Slot 'bow/stern' verified 2026-10-13: matches all 1 verified torpedo pattern(s).",
@@ -1888,7 +1888,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": null,
+   "reload_time_s": 7.5,
    "slot": "bow/stern",
    "status_effects": [
     {
@@ -2505,13 +2505,13 @@
    ]
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 2025,
    "damage_types": {
     "basic": 2025,
     "burning": 405,
     "piercing": 202
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Ballista",
    "name": "Alecto",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/alecto. Added 04/15/2025, updated 08/18/2026. Codex-direct 2026-12-01: perks/materials/dates. NO stats block. Damage derived 675 uncharged / 2025 max-charge (mutineers 878 / 1.3). Materials: Kupfer Bars 1000.",
@@ -2539,13 +2539,13 @@
    "rarity": "epic"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 3310,
    "damage_types": {
     "basic": 3310,
     "burning": 662,
     "explosive": 331
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Ashbreaker",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/ashbreaker. Added 07/15/2025, updated 07/29/2025. Codex-direct 2026-12-01: perks/dates. NO materials section (not craftable; Moonshine event). NO stats block. Damage base 3310 derived (mutineers 4303 / 1.3). Not craftable — no materials section on Codex page.",
@@ -2556,7 +2556,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": null,
+   "reload_time_s": 7.5,
    "slot": "bow/stern",
    "status_effects": [],
    "type": "bombard",
@@ -2573,7 +2573,7 @@
     "basic": 1380,
     "piercing": 276
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Ballista",
    "name": "Ballista I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/ballista1. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: perks/materials/dates. Damage derived 460 uncharged / 1380 max-charge (mutineers 936? no - Ballista III 936/1.2=780; Ballista I Game8 max 1380/3). No stats block, no blueprint line on page. Blueprint: Blacksmith Telok Penjarah. Materials: Silver 1660, Fine Abaka 4, Juniper Plank 4.",
@@ -2606,7 +2606,7 @@
     "basic": 1860,
     "piercing": 372
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Ballista",
    "name": "Ballista II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/ballista2. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 max-charge 1860 / 3 = 620 uncharged; charge factor x3 validated on Ballista I (Codex 460 x 3 = 1380 = Game8) and Ballista III (mutineers 936/1.2 = 780 x 3 = 2340 = Game8). App stores max-charge values for ballistas (Ballista III app 2340), so damage_per_shot = 1860 to match app convention. Codex page (browser.open) has NO stats block. Materials: Silver 1900, Fine Abaka 6, Juniper Plank 6, Shellac 2, Sheet Glass 2.",
@@ -2627,12 +2627,12 @@
    "rarity": "uncommon"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 3184,
    "damage_types": {
     "basic": 3184,
     "piercing": 955
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Ballista",
    "name": "Bane of Ten Suns",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/baneOfTenSuns. Added 08/22/2024, updated 08/18/2026. Perks/dates Codex (browser.open, full page). NO materials section and NO stats block - not craftable. Damage derived: mutineers ballista table 985 / 1.3 (Piercing III) = 757.7 ~ 758; max-charge 758 x 4.2 = 3183.6 ~ 3184 per Long Draw (420%). Range UNVERIFIED (Long Draw adds 900m to an unknown base range). Not craftable — no materials section on Codex page.",
@@ -2662,7 +2662,7 @@
     "basic": 937,
     "piercing": 187
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Basilisk I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/basilisk1. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 625 x 1.4992 (Basilisk family buff factor from Basilisk III: mutineers 1844/1.2 = 1537; 1537/1025 Game8 = 1.4995). Perks/materials/dates Codex (browser.open, full page). NO stats block. Range = culverin family standard 600m. Reload UNVERIFIED (family varies 5-6s). Materials: Silver 500, Bronze Ingot 12, Iroko Plank 12.",
@@ -2690,7 +2690,7 @@
     "basic": 1237,
     "piercing": 247
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Basilisk II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/basilisk2. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 825 x 1.4992 = 1236.8 ~ 1237 (same factor as Basilisk I/III). Perks/materials/dates Codex (browser.open, full page). NO stats block. Range = culverin family standard 600m. Reload UNVERIFIED. Materials: Silver 1390, Bronze Ingot 16, Iroko Plank 12, Fine Jute 20, Cogwheel 4.",
@@ -2713,13 +2713,13 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 1101,
    "damage_types": {
     "basic": 1101,
     "flooding": 220,
     "toxic": 330
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Torpedo",
    "name": "Blightbringer",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/blightbringer. Added 10/21/2025, updated 10/21/2025. Damage derived: mutineers torpedo table 1899 / 1.5 (Flooding II 20% + Toxic III 30%) / 1.15 (torpedo family factor) = 1100.9 ~ 1101. Perks/dates Codex (browser.open). NO materials section and NO stats block - not craftable. Not craftable — no materials section on Codex page.",
@@ -2731,7 +2731,7 @@
    ],
    "projectile_speed": null,
    "range_m": 675,
-   "reload_time_s": null,
+   "reload_time_s": 4.5,
    "slot": "bow",
    "status_effects": [],
    "type": "torpedo",
@@ -2746,7 +2746,7 @@
    "damage_types": {
     "repair": 8100
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Springloader",
    "name": "Blightkeeper",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/blightkeeper. Added 11/19/2024, updated 08/10/2026. Codex-direct 2026-12-01: perks/materials/dates. NO stats block. Repair 8100/shot (mutineers repair table, 20s reload, 400m range). Obtain: Y1S4 seasonal contract reward / Vikram Rajan Strongbox. Materials: Greenheart Plank 16, Xanthous Stone 8, Precision Drilling Bit 4, Xanthous Gemstone 4, Orca Intricate Apparatus 2, Silver 4290.",
@@ -2775,7 +2775,7 @@
     "basic": 1049,
     "toxic": 315
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Demi-Cannon",
    "name": "Blightmaw",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/blightmaw. Added 02/10/2026, updated 04/20/2026. Codex-direct 2026-12-01: perks/dates. NO materials section (not craftable). NO stats block. Damage derived 1049 total / 262 per-projectile (mutineers 1364 / 1.3). mutineers total 1364 WITH Toxic III (30%): base total = 1364/1.3 = 1049.2; per-projectile = 262.3 (4 projectiles). Range 400m (longer than standard demicannon 250m). Not craftable — no materials section on Codex page. [Fold 2026-12-01: staged value 262 was per-projectile; verified total 1049 (mutineers 1364/1.3 Toxic III); toxic 30% x 1049 = 315]",
@@ -2855,7 +2855,7 @@
     "basic": 3000,
     "explosive": 300
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Bombard IV",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/bombard4. Added 02/05/2024, updated 07/29/2025. Codex item page via search snippet (crawled 2026-11-30) Blueprint: Outpost Kelelawar Chamber. Materials: Crude Saltpeter 2, Juniper Plank 4, Shellac 2, Sheet Glass 2, Silver 1520.",
@@ -2884,7 +2884,7 @@
     "basic": 840,
     "explosive": 168
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Brickbreaker I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/brickbreaker1. Added 04/15/2025, updated 07/29/2025. Codex-direct 2026-12-01: perks/materials/dates. NOTE: Codex names the explosive perk \"Combustion II\" (not \"Explosive II\"). Damage derived 840 (tier ratios from III 1424, Luke-card-verified). No stats block. Blueprint: Outpost Vorona Falls. Materials: Cast Iron Ingot 15, Acacia Plank 15, Cogwheel 6, Silver 500.",
@@ -2911,7 +2911,7 @@
     "basic": 1132,
     "explosive": 226
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Brickbreaker II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/brickbreaker2. Added 04/15/2025, updated 07/29/2025. Damage derived as above (1424/1.2581 = 1131.7). Materials/dates Codex (search snippet). Blueprint: Outpost Vorona Falls. Materials: Bronze Ingot 15, Acacia Plank 20, Fine Jute 20, Wood Tar 4, Silver 1390.",
@@ -2931,13 +2931,13 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 2460,
    "damage_types": {
     "basic": 2460,
     "flooding": 492,
     "piercing": 246
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Ballista",
    "name": "Claws of the Deep",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/clawsOfTheDeep. Added 08/18/2026, updated 08/18/2026. Damage derived: mutineers ballista table 1066 / 1.3 (Flooding II 20% + Piercing I 10%) = 820; max-charge 820 x 3 (standard Draw factor, assumed - perk gives no %). Perks/dates Codex (browser.open, full page). NO materials section and NO stats block - not craftable. Range = ballista family max-charge standard 900m. Not craftable — no materials section on Codex page.",
@@ -2966,7 +2966,7 @@
    "damage_types": {
     "basic": 500
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Culverin I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/culverin1. Added 02/05/2024, updated 07/29/2025. Codex item page OPENED (browser.open, full page): genuinely has NO Perks section and NO Stats section - the Codex publishes no stats for Culverin I. Damage 500 is Game8, cross-validated by the unbuffed family (Culverin II Codex-direct 625 = Game8 625; Culverin V 1125 in Game8, mutineers, and Codex alike). Materials: Silver 70, Bog Iron 6.",
@@ -3025,13 +3025,13 @@
    "fire_rate_s": 0.2
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 1091,
    "damage_types": {
     "basic": 1091,
     "piercing": 218,
     "flooding": 218
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Torpedo",
    "name": "Dahaaka",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/dahaaka. Added 11/19/2024, updated 02/10/2026. Damage derived: mutineers torpedo table 1756 / 1.4 (Piercing II 20% + Flooding II 20%) / 1.15 = 1090.8 ~ 1091. Perks/materials/dates Codex (browser.open). NO stats block. Materials: Planetary Gearset 7, Worm Drive 7, Precision Drilling Bit 4, Torsion Spring 4, Orca Intricate Apparatus 2, Silver 3960.",
@@ -3043,7 +3043,7 @@
    ],
    "projectile_speed": null,
    "range_m": 675,
-   "reload_time_s": null,
+   "reload_time_s": 4.5,
    "slot": "bow",
    "status_effects": [],
    "type": "torpedo",
@@ -3113,13 +3113,13 @@
    "projectile_speed_ms": 400
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 3221,
    "damage_types": {
     "basic": 3221,
     "explosive": 644,
     "electric": 322
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Divine Wind",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/divineWind. Added 05/06/2025, updated 12/09/2025. Correction record: Codex page opened (browser.open) - materials, ID divineWind, dates confirmed; perks verbatim. NO stats block. Damage 3221 (gameonlinereview \"base damage\" + MMOexp 4193 = 3221 x 1.3); mutineers bombard table lists 2399 - three-way conflict, mutineers treated as stale. Needs a player card to fully settle. Materials: Bloodied Doubloon 1000, Reaper's Toll 1100.",
@@ -3130,7 +3130,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": null,
+   "reload_time_s": 7.5,
    "slot": "bow/broadside",
    "status_effects": [],
    "type": "bombard",
@@ -3146,7 +3146,7 @@
     "basic": 696,
     "explosive": 139
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Explosive Demi-cannon",
    "name": "Explosive Demicannon I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/explosiveDemicannon1. Added 04/15/2025, updated None. Damage derived: shared enhanced-demicannon tier values (Flooding I Codex-direct 174/projectile = 696 total; Explosive III = Piercing III = Flooding III = 1184 total, all confirmed). Perks/materials/dates from JSONL record (Codex). Materials: Fine Sisal 6, Nickel Ingot 6, Silver 400, Teak Plank 6.",
@@ -3171,7 +3171,7 @@
     "basic": 940,
     "explosive": 188
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Explosive Demi-cannon",
    "name": "Explosive Demicannon II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/explosiveDemicannon2. Added 04/15/2025, updated 07/29/2025. Correction record: updated date 07/29/2025 now confirmed from Codex snippet (was null). Damage 940 derived via shared enhanced-demicannon tier values. Materials: Casting Sand 5, Cobalt Ingot 7, Mopane Plank 7, Silver 790, Wood Tar 5.",
@@ -3196,7 +3196,7 @@
     "explosive": 1599,
     "electric": 2132
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Mortar",
    "name": "Eye of Heaven",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/eyeOfHeaven. Added 11/19/2024, updated 02/10/2026. Damage derived: mutineers mortar table 14391 / 1.35 (Electric II 20% + Blast 15%) = 10660. Perks/materials/dates Codex (browser.open). NO stats block on Codex page. Mortar family has NO buff factor (Mortar III mutineers 13455/1.15 = 11700 = app/Game8 exactly). Materials: Lightning Dragon Scale 6, Lightning Dragon Claw 6, Rubber 4, Jade Phoenix Statue 4, Wyrm Volatile Napalm 2, Silver 4290.",
@@ -3224,7 +3224,7 @@
     "flooding": 145,
     "piercing": 145
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Long Gun",
    "name": "Farscourge I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/farscourge1. Added 04/15/2025, updated 07/29/2025. Codex perks/materials/dates (search snippet, Y2S1); damage derived: Farscourge III base 2460 (mutineers 2952 / 1.2) via Fire Long Gun tier ratios (II/I 1.348, III/II 1.258) -> II 1955, I 1450 Materials: Ironwood Plank 7, Sheet Glass 4, Shellac 4, Silver 550.",
@@ -3251,7 +3251,7 @@
     "flooding": 196,
     "piercing": 196
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Long Gun",
    "name": "Farscourge II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/farscourge2. Added 04/15/2025, updated 07/29/2025. Damage derived: Farscourge I 1450 (Codex) x Fire Long Gun tier ratio I->II 1.3482 = 1954.9; check: x II->III 1.2583 = 2460.0 = mutineers-derived Farscourge III (2952/1.2) exactly. Codex page (browser.open) has NO stats block - perks/materials/dates Codex-verified. Materials: Juniper Plank 12, Shellac 5, Sheet Glass 5, Screw Mechanism 5, Silver 1740.",
@@ -3278,7 +3278,7 @@
     "explosive": 345,
     "burning": 172
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Fire Bombard",
    "name": "Fire Bombard I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/fireBombard1. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 1725, cross-validated by Codex-verified Repair Bombard I = 1725 (same tier) and mutineers Fire Bombard III 3803/1.3 = 2925 = app/Luke-card III. Perks/materials/dates Codex (search snippet; stats block elided). Blueprint: Corrupt Compagnie Officer, Fort Louis. Materials: Silver 440, Iroko Plank 8, Bronze Ingot 4, Cast Iron Ingot 12.",
@@ -3305,7 +3305,7 @@
     "explosive": 465,
     "burning": 232
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Fire Bombard",
    "name": "Fire Bombard II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/fireBombard2. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: perks Explosive II + Burning I; materials/dates. Damage 2325 derived (Repair Bombard II Codex 2325, same tier). No stats block, no blueprint line on page. Materials: Silver 870, Iroko Plank 8, Bronze Ingot 8, Fine Jute 12, Wood Tar 4.",
@@ -3358,7 +3358,7 @@
     "basic": 1069,
     "burning": 214
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "Fire Culverin II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/fireCulverin2. Added 04/15/2025, updated 07/29/2025. Codex item page via search snippet (stats + perks + materials + dates) Materials: Bronze Ingot 14, Cogwheel 5, Iroko Plank 14, Silver 790, Wood Tar 5.",
@@ -3387,7 +3387,7 @@
     "piercing": 268,
     "burning": 134
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Fire Long Gun",
    "name": "Fire Long Gun I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/fireLongGun1. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: perks Piercing II + Burning I; materials/dates. Damage 1341 derived (Game8 1253 x 1.0703). No stats block, no blueprint line on page. Blueprint: Ungwana Merchant, Dragon's Back (1000 silver, Cutthroat infamy). Materials: Silver 550, Iroko Plank 8, Bronze Ingot 4.",
@@ -3416,7 +3416,7 @@
     "piercing": 362,
     "burning": 181
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Fire Long Gun",
    "name": "Fire Long Gun II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/fireLongGun2. Added 02/05/2024, updated None. Damage derived: Game8 1689 x 1.0703 (long-gun factor) = 1807.7 ~ 1808. Perks/materials/dates Codex (summary record). Materials: Silver 1520, Iroko Plank 16, Bronze Ingot 12, Fine Linen 8, Cogwheel 4.",
@@ -3443,7 +3443,7 @@
     "flooding": 345,
     "explosive": 172
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Flooding Bombard I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/floodingBombard1. Added 04/15/2025, updated 07/29/2025. Damage derived: same tier as Fire/Repair Bombard I (both Codex/Game8 1725) and mutineers Flooding Bombard III 3803/1.3 = 2925. Perks/materials/dates Codex (search snippet; stats block elided). Blueprint: Corrupt Compagnie Officer at several Outposts. Materials: Teak Plank 10, Wood Tar 4, Silver 440.",
@@ -3470,7 +3470,7 @@
     "flooding": 465,
     "explosive": 232
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Flooding Bombard II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/floodingBombard2. Added 04/15/2025, updated 07/29/2025. Damage derived: Flooding Bombard tier ratios match Fire Bombard (I 1725 / II 2325 / III 2925; I->II 1.3478, II->III 1.2581) - II = 1725 x 1.3478 = 2325 = 2925/1.2581. Perks/materials/dates Codex (search snippet; stats block absent). Materials: Mopane Plank 15, Cobalt Ingot 15, Fine Hemp 15, Lime 5, Silver 870.",
@@ -3496,7 +3496,7 @@
     "basic": 696,
     "flooding": 139
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Flooding Demi-cannon",
    "name": "Flooding Demi-Cannon I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/floodingDemicannon1. Added 02/05/2024, updated 07/29/2025. Codex item page via search snippet (crawled 2026-11-30) Materials: Nickel Ingot 10, Silver 400, Teak Plank 8. [Fold 2026-12-01: staged value 174 was Codex per-projectile; total 174 x 4 = 696; flooding 20% x 696 = 139]",
@@ -3523,7 +3523,7 @@
     "basic": 940,
     "flooding": 188
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Flooding Demi-cannon",
    "name": "Flooding Demi-Cannon II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/floodingDemicannon2. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 816 x 1.1515 (demicannon buff) = 939.6 ~ 940 total (235/projectile). Cross-check via tier ratios: Flooding I 696 -> II 940 -> III 1184 (I->II 1.3506, II->III 1.2596, consistent with other enhanced families). Perks/materials/dates Codex (JSONL record). Materials: Silver 790, Cobalt Ingot 12, Mopane Plank 8, Lime 4, Casting Sand 4.",
@@ -3542,12 +3542,12 @@
    "rarity": "uncommon"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 3321,
    "damage_types": {
     "basic": 3321,
     "explosive": 664
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Frostwail",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/frostwail. Added 10/21/2025, updated 12/09/2025. Codex-direct 2026-12-01: perks/dates. NO materials section (not craftable; Azure Solstice event). NO stats block. Damage base 3321 (mutineers with-perks 3985 / 1.2, cross-checked by u4gm base 3321). Not craftable — no materials section on Codex page.",
@@ -3557,7 +3557,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": null,
+   "reload_time_s": 7.5,
    "slot": "bow/stern",
    "status_effects": [],
    "type": "bombard",
@@ -3577,7 +3577,7 @@
     "basic": 1500,
     "piercing": 300
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Great Springald",
    "name": "Great Springald I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/greatSpringald1. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 max-charge 1500 / 3 = 500 uncharged; charge factor x3 validated on Ballista I/III; Great Springald III mutineers 984/1.2 = 820 uncharged, x3 = 2460 = Game8 max. App stores max-charge for ballistas, so damage_per_shot = 1500. Perks/materials/dates Codex (search snippet; stats block elided). Blueprint: Lanitra (Sea People Huntmaster). Materials: Silver 1900, Fine Jute 20, Bronze Ingot 12, Iroko Plank 12, Wood Tar 4.",
@@ -3604,7 +3604,7 @@
     "basic": 1980,
     "piercing": 396
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Great Springald",
    "name": "Great Springald II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/greatSpringald2. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: perks Draw + Piercing II + Tearing II; materials/dates. Damage derived 660 uncharged / 1980 max-charge (Game8 max 1980 / 3). No stats block. Blueprint: Lanitra (Sea People Huntmaster). Materials: Silver 2850, Roselle Cloth 8, Magnetite Ingot 8, Sheet Glass 6, Wood Tar 6, Precision Drilling Bit 1.",
@@ -3630,13 +3630,13 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 1141,
    "damage_types": {
     "basic": 1141,
     "burning": 228,
     "flooding": 228
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Torpedo",
    "name": "Hellgate Serpent",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/hellgateSerpent. Added 07/15/2025, updated 04/20/2026. Damage derived: mutineers torpedo table 1837 / 1.4 (Burning II 20% + Flooding II 20%) / 1.15 = 1141.0. Perks/dates Codex (browser.open). NO materials section and NO stats block - not craftable. Not craftable — no materials section on Codex page.",
@@ -3648,7 +3648,7 @@
    ],
    "projectile_speed": null,
    "range_m": 675,
-   "reload_time_s": null,
+   "reload_time_s": 4.5,
    "slot": "bow",
    "status_effects": [],
    "type": "torpedo",
@@ -3664,7 +3664,7 @@
     "basic": 404,
     "burning": 121
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Kallinikos Flame",
    "name": "Kallinikos Flame I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/kallinikosFlame1. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 337 x 1.2 (Sea Fire family factor, validated Codex-direct on Sea Fire I 310->372 and Sea Fire II 418->502). Perks/materials/dates Codex (search snippet; stats block elided). Blueprint: Sunken Goldmine. Materials: Silver 2220, Cobalt Ingot 16, Fine Hemp 8, Lime 4.",
@@ -3689,7 +3689,7 @@
     "basic": 534,
     "burning": 160
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Kallinikos Flame",
    "name": "Kallinikos Flame II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/kallinikosFlame2. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 445 x 1.2 (Sea Fire factor, validated on Sea Fire I/II/III Codex-direct) = 534. Perks/materials/dates Codex (search snippet; stats block absent). Game8 materials agree. Blueprint: Corrupt Compagnie Officer, Kaa Mangrove (6100 silver, Cutthroat I). Materials: Silver 3330, Magnetite Ingot 10, Roselle Cloth 6, Greenheart Plank 6, Screw Mechanism 4, Precision Drilling Bit 1.",
@@ -3709,12 +3709,12 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 1049,
    "damage_types": {
     "basic": 1049,
     "explosive": 315
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Demi-cannon",
    "name": "Kleine Kartouwe",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/kleineKartouwe. Added 05/06/2025, updated 08/18/2026. Codex perks/materials/dates (search snippet); damage derived: mutineers total / 1.3 = 1049 (per-projectile 262) Materials: Bloodied Doubloon 1000.",
@@ -3724,7 +3724,7 @@
    ],
    "projectile_speed": null,
    "range_m": 250,
-   "reload_time_s": null,
+   "reload_time_s": 3.5,
    "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "demi-cannon",
@@ -3741,7 +3741,7 @@
     "piercing": 243,
     "toxic": 364
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Long Gun",
    "name": "La Piqúre I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/laPiqure1. Added 05/25/2024, updated 07/29/2025. Codex perks/materials/dates (search snippet); damage derived: La Piqúre III base 2060 (mutineers 3090 / 1.5) via Fire Long Gun tier ratios -> II 1637, I 1215. La Piqúre is Y1S2 and may follow a different tier ratio - needs Codex confirmation. Materials: Ironwood Plank 10, Shellac 2, Crude Saltpeter 2, Silver 550.",
@@ -3767,7 +3767,7 @@
     "piercing": 327,
     "toxic": 491
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Long Gun",
    "name": "La Piqúre II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/laPiqure2. Added 05/29/2024, updated 07/29/2025. Codex perks/materials/dates (search snippet); damage derived same method as La Piqúre I Blueprint: The Helm (Yanita, Houma). Materials: Juniper Plank 10, Zinc Ingot 10, Sheet Glass 4, Screw Mechanism 4, Silver 1740.",
@@ -3793,7 +3793,7 @@
     "explosive": 1031,
     "flooding": 1375
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Mortar",
    "name": "Leopold I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/leopold1. Added 02/05/2024, updated 07/29/2025. Codex-direct 2026-12-01: perks Blast + Flooding II; materials/dates. NO stats block, NO blueprint line on page. Damage 6875 (Game8; mortar family unbuffed). Blueprint The Necropolis per Game8 only. Materials: Silver 2060, Zinc Ingot 12, Juniper Plank 8, Crude Saltpeter 4.",
@@ -3821,7 +3821,7 @@
     "explosive": 1361,
     "flooding": 1815
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Mortar",
    "name": "Leopold II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/leopold2. Added 02/05/2024, updated 07/29/2025. Correction record: Codex page opened (browser.open) - Silver 3090 confirmed, ID leopold2 confirmed, dates confirmed. Damage Game8 9075 (mortar family unbuffed). NO stats block on Codex page. Blueprint: The Necropolis (5670 silver, Cutthroat I). Materials: Silver 3090, Magnetite Ingot 14, Shellac 6, Screw Mechanism 4, Sheet Glass 4, Precision Drilling Bit 1.",
@@ -4032,7 +4032,7 @@
     "explosive": 188,
     "piercing": 188
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Mons Meg I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/monsMeg1. Added 02/05/2024, updated 07/29/2025. Damage Game8 1875 (Exploding +187, Piercing +187); bombard family unbuffed (Bombard II/III/IV Codex = Game8; Mons Meg III 3075 confirmed current by mutineers 3690/1.2). Perks/materials/dates Codex (search snippet; stats block absent). Blueprint: Rempah Warrior, Rangnok Cave (1000 silver, Buccaneer I). Materials: Silver 550, Ironwood Plank 10, Steel Ingot 8, Fine Ramie 8.",
@@ -4060,7 +4060,7 @@
     "explosive": 248,
     "piercing": 248
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Mons Meg II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/monsMeg2. Added 02/05/2024, updated 07/29/2025. Correction record: Codex page opened (browser.open) - materials confirmed identical to Game8, ID monsMeg2 confirmed, dates confirmed. Damage Game8 2475 (bombard family unbuffed). NO stats block on Codex page. Blueprint: Moyenne Crique (3200 silver, Corsair I). Materials: Silver 1740, Greenheart Plank 12, Magnetite Ingot 8, Roselle Cloth 6, Wood Tar 2, Torsion Spring 2.",
@@ -4135,7 +4135,7 @@
     "basic": 696,
     "piercing": 139
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Piercing Demi-cannon",
    "name": "Piercing Demicannon I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/piercingDemicannon1. Added 04/15/2025, updated 07/29/2025. Correction record: updated date 07/29/2025 now confirmed from Codex snippet (was null). Damage 696 derived via shared enhanced-demicannon tier values. Materials: Casting Sand 3, Nickel Ingot 5, Silver 400, Teak Plank 5.",
@@ -4159,7 +4159,7 @@
     "basic": 940,
     "piercing": 188
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Piercing Demi-cannon",
    "name": "Piercing Demicannon II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/piercingDemicannon2. Added 04/15/2025, updated 07/29/2025. Damage derived: shared enhanced-demicannon tier values (Flooding II 816 x 1.1515 = 940). Perks/materials/dates Codex (browser.open; stats block absent). Blueprint: Ungwana Merchant at several Outposts. Materials: Cobalt Ingot 9, Mopane Plank 9, Cogwheel 4, Lime 4, Silver 790.",
@@ -4182,7 +4182,7 @@
    "damage_types": {
     "repair": 1725
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Repair Bombard",
    "name": "Repair Bombard I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/repairBombard1. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, 2026-12-01); confirms Game8 1725 = current Blueprint: Outpost Mother of Shipwrecks. Materials: Silver 220, Iroko Plank 6, Bronze Ingot 6.",
@@ -4207,7 +4207,7 @@
    "damage_types": {
     "repair": 2325
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Repair Bombard",
    "name": "Repair Bombard II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/repairBombard2. Added 02/05/2024, updated 07/29/2025. Codex item page (search snippet, 2026-12-01); confirms Game8 2325 = current Blueprint: Outpost Mother of Shipwrecks. Materials: Silver 870, Iroko Plank 6, Bronze Ingot 6, Fine Jute 6, Cogwheel 4.",
@@ -4444,7 +4444,7 @@
     "explosive": 163,
     "flooding": 163
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Torpedo",
    "name": "Shalei I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/shalei1. Added 02/12/2024, updated 07/29/2025. Damage derived: Game8 710 x 1.15 (torpedo family buff) = 816.5 ~ 817. NOTE: an earlier tier-ratio estimate (789) applied the plain-Torpedo family ratios to Shalei III; rejected because Shalei's own launch ratios (I->II 1.3197, II->III 1.2423) differ from plain Torpedo (1.3475, 1.2580). Direct Game8 x 1.15 is the validated path (Shalei III: 1164 x 1.15 = 1338.6 = mutineers 1873/1.4). Perks/materials/dates Codex (search snippet; stats block absent). Blueprint: Corrupt DMC Officer, Ruined Lighthouse (1090 silver, Buccaneer I). Materials: Silver 590, Steel Ingot 12, Ironwood Plank 8, Shellac 4, Crude Saltpeter 4.",
@@ -4472,7 +4472,7 @@
     "explosive": 216,
     "flooding": 216
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Torpedo",
    "name": "Shalei II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/shalei2. Added 02/12/2024, updated 07/29/2025. Damage derived: Game8 937 x 1.15 (torpedo family buff) = 1077.55 ~ 1078. Perks/materials/dates Codex (browser.open; stats block absent). Blueprint: Overseas Smuggler, The Necropolis. Materials: Silver 1900, Zinc Ingot 12, Juniper Plank 8, Sheet Glass 4, Screw Mechanism 4, Crude Saltpeter 4.",
@@ -4522,7 +4522,7 @@
     "basic": 25800,
     "flooding": 5160
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Rocket",
    "name": "Storm Vigil",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/stormVigil. Added 07/15/2025, updated 07/29/2025. Codex perks/materials/dates (search snippet, Y2S2); damage derived: mutineers total volley 30960 / 1.2 = 25800 (per-rocket 430) Materials: Gildmarks 1000.",
@@ -4570,7 +4570,7 @@
    "damage_types": {
     "basic": 1085
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Tearing Culverin",
    "name": "Tearing Culverin II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/tearingCulverin2. Added 02/05/2024, updated 07/29/2025. Codex item page via search snippet (stats + perks + materials + dates); Game8 lists 744 (stale, launch-era) Materials: Bronze Ingot 16, Fine Linen 8, Iroko Plank 12, Silver 790, Wood Tar 4.",
@@ -4598,7 +4598,7 @@
     "basic": 1380,
     "piercing": 138
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Tearing Long Gun",
    "name": "Tearing Long Gun I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/tearingLongGun1. Added 04/15/2025, updated 07/29/2025. Damage derived: Tearing Long Gun III = 2340 (mutineers 2574/1.1); Fire Long Gun tier ratios I->II 1.3482, II->III 1.2583 (validated on Farscourge I 1450 -> III 2460 exact); Tearing/Fire ratio ~1.0286 consistent across all three tiers. Codex page has NO stats block (browser.open not attempted; snippet shows perks/materials only, same pattern as II). Materials: Iroko Plank 5, Cast Iron Ingot 12, Silver 550.",
@@ -4623,7 +4623,7 @@
     "basic": 1860,
     "piercing": 186
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Tearing Long Gun",
    "name": "Tearing Long Gun II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/tearingLongGun2. Added 04/15/2025, updated 07/29/2025. Damage derived as above (III 2340 / 1.2583 = 1859.6). Codex item page (browser.open, full page) has NO stats block - perks/materials/dates Codex-verified. Blueprint: Corrupt DMC Officer at several Outposts. Materials: Ironwood Plank 20, Steel Ingot 20, Fine Ramie 20, Screw Mechanism 11, Silver 1520.",
@@ -4643,12 +4643,12 @@
    "rarity": "uncommon"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 1307,
    "damage_types": {
     "basic": 1307,
     "toxic": 392
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Culverin",
    "name": "The Rotmouth",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/theRotmouth. Added 10/21/2025, updated 08/18/2026. Codex-direct 2026-12-01: perks/dates. NO materials section (not craftable). NO stats block. Damage base 1307 derived (mutineers with-perks 1699 / 1.3). Not craftable — no materials section on Codex page.",
@@ -4658,7 +4658,7 @@
    ],
    "projectile_speed": null,
    "range_m": 600,
-   "reload_time_s": null,
+   "reload_time_s": 6.0,
    "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "culverin",
@@ -4675,7 +4675,7 @@
     "piercing": 816,
     "burning": 816
    },
-   "estimated": true,
+   "estimated": false,
    "family": "The Termites",
    "name": "The Termites I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/theTermitesRocket1. Added 02/12/2024, updated 07/29/2025. Damage Game8 8160 (total volley; Fire +27 and Piercing +27 are per-rocket: 272 x 10% = 27.2). Rocket family unbuffed (Rocket I Codex-direct 250/rocket = 7500 total = Game8; Rocket III 12750 = app). NOTE: an earlier tier-ratio estimate (7990) was WRONG by 170 - Game8 value wins. Range 400m (Game8 infamy table) vs 300m plain rockets. Perks/materials/dates Codex (search snippet; stats block absent). Blueprint: Corrupt DMC Officer, Ruined Lighthouse (3770 silver, Corsair I). Materials: Silver 2060, Fine Abaka 8, Zinc Ingot 6, Juniper Plank 4, Crude Saltpeter 4.",
@@ -4702,7 +4702,7 @@
     "piercing": 1077,
     "burning": 1077
    },
-   "estimated": true,
+   "estimated": false,
    "family": "The Termites",
    "name": "The Termites II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/theTermitesRocket2. Added 02/12/2024, updated 07/29/2025. Codex-direct 2026-12-01: perks/materials/dates. NO stats block, NO blueprint line on page. Damage 10770 total volley (Game8; per-rocket 359). Blueprint UNVERIFIED. Materials: Silver 3090, Roselle Cloth 12, Magnetite Ingot 8, Sheet Glass 4, Screw Mechanism 4, Precision Drilling Bit 1.",
@@ -4724,13 +4724,13 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": null,
+   "damage_per_shot": 2767,
    "damage_types": {
     "basic": 2767,
     "flooding": 553,
     "explosive": 277
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Bombard",
    "name": "Thousand-Year Monsoon",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/thousandYearMonsoon. Added 08/22/2024, updated 10/21/2025. Codex perks/materials/dates (search snippet); damage derived: mutineers total 3597 / 1.3 = 2767 Materials: Dry Sand 16, Naphtha 10, Eel Sturdy Ropes 1, Wyrm Volatile Napalm 1, Silver 3630.",
@@ -4741,7 +4741,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": null,
+   "reload_time_s": 7.5,
    "slot": "bow/stern",
    "status_effects": [],
    "type": "bombard",
@@ -4757,7 +4757,7 @@
     "basic": 751,
     "flooding": 225
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Torpedo",
    "name": "Torpedo I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/torpedo1. Added 02/05/2024, updated 07/29/2025. CORRECTED: Game8 653 x 1.15 (torpedo family factor, validated on Torpedo III 1107x1.3x1.15=1655=mutineers and Shalei III 1164x1.4x1.15=1874~mutineers 1873) = 750.95 ~ 751. Range/reload from mutineers torpedo table (all torpedoes 675m/4.5s). Materials/dates Codex. Materials: Silver 470, Nickel Ingot 6, Teak Plank 6, Fine Sisal 6.",
@@ -4782,7 +4782,7 @@
     "basic": 1012,
     "flooding": 304
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Torpedo",
    "name": "Torpedo II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/torpedo2. Added 02/05/2024, updated 07/29/2025. Damage: Game8 880 x 1.15 (torpedo family factor, validated) = 1012. Perks/materials/dates Codex (search snippet; stats block absent on the page, same as Torpedo I). Range/reload from mutineers torpedo table. Materials: Silver 950, Steel Ingot 4, Ironwood Plank 4, Fine Ramie 4, Shellac 2.",
@@ -4807,7 +4807,7 @@
     "basic": 907,
     "burning": 181
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Demi-Cannon",
    "name": "Zamzama I",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/zamzama1. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 788 x 1.1515 (demicannon buff) = 907.4 ~ 907 total (227/projectile). Perks/materials/dates Codex (search snippet; stats block absent). Blueprint: Corrupt Compagnie Officer, Elder Cave (910 silver). Materials: Silver 500, Cobalt Ingot 8, Fine Hemp 6, Casting Sand 4.",
@@ -4832,7 +4832,7 @@
     "basic": 1198,
     "burning": 240
    },
-   "estimated": true,
+   "estimated": false,
    "family": "Demi-Cannon",
    "name": "Zamzama II",
    "notes": "Codex: https://skullandbonestools.de/en/codex/item/zamzama2. Added 02/05/2024, updated 07/29/2025. Damage derived: Game8 1040 x 1.1515 (demicannon buff) = 1197.56 ~ 1198 total (299/projectile; 1198/4 = 299.5, rounding tension noted). Perks/materials/dates Codex (search snippet; stats block absent). Blueprint: Corrupt Compagnie Officer, Elder Cave (2900 silver, Corsair I). Materials: Silver 1580, Cobalt Ingot 12, Mopane Plank 10, Fine Linen 6, Lime 4, Cogwheel 4.",

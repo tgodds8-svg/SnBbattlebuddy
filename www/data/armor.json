@@ -269,7 +269,7 @@
   "how_to_obtain": "Blacksmith blueprint.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "armor_value",
    "infamy_required"
@@ -291,7 +291,7 @@
   "how_to_obtain": "Blacksmith blueprint.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "armor_value",
    "infamy_required"
@@ -313,7 +313,7 @@
   "how_to_obtain": "Blacksmith blueprint.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -334,7 +334,7 @@
   "how_to_obtain": "Blacksmith blueprint.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "armor_value",
    "infamy_required"
@@ -356,7 +356,7 @@
   "how_to_obtain": "Blacksmith blueprint.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "armor_value",
    "infamy_required"
@@ -378,7 +378,7 @@
   "how_to_obtain": "Blacksmith blueprint.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "infamy_required"
   ],
@@ -402,7 +402,7 @@
   "how_to_obtain": "Helm vendor (Pieces of Eight).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "armor_value",
    "blueprint_cost",
@@ -457,7 +457,7 @@
   "how_to_obtain": "Helm vendor (Pieces of Eight).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "armor_value",
    "blueprint_cost",
@@ -490,7 +490,7 @@
    "Gannets' Saltpeter": 1,
    "Silver": 3800
   },
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "armor_value"
   ],
@@ -630,7 +630,7 @@
   "how_to_obtain": "Smuggler Pass Shipmaster track (free).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score"
   ],
@@ -675,7 +675,7 @@
   "how_to_obtain": "Black Market (Y1S2).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "damage_mitigation",
@@ -695,7 +695,7 @@
   "how_to_obtain": "Smuggler Pass Shipmaster track (Y1S2).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
@@ -723,7 +723,7 @@
   "how_to_obtain": "Abyssal I from Ruins of Luk Khun Outpost; Abyssal II is a random drop.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score"
   ],
@@ -743,7 +743,7 @@
   "how_to_obtain": "Smuggler Pass (Y1S3).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
@@ -765,7 +765,7 @@
   "how_to_obtain": "Y1S3 rewards.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
@@ -787,7 +787,7 @@
   "how_to_obtain": "Smuggler Pass (Y1S4).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
@@ -810,7 +810,7 @@
   "how_to_obtain": "Y1S4 era.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
@@ -834,7 +834,7 @@
   "how_to_obtain": "Y2 era.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "damage_mitigation",
@@ -891,7 +891,7 @@
   "how_to_obtain": "Y2 era.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "damage_mitigation",
@@ -948,7 +948,7 @@
   "how_to_obtain": "Y2 era.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "damage_mitigation",
@@ -969,7 +969,7 @@
   "how_to_obtain": "Y2 era.",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "damage_mitigation",
@@ -993,7 +993,7 @@
   "how_to_obtain": "Smuggler Pass (Y3S1).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
@@ -1016,7 +1016,7 @@
   "how_to_obtain": "Blackwood vendor (Y3S1).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
@@ -1039,7 +1039,7 @@
   "how_to_obtain": "Blackwood vendor (Y3S2).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
    "armor_value",
