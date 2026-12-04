@@ -1,7 +1,7 @@
 {
  "game": "Skull and Bones (Ubisoft)",
  "last_verified": "2026-12-01",
- "notes": "GAPS AND CAVEATS. (1) Reload times for torpedoes, sea fire, mortars, rockets and springloaders could not be verified from any source — recorded as null with estimated:true. (2) Base damage for most named/epic seasonal weapons (Faule Ilse, The Warhammer, Endless Requiem, La Piqûre, Divine Thunder, Le Fléau, Crouching Tiger, Phoenix Talons, Heaven's Mandate, Bane of the Ten Suns, White Jade, Agni's Fury, Heavenly Thunder, Virulent Accord, Cloudbinder, Stormtongue, Brightmaw, Reachwarden, Celestial Bloom, Woundcaller, Roaring Meg, Infernal Moss, Nashkar, Vogel Greif) is estimated from same-class equivalents or left null — flagged estimated:true. (3) Year 2 ascension (Basic/Advanced/Mythic tiers, weapon mods) scales damage beyond listed max-craft-tier values and adds rolled mods; listed numbers are pre-ascension max crafted tier. E.g. Thunder Dragon Cannon seen at 2014/2755/3146 base damage across sources depending on ascension and buffs. (4) 'Wicked Wail' (mentioned in task brief) produced zero search hits anywhere — likely does not exist; not included. 'Phoenix Pyre' and 'Ash Breaker' are named in community build guides but no stats found — listed in gaps, Ash Breaker omitted pending confirmation. (5) Vogel Greif appears on the Fandom weapon taxonomy and in tier lists (S-tier demi-cannon) but no stats were published — included with estimated:true. (6) Repair weapons list repair amounts where known; Repair Mortar I-III repair values unverified. (7) Projectile speeds are not published by Ubisoft; all null. (8) Infernal Maw buoy stats (3930 total damage, 65m range, 25s operation, 500 buoy health) and ascension tiers come from gameplay ground truth provided with this task, cross-checked against Y1S2 patch notes (300% eruption damage, Smuggler Pass source). (9) Y3 SUPPLEMENTARY PASS (2026-10-02): added 12 new weapons from Year 3 Season 1 'Shattered Seas' (May 2026) and Year 3 Season 2 'Crimson Waters' (Aug 2026) — Hullcarver, De Breker, L'Aiguille, Blightbearer, Soulsnatcher, Atma's Toll (Y3S1); Scorch Song, Drowning Hellion, Hellfire, Claws of the Deep, Drakon's Jaws, Anathema (Y3S2). Perk text is quoted from the official Ubisoft Y3S1/Y3S2 patch notes. Base damage numbers for all named Y3 weapons are unpublished — damage_per_shot is null and reload/range are inherited from the family class, all marked estimated:true. Hullcarver's Pulverize perk was cross-verified against a community Galleon build guide. Ascended variants (e.g. Siege Dardannelles, Piercing l'Aiguille, Burning Alecto) and Adept-modded weapons are re-ascensions of existing weapons, not new weapons, and are not listed separately. (10) Pre-Y3 gap noticed during this pass: the 'Blightkeeper Springloader' appears in the official Y2S1.1 patch notes but is not in this file — left for a separate pass since it predates Y3. Codex diff 2026-12-01: +91 weapons missing from Codex (verified_weapons.jsonl), 10 renames to Codex spellings; value conflicts reported separately, not overwritten.",
+ "notes": "GAPS AND CAVEATS. (1) Reload times for torpedoes, sea fire, mortars, rockets and springloaders could not be verified from any source — recorded as null with estimated:true. (2) Base damage for most named/epic seasonal weapons (Faule Ilse, The Warhammer, Endless Requiem, La Piqûre, Divine Thunder, Le Fléau, Crouching Tiger, Phoenix Talons, Heaven's Mandate, Bane of the Ten Suns, White Jade, Agni's Fury, Heavenly Thunder, Virulent Accord, Cloudbinder, Stormtongue, Reachwarden, Celestial Bloom, Woundcaller, Roaring Meg, Infernal Moss, Nashkar) is estimated from same-class equivalents or left null — flagged estimated:true. (3) Year 2 ascension (Basic/Advanced/Mythic tiers, weapon mods) scales damage beyond listed max-craft-tier values and adds rolled mods; listed numbers are pre-ascension max crafted tier. E.g. Thunder Dragon Cannon seen at 2014/2755/3146 base damage across sources depending on ascension and buffs. (4) 'Wicked Wail' (mentioned in task brief) produced zero search hits anywhere — likely does not exist; not included. 'Phoenix Pyre' and 'Ash Breaker' are named in community build guides but no stats found — listed in gaps, Ash Breaker omitted pending confirmation. (5) Repair weapons list repair amounts where known; Repair Mortar I-III repair values unverified. (6) Projectile speeds are not published by Ubisoft; all null. (7) Infernal Maw buoy stats (3930 total damage, 65m range, 25s operation, 500 buoy health) and ascension tiers come from gameplay ground truth provided with this task, cross-checked against Y1S2 patch notes (300% eruption damage, Smuggler Pass source). (8) Y3 SUPPLEMENTARY PASS (2026-10-02): added 12 new weapons from Year 3 Season 1 'Shattered Seas' (May 2026) and Year 3 Season 2 'Crimson Waters' (Aug 2026) — Hullcarver, De Breker, L'Aiguille, Blightbearer, Soulsnatcher, Atma's Toll (Y3S1); Scorch Song, Drowning Hellion, Hellfire, Claws of the Deep, Drakon's Jaws, Anathema (Y3S2). Perk text is quoted from the official Ubisoft Y3S1/Y3S2 patch notes. Base damage numbers for all named Y3 weapons are unpublished — damage_per_shot is null and reload/range are inherited from the family class, all marked estimated:true. Hullcarver's Pulverize perk was cross-verified against a community Galleon build guide. Ascended variants (e.g. Siege Dardannelles, Piercing l'Aiguille, Burning Alecto) and Adept-modded weapons are re-ascensions of existing weapons, not new weapons, and are not listed separately. (9) Pre-Y3 gap noticed during this pass: the 'Blightkeeper Springloader' appears in the official Y2S1.1 patch notes but is not in this file — left for a separate pass since it predates Y3. Codex diff 2026-12-01: +91 weapons missing from Codex (verified_weapons.jsonl), 10 renames to Codex spellings; value conflicts reported separately, not overwritten.",
  "season_context": "Year 3 Season 2 'Crimson Waters' (launched 18 Aug 2026) is the latest released season as of this writing.",
  "sources": [
   "https://game8.co/games/Skull-and-Bones/archives/443250",
@@ -310,7 +310,7 @@
    "slot_verified": true
   },
   {
-   "damage_per_shot": 1569,
+   "damage_per_shot": 1244,
    "damage_types": {
     "piercing": 470
    },
@@ -339,7 +339,7 @@
     {
      "gear_score": null,
      "total_damage": null,
-     "damage_per_shot": null,
+     "damage_per_shot": 1569,
      "perks": [
       "Roll A (135 GS, ascended 3/4): [Basic] +11.1% damage; [Advanced] destroying a target restores 1890 Brace Strength; [Advanced] 3.31% chance per hit to reduce a repair kit cooldown by 3s. Total 2039, per-shot 1569.",
       "Roll B (98 GS): [Basic] +10.2% burning damage. Total 1831, per-shot 1306."
@@ -349,27 +349,7 @@
    ]
   },
   {
-   "damage_per_shot": null,
-   "damage_types": {
-    "basic": "unverified"
-   },
-   "estimated": true,
-   "family": "Vogel Greif",
-   "name": "Vogel Greif",
-   "notes": "Listed on Fandom weapon taxonomy under Demi-Cannon (Special) and S-tier in community tier lists. No stats published anywhere found. Slot 'bow/broadside/stern' verified 2026-10-13: matches all 1 verified demi-cannon pattern(s).",
-   "perks": [
-    "Unverified — listed as special/epic demi-cannon, rated S-tier by community tier lists"
-   ],
-   "projectile_speed": null,
-   "range_m": 250,
-   "reload_time_s": 3.5,
-   "slot": "bow/broadside/stern",
-   "status_effects": [],
-   "type": "demi-cannon",
-   "slot_verified": true
-  },
-  {
-   "damage_per_shot": 1518,
+   "damage_per_shot": 1320,
    "damage_types": {
     "basic": 1518,
     "burning": "yes (exact % unverified)"
@@ -446,33 +426,6 @@
      "notes": "Screenshot-verified 2026-10-19 from Luke's card. Broadside on his Junk 'Relentless'. Distinct from the 139 ROAR roll on the Garuda."
     }
    ]
-  },
-  {
-   "damage_per_shot": null,
-   "damage_types": {
-    "basic": "unverified",
-    "toxic": "Toxic III"
-   },
-   "estimated": true,
-   "family": "Brightmaw",
-   "name": "Brightmaw",
-   "notes": "Epic poison demi-cannon added Y2S4 (Nian event). Base damage unpublished (estimated:true). Note: its Toxic III wording differs from Virulent Accord's Toxic III — quoted verbatim. Slot 'bow/broadside/stern' verified 2026-10-13: matches all 1 verified demi-cannon pattern(s).",
-   "perks": [
-    "Caustic Ammo: landing 15 hits in a single volley on a target increases weapon damage the target receives by 8% for 10s; 12% more damage from all sources if target is Poisoned",
-    "Toxic III: hits sap Crew Stamina; adds 20% damage that cannot be blocked by Bracing"
-   ],
-   "projectile_speed": null,
-   "range_m": 250,
-   "reload_time_s": 3.5,
-   "slot": "bow/broadside/stern",
-   "status_effects": [
-    {
-     "application": "via toxic damage (charge rate unverified)",
-     "effect": "Poisoned"
-    }
-   ],
-   "type": "demi-cannon",
-   "slot_verified": true
   },
   {
    "damage_per_shot": 1336,
@@ -605,7 +558,7 @@
    "type": "long gun"
   },
   {
-   "damage_per_shot": 2625,
+   "damage_per_shot": 2265,
    "damage_types": {
     "electric": 708,
     "piercing": 524
@@ -620,8 +573,8 @@
     "Adds 20% of damage as Piercing Damage. Increases damage to weakpoints by 75%."
    ],
    "projectile_speed": null,
-   "range_m": 500,
-   "reload_time_s": 6.2,
+   "range_m": 1000,
+   "reload_time_s": 7.2,
    "slot": "bow/stern",
    "status_effects": [
     "Taunted",
@@ -633,7 +586,7 @@
     {
      "gear_score": null,
      "total_damage": null,
-     "damage_per_shot": null,
+     "damage_per_shot": 2625,
      "perks": [
       "[Basic] Increases damage by 11.2%.",
       "[Advanced] Hits have a 13.31% chance to reduce any repair kit cooldown by 3 seconds.",
@@ -641,7 +594,8 @@
       "[Mythic] Adds 7% damage as Electric Damage. Every hit on a target increases the chance to apply the Stormstruck status effect by 2%, up to a maximum of 40%. Resets after 10 seconds of not hitting any targets.",
       "Roll B (124 GS, ascended 2/4, 2026-10-18): [Basic] +18.3% toxic damage; [Advanced] 12.55% chance to reduce restoration kit cooldown by 3s. Total 3622, per-shot 2288 (457 electric/457 piercing/418 toxic). ELECTRIC — benched for the non-electric Garuda loop per 2026-10-18 directive."
      ],
-     "notes": "Rolled/ascended mods moved out of the stock entry 2026-12-01 (game plan step 1). Stock now shows Codex base only. Gear score unknown — replace with your card values."
+     "notes": "Rolled/ascended mods moved out of the stock entry 2026-12-01 (game plan step 1). Stock now shows Codex base only. Gear score unknown — replace with your card values.",
+     "reload_time_s": 6.2
     }
    ]
   },
@@ -909,8 +863,8 @@
     "Tearing II: increased damage to sails, builds Torn Sails status"
    ],
    "projectile_speed": null,
-   "range_m": 550,
-   "reload_time_s": 7.5,
+   "range_m": 1000,
+   "reload_time_s": 7.2,
    "slot": "bow/stern",
    "status_effects": [
     {
@@ -918,7 +872,7 @@
      "effect": "Torn Sails"
     }
    ],
-   "type": "bombard"
+   "type": "long gun"
   },
   {
    "damage_per_shot": 1424,
@@ -1465,7 +1419,7 @@
    "type": "mortar"
   },
   {
-   "damage_per_shot": 12141,
+   "damage_per_shot": 10557,
    "damage_types": {
     "toxic": 3642,
     "explosive": 1821
@@ -1480,8 +1434,8 @@
     "Adds 15% of damage as Explosive Damage in a 50m Blast Radius"
    ],
    "projectile_speed": null,
-   "range_m": 1000,
-   "reload_time_s": 10.0,
+   "range_m": 600,
+   "reload_time_s": 20.0,
    "slot": "auxiliary",
    "status_effects": [
     "Toxic"
@@ -1492,7 +1446,7 @@
     {
      "gear_score": null,
      "total_damage": null,
-     "damage_per_shot": null,
+     "damage_per_shot": 12141,
      "perks": [
       "[Basic] Every hit deals an extra burst of 55 Piercing Damage.",
       "[Advanced] Hits have a 16% chance to restore 6.9% Crew Stamina to this ship.",
@@ -1504,7 +1458,7 @@
    ]
   },
   {
-   "damage_per_shot": 11623,
+   "damage_per_shot": 11070,
    "damage_types": {
     "explosive": 1743,
     "burning": 2324
@@ -1519,8 +1473,8 @@
     "Adds 20% of damage as Burning Damage"
    ],
    "projectile_speed": null,
-   "range_m": 1000,
-   "reload_time_s": 10.0,
+   "range_m": 600,
+   "reload_time_s": 20.0,
    "slot": "auxiliary",
    "status_effects": [
     "Taunted"
@@ -1531,7 +1485,7 @@
     {
      "gear_score": null,
      "total_damage": null,
-     "damage_per_shot": null,
+     "damage_per_shot": 11623,
      "perks": [
       "[Basic] Every hit deals an extra burst of 46 Electric Damage."
      ],
@@ -1934,7 +1888,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": 7.5,
+   "reload_time_s": null,
    "slot": "bow/stern",
    "status_effects": [
     {
@@ -1961,7 +1915,7 @@
    "projectile_speed": null,
    "range_m": 400,
    "reload_time_s": 3.5,
-   "slot": "broadside",
+   "slot": "bow/broadside/stern",
    "status_effects": [
     "Burning"
    ],
@@ -2180,7 +2134,7 @@
    "rarity": "rare",
    "range_m": 500,
    "reload_time_s": 9.9,
-   "damage_per_shot": 3724,
+   "damage_per_shot": 1519,
    "damage_types": {
     "explosive": 948
    },
@@ -2197,7 +2151,7 @@
     {
      "gear_score": null,
      "total_damage": null,
-     "damage_per_shot": null,
+     "damage_per_shot": 3724,
      "perks": [
       "[Basic] Increases damage by 11.1%",
       "[Advanced] Increases existing Explosive Damage by 27.3%"
@@ -2503,7 +2457,7 @@
     {
      "gear_score": null,
      "total_damage": null,
-     "damage_per_shot": null,
+     "damage_per_shot": 2122,
      "perks": [
       "Roll A (135 GS, ascended 3/4): [Basic] every hit deals +56 explosive burst; [Advanced] +36% damage to structures; [Advanced] +37% damage when hitting sails. Total 2122, per-shot 2122.",
       "Roll B (127 GS): [Basic] +56 explosive burst; [Advanced] 5.4% of damage restores hull; [Advanced] +37% damage to structures. Currently equipped on 'Artificer'. Total 2122, per-shot 2122.",
@@ -2511,7 +2465,10 @@
      ],
      "notes": "Rolled/ascended mods moved out of the stock entry 2026-12-01 (game plan step 1). Stock now shows Codex base only. Gear score unknown — replace with your card values."
     }
-   ]
+   ],
+   "damage_per_shot": 1845,
+   "range_m": 600,
+   "reload_time_s": 4.0
   },
   {
    "name": "Hellfire",
@@ -2548,7 +2505,7 @@
    ]
   },
   {
-   "damage_per_shot": 2025,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 2025,
     "burning": 405,
@@ -2582,7 +2539,7 @@
    "rarity": "epic"
   },
   {
-   "damage_per_shot": 3310,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 3310,
     "burning": 662,
@@ -2599,7 +2556,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": 7.5,
+   "reload_time_s": null,
    "slot": "bow/stern",
    "status_effects": [],
    "type": "bombard",
@@ -2627,7 +2584,7 @@
    "projectile_speed": null,
    "range_m": 900,
    "reload_time_s": 1,
-   "slot": null,
+   "slot": "bow",
    "status_effects": [],
    "type": "ballista",
    "estimated_fields": [
@@ -2670,7 +2627,7 @@
    "rarity": "uncommon"
   },
   {
-   "damage_per_shot": 3184,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 3184,
     "piercing": 955
@@ -2756,7 +2713,7 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": 1101,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 1101,
     "flooding": 220,
@@ -2774,7 +2731,7 @@
    ],
    "projectile_speed": null,
    "range_m": 675,
-   "reload_time_s": 4.5,
+   "reload_time_s": null,
    "slot": "bow",
    "status_effects": [],
    "type": "torpedo",
@@ -2829,7 +2786,7 @@
    "projectile_speed": null,
    "range_m": 400,
    "reload_time_s": 3.5,
-   "slot": null,
+   "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "demi-cannon",
    "estimated_fields": [
@@ -2908,7 +2865,7 @@
    "projectile_speed": null,
    "range_m": 550,
    "reload_time_s": null,
-   "slot": null,
+   "slot": "bow/stern",
    "status_effects": [],
    "type": "bombard",
    "estimated_fields": [
@@ -2974,7 +2931,7 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": 2460,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 2460,
     "flooding": 492,
@@ -3068,7 +3025,7 @@
    "fire_rate_s": 0.2
   },
   {
-   "damage_per_shot": 1091,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 1091,
     "piercing": 218,
@@ -3086,7 +3043,7 @@
    ],
    "projectile_speed": null,
    "range_m": 675,
-   "reload_time_s": 4.5,
+   "reload_time_s": null,
    "slot": "bow",
    "status_effects": [],
    "type": "torpedo",
@@ -3156,7 +3113,7 @@
    "projectile_speed_ms": 400
   },
   {
-   "damage_per_shot": 3221,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 3221,
     "explosive": 644,
@@ -3173,7 +3130,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": 7.5,
+   "reload_time_s": null,
    "slot": "bow/broadside",
    "status_effects": [],
    "type": "bombard",
@@ -3251,7 +3208,7 @@
    "projectile_speed": null,
    "range_m": 600,
    "reload_time_s": 20.0,
-   "slot": "stern",
+   "slot": "auxiliary",
    "status_effects": [],
    "type": "mortar",
    "estimated_fields": [
@@ -3411,7 +3368,7 @@
    "projectile_speed": null,
    "range_m": 600,
    "reload_time_s": null,
-   "slot": null,
+   "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "culverin",
    "estimated_fields": [
@@ -3549,7 +3506,7 @@
    "projectile_speed": null,
    "range_m": 250,
    "reload_time_s": 3.5,
-   "slot": null,
+   "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "demi-cannon",
    "estimated_fields": [
@@ -3585,7 +3542,7 @@
    "rarity": "uncommon"
   },
   {
-   "damage_per_shot": 3321,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 3321,
     "explosive": 664
@@ -3600,7 +3557,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": 7.5,
+   "reload_time_s": null,
    "slot": "bow/stern",
    "status_effects": [],
    "type": "bombard",
@@ -3673,7 +3630,7 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": 1141,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 1141,
     "burning": 228,
@@ -3691,7 +3648,7 @@
    ],
    "projectile_speed": null,
    "range_m": 675,
-   "reload_time_s": 4.5,
+   "reload_time_s": null,
    "slot": "bow",
    "status_effects": [],
    "type": "torpedo",
@@ -3752,7 +3709,7 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": 1049,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 1049,
     "explosive": 315
@@ -3767,7 +3724,7 @@
    ],
    "projectile_speed": null,
    "range_m": 250,
-   "reload_time_s": 3.5,
+   "reload_time_s": null,
    "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "demi-cannon",
@@ -4623,7 +4580,7 @@
    "projectile_speed": null,
    "range_m": 600,
    "reload_time_s": null,
-   "slot": null,
+   "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "culverin",
    "estimated_fields": [
@@ -4686,7 +4643,7 @@
    "rarity": "uncommon"
   },
   {
-   "damage_per_shot": 1307,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 1307,
     "toxic": 392
@@ -4701,7 +4658,7 @@
    ],
    "projectile_speed": null,
    "range_m": 600,
-   "reload_time_s": 6.0,
+   "reload_time_s": null,
    "slot": "bow/broadside/stern",
    "status_effects": [],
    "type": "culverin",
@@ -4767,7 +4724,7 @@
    "rarity": "rare"
   },
   {
-   "damage_per_shot": 2767,
+   "damage_per_shot": null,
    "damage_types": {
     "basic": 2767,
     "flooding": 553,
@@ -4784,7 +4741,7 @@
    ],
    "projectile_speed": null,
    "range_m": 550,
-   "reload_time_s": 7.5,
+   "reload_time_s": null,
    "slot": "bow/stern",
    "status_effects": [],
    "type": "bombard",

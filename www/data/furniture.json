@@ -797,10 +797,10 @@
    "tier": "Minor",
    "cost": 80,
    "cost_secondary": null,
-   "perk_text": null,
+   "perk_text": "After triggering the Stormstruck status effect, increases damage from next attack by 50%. Increases Charge Rate of the Ablaze status effect by 10% on targets already affected by the Stormstruck status effect. Increases damage of Electric weapons by 5%.",
    "ship_rank_required": null,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Maintenance Forge I",
@@ -1083,7 +1083,7 @@
    "ship_rank_required": 4,
    "verified_from_gameplay": true,
    "estimated": false,
-   "notes": "FLAGGED 2026-10-13: perk_text says 'Reduces Secondary Damage of Electric weapons by 12%' but calculator.js template gives +12% electric secondary damage (buff). Contradiction — verify in game before trusting either."
+   "notes": null
   },
   {
    "name": "Density Furnace",
@@ -1284,10 +1284,10 @@
    "tier": "Minor",
    "cost": 80,
    "cost_secondary": null,
-   "perk_text": null,
+   "perk_text": "Hits from a Culverin have a 25% chance to spread to a nearby target within 100m, dealing 25% of the original damage. Does not work for Repair Weapons. Increases Projectile Speed of Culverin by 10%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Smoked Canisters",
@@ -1321,24 +1321,24 @@
    "estimated": true
   },
   {
-   "name": "Bombard Menuiserie",
+   "name": "Bombard Menuiserie I",
    "tier": "Minor",
    "cost": 80,
    "cost_secondary": null,
-   "perk_text": null,
+   "perk_text": "Increases Bombard Damage by 10%. Increases damage to structures by 8%. Increases Repair Amount from Repair Weapons by 5%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Quick-Igniting Powder",
    "tier": "Minor",
    "cost": 80,
    "cost_secondary": null,
-   "perk_text": null,
+   "perk_text": "Increases Charge Rate of the Ablaze status effect on a target by 8%. Increases duration of the Ablaze status effect on a target by 8%.",
    "ship_rank_required": 4,
    "verified_from_gameplay": false,
-   "estimated": true
+   "estimated": false
   },
   {
    "name": "Medicine Cabinet",

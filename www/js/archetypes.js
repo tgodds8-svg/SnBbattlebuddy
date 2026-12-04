@@ -87,8 +87,8 @@ const TEMPLATES = [
     armor: 'Celestial Dance',
     weapons: [
       { position: 'bow', name: 'Divine Thunder', shots: 1 },
-      { position: 'broadside_port', name: 'Thunder Dragon Cannon', shots: 17 },
-      { position: 'broadside_starboard', name: 'Thunder Dragon Cannon', shots: 17 },
+      { position: 'broadside_port', name: 'Thunder Dragon Cannon', shots: 13 },
+      { position: 'broadside_starboard', name: 'Thunder Dragon Cannon', shots: 13 },
       { position: 'stern', name: 'Divine Thunder', shots: 1 },
     ],
     furniture: { major: "St. Elmo's Chains", minors: ['Leyden Vault Array', 'Cannonball Charging Station', 'Copper Fastening Station'] },
@@ -175,8 +175,8 @@ const TEMPLATES = [
     armor: 'Wrathful Ward',
     weapons: [
       { position: 'bow', name: 'La Piqúre III', shots: 1 },
-      { position: 'broadside_port', name: 'Brightmaw', shots: 7 },
-      { position: 'broadside_starboard', name: 'Brightmaw', shots: 7 },
+      { position: 'broadside_port', name: 'Blightmaw', shots: 7 },
+      { position: 'broadside_starboard', name: 'Blightmaw', shots: 7 },
       { position: 'stern', name: 'Blightbearer', shots: 1 },
     ],
     furniture: { major: 'Stinkpot Station', minors: ['La Potence Schematics I', 'Curare Crushing Bench', 'Apothecary Tool Bench'] },

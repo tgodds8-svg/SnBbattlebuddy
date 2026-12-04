@@ -92,6 +92,28 @@ const Calc = {
     'tuning station i': [
       { pool: 'secondaryDamage', value: 0.20, appliesTo: 'torpedo', note: '+20% torpedo secondary damage' },
     ],
+    // Empirical patch 2026-12-03: furniture modifiers that were missing.
+    'charge stores': [
+      { pool: 'weaponDamage', value: 0.05, appliesTo: 'status:electric', note: '+5% electric weapon damage' },
+    ],
+    'bombard menuiserie i': [
+      { pool: 'weaponDamage', value: 0.10, appliesTo: 'bombard', note: '+10% bombard weapon damage' },
+    ],
+    'gunpowder bench i': [
+      { pool: 'weaponDamage', value: 0.10, appliesTo: 'status:Ablaze', note: '+10% damage vs Ablaze targets' },
+    ],
+    'inverted flag rack': [
+      { pool: 'weaponDamage', value: 0.14, appliesTo: 'status:Taunted', note: '+14% weapon damage vs Taunted targets' },
+    ],
+    'royal ramming works': [
+      { pool: 'weaponDamage', value: 0.15, appliesTo: 'piercing', note: '+15% piercing weapon damage vs Punctured targets' },
+    ],
+    'st. elmos chains': [
+      { pool: 'weaponDamage', value: 0.50, appliesTo: 'status:electric', note: '+50% electric damage vs Flooded targets' },
+    ],
+    'gimbal ring stores': [
+      { pool: 'weaponDamage', value: 0.15, appliesTo: 'demi-cannon', note: '+5% weapon damage per Demi-Cannon equipped (3x broadside/bow)' },
+    ],
     'torpedo works i': [
       { pool: 'secondaryDamage', value: 0.19, appliesTo: 'torpedo', note: '+19% torpedo secondary damage' },
     ],
@@ -379,11 +401,28 @@ const Calc = {
     let estimated = !!weapon.estimated;
 
     const asc = slot.ascension || {};
-    const baseDamage = (weapon.damage_per_shot || 0) + (asc.flat || 0);
-    if (weapon.damage_per_shot == null) {
-      notes.push('Base damage unpublished in data');
-      estimated = true;
+    // Strict empirical rule (patch 2026-12-03): unpublished base stats are
+    // never invented — a weapon with no published damage or reload returns
+    // a null-DPS row instead of a fabricated number.
+    if (typeof weapon.damage_per_shot !== 'number' || typeof weapon.reload_time_s !== 'number') {
+      if (weapon.damage_per_shot == null) notes.push('Base damage unpublished in game');
+      if (weapon.reload_time_s == null) notes.push('Reload time unpublished in game');
+      return {
+        name: weapon.name,
+        position: slot.position,
+        tier: asc.tier || 'none',
+        volleyDamage: null,
+        cycle: null,
+        hitDps: null,
+        statusDps: 0,
+        stormstruckDps: 0,
+        dps: null,
+        estimated: true,
+        unverified: true,
+        notes,
+      };
     }
+    const baseDamage = weapon.damage_per_shot + (asc.flat || 0);
 
     const pools = { weaponDamage: [], secondaryDamage: [], reload: [] };
     let extraWpBonus = 0;
@@ -446,8 +485,7 @@ const Calc = {
     // and are clamped to [0.1, 1] — a negative reload factor is nonsense.
     const reloadFactor = this.combineReload(pools.reload, stacking.reload);
 
-    const reload = weapon.reload_time_s || 6;
-    if (!weapon.reload_time_s) { notes.push('Reload unpublished — assumed 6s'); estimated = true; }
+    const reload = weapon.reload_time_s;
     const shots = slot.shotsPerVolley || 1;
     const cycle = reload * reloadFactor;
 
@@ -549,11 +587,12 @@ const Calc = {
     const stock = slots.map(s => {
       const w = s.weapon;
       const base = w.damage_per_shot || 0;
-      const reload = w.reload_time_s || 6;
+      const reload = w.reload_time_s;
       if (w.damage_per_shot == null) stockNotes.push(w.name + ': base damage unpublished — stock DPS excludes it');
-      if (!w.reload_time_s) stockNotes.push(w.name + ': reload unpublished — stock DPS assumes 6s');
+      if (!reload) stockNotes.push(w.name + ': reload unpublished — stock DPS excludes it');
       const shots = s.shotsPerVolley || 1;
-      return { position: s.position, dps: (base * shots) / Math.max(0.1, reload), alpha: base * shots };
+      const dps = (base && reload) ? (base * shots) / Math.max(0.1, reload) : 0;
+      return { position: s.position, dps, alpha: base * shots };
     });
     const stockSustainedDps = Math.round(stock.reduce((a, s) => a + s.dps, 0));
     const stockAlpha = Math.round(stock
@@ -614,6 +653,7 @@ const Calc = {
         'Stormblaze Order burst (150% max hull) not included.',
       ],
       estimated: weapons.some(w => w.estimated),
+      hasUnverified: weapons.some(w => w.unverified),
       unparsedFurniture: unparsed,
       stormstruckDps: Math.round(stormstruckDps),
       treeActiveCount: treeMods.length,

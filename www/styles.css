@@ -136,7 +136,7 @@ body {
 .fleet-filters { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .7rem; }
 .size-tabs { display: flex; gap: .4rem; }
 .size-tab {
-  flex: 1; min-height: 42px; border-radius: var(--radius); cursor: pointer;
+  flex: 1; min-height: var(--tap); border-radius: var(--radius); cursor: pointer;
   background: linear-gradient(180deg, #101a29, #0b1320), var(--tex-weave);
   border: 2px solid var(--brass-deep); color: var(--ink-dim);
   font-size: .86rem; font-weight: 700;
@@ -310,13 +310,14 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .stat b { color: var(--gold-bright); font-weight: 700; }
 
 /* ---------- Badges & Rarity ---------- */
-.est-badge, .ver-badge {
+.est-badge, .ver-badge, .unverified-badge {
   display: inline-block; font-size: .68rem; font-weight: 700;
   border-radius: 3px; padding: .05rem .34rem; margin-left: .35rem;
   vertical-align: middle; letter-spacing: .02em;
 }
 .est-badge { background: #36280e; color: var(--gold); border: 1px solid var(--gold-dim); }
 .ver-badge { background: #0f3328; color: var(--green); border: 1px solid #286e54; }
+.unverified-badge { background: rgba(149, 168, 192, 0.14); color: var(--ink-dim); border: 1px solid var(--line); }
 .rarity-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
 .r-common { color: var(--rarity-common); }
 .r-uncommon { color: var(--rarity-uncommon); }
@@ -617,7 +618,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .mod-row { display: flex; gap: .4rem; align-items: center; margin-bottom: .35rem; }
 .mod-row input { flex: 1; }
 .mod-row select { flex: 0 0 7.5rem; }
-.perk-text { font-size: .8rem; color: var(--ink-dim); background: linear-gradient(180deg, #0a111d, #070b11), var(--tex-weave); border: 2px solid var(--brass-deep); border-radius: var(--radius); padding: .65rem; white-space: pre-wrap; }
+.perk-text { font-size: .8rem; color: var(--ink-dim); background: linear-gradient(180deg, #0a111d, #070b11), var(--tex-weave); border: 2px solid var(--brass-deep); border-radius: var(--radius); padding: .65rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .roll-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .roll-chip {
   background: linear-gradient(180deg, #172b47, #101e30);
@@ -767,7 +768,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
   background: linear-gradient(180deg, #172b47, #101e30);
   border: 2px solid var(--brass-deep); color: var(--gold-bright);
   border-radius: var(--radius); padding: .45rem .8rem; font-size: .82rem; font-weight: 700; cursor: pointer;
-  min-height: 36px;
+  min-height: var(--tap);
   box-shadow: inset 0 0 0 1px rgba(240, 208, 96, .14);
   transition: background var(--open) var(--ease), color var(--open) var(--ease);
 }
@@ -897,7 +898,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 
 /* ---------- FM FAB & chip polish ---------- */
 .fm-fab { gap: .5rem; font-size: .88rem; }
-.fm-chip { min-height: 44px; font-size: .84rem; padding: .5rem .9rem; }
+.fm-chip { min-height: var(--tap); font-size: .84rem; padding: .5rem .9rem; }
 
 /* ---------- Elemental badges ---------- */
 .elem-toxic { color: var(--elem-toxic); background: rgba(74,222,128,.12); border-color: rgba(74,222,128,.35); }

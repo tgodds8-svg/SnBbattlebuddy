@@ -219,8 +219,12 @@ const Optimizer = {
         if (auxPicked) return;
         auxPicked = true;
       }
+      // Strict empirical filter (patch 2026-12-03): candidates must have
+      // published damage, reload AND range — no invented 9999m fallback.
       let cands = DB.weaponsForSlot(s.position)
-        .filter(w => (w.range_m || 9999) >= rangeM)
+        .filter(w => typeof w.damage_per_shot === 'number' && w.damage_per_shot > 0)
+        .filter(w => typeof w.reload_time_s === 'number' && w.reload_time_s > 0)
+        .filter(w => typeof w.range_m === 'number' && w.range_m >= rangeM)
         .filter(w => includeEstimated || !w.estimated)
         .filter(w => !this._isExcluded(w, exclude));
 
@@ -255,8 +259,6 @@ const Optimizer = {
         return;
       }
       if (fallbackNote) warnings.push(fallbackNote);
-      // Unknown range was treated as "reaches anything" above — say so.
-      if (!best.weapon.range_m) warnings.push(`${best.weapon.name}: range unpublished — assumed to reach ${rangeM}m.`);
       picks.push(best);
     });
     return { picks, warnings };

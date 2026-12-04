@@ -51,9 +51,9 @@ const AiContext = {
     const parts = ['WEAPON: ' + w.name];
     if (w.slot) parts.push('slot ' + w.slot);
     if (w.type) parts.push(w.type);
-    if (typeof w.damage_per_shot === 'number') parts.push(w.damage_per_shot + '/shot');
-    if (typeof w.reload_time_s === 'number') parts.push('reload ' + w.reload_time_s + 's');
-    if (typeof w.range_m === 'number') parts.push('range ' + w.range_m + 'm');
+    parts.push(typeof w.damage_per_shot === 'number' ? w.damage_per_shot + '/shot' : 'damage: unpublished');
+    parts.push(typeof w.reload_time_s === 'number' ? 'reload ' + w.reload_time_s + 's' : 'reload: unpublished');
+    parts.push(typeof w.range_m === 'number' ? 'range ' + w.range_m + 'm' : 'range: unpublished');
     if (Array.isArray(w.status_effects) && w.status_effects.length) {
       // Status effects are strings OR { effect, application } objects —
       // the field is `effect`, not `name` (the old code read .name and
@@ -61,7 +61,7 @@ const AiContext = {
       const names = w.status_effects.map(s => (typeof s === 'string' ? s : (s && (s.effect || s.name)) || '')).filter(Boolean);
       if (names.length) parts.push('status: ' + names.join(', '));
     }
-    if (w.estimated) parts.push('(estimated — unverified)');
+    if (w.estimated) parts.push('(unverified stats)');
     return parts.join(' | ');
   },
 

@@ -29,10 +29,13 @@ const DB = {
   // an accent never matches a normalized lookup and is silently dead.
   ALIASES: {
     'worms breath turner': 'wyrms breath churner',
+    'wyrms breath churner': 'wyrms breath churner',
     'daycurvage station': 'atelier de cuivrage',
-    'nashkar': 'nashkar long gun',
+    'nashkar long gun': 'nashkar',
     'buoy locker': 'buoy locker i',
     'spiteful spikes station': 'spikes station',
+    'pain piper': 'pain-piper',
+    'cannonball charging station': 'cannonball charging station',
     'riffled barrel workshop': 'rifled barrel workshop',
     // Codex renames 2026-12-01 (report §6): old app names still resolve,
     // so saved loadouts built before the rename keep their weapons.
@@ -43,6 +46,13 @@ const DB = {
     // "demi-cannon" vs "demicannon" spelling split in the data.
     'explosive demi cannon iii': 'explosive demicannon iii',
     'piercing demi cannon iii': 'piercing demicannon iii',
+    // Empirical patch 2026-12-03: legacy/typo names resolve to Codex spellings.
+    'brightmaw': 'blightmaw',
+    'tuning station': 'tuning station i',
+    'bombard menuiserie': 'bombard menuiserie i',
+    'buccaneers dath': 'buccaneers oath',
+    'haydens guard': 'heydens guard',
+    'royal sterilization station': 'royal sterilization tent',
   },
 
   _resolveKey(name) {

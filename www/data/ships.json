@@ -786,17 +786,21 @@
       "cargo_weight": 80000,
       "weapon_slots": [
         {
-          "position": "bow"
+          "position": "bow",
+          "gunports": 4
         },
         {
-          "position": "broadside_port"
+          "position": "broadside_port",
+          "gunports": 13
         },
         {
-          "position": "broadside_starboard"
+          "position": "broadside_starboard",
+          "gunports": 13
         },
         {
           "position": "stern",
-          "notes": "rear quadrants have weapon dead zones"
+          "notes": "rear quadrants have weapon dead zones",
+          "gunports": 4
         },
         {
           "position": "auxiliary",
@@ -1187,11 +1191,6 @@
       "name": "Garuda",
       "class": "Medium",
       "role": "DPS (Piercing)",
-      "perks": [
-        "Deadeye: weapon damage scales with range (cap +80%); +20% piercing",
-        "At 40% or less hull: +1000 armor, trimming is free for 10s (40s cooldown)",
-        "Rank 6 Revolver: +30% vs Punctured; bow long guns -10% damage / +20% reload"
-      ],
       "notes": "NEW BUILD 2026-10-18 ('the Garuda loop', taunt/weakpoint, non-electric): his Garuda 'Sharpshooter' is LVL 5 (not max rank — rank-6 bow perk NOT yet active). Bow Lange Kartouwe 160; Broadsides Faule Ilse 135 + Phoenix Talons 139 (ROAR taunt roll); Stern Urban's Great Gun 135 (free roll; the 127 is on 'Artificer'); Aux Infernal Maw (from Galleon); Armor: TBD — the Phoenix Crest 367 line in the old spec is SUPERSEDED (Crest is on the Junk in-game); Furniture: Shot Carving Station + Beam Supports + Decoy Deck + Maintained Arsenal I + Accelerated Gunrail Smithy + Inverted Flag Rack (already equipped). APP NOTE 2026-10-21: Garuda is a PLAN, not an in-game locked build. Phoenix Crest 367 is on the Junk 'Relentless' in-game per his 2026-10-19 screen — do NOT bake Crest onto Garuda. Garuda armor slot is TBD.",
       "estimated": false,
       "verified_from_gameplay": true,
@@ -1200,16 +1199,20 @@
       "playable": true,
       "weapon_slots": [
         {
-          "position": "bow"
+          "position": "bow",
+          "gunports": 4
         },
         {
-          "position": "broadside_port"
+          "position": "broadside_port",
+          "gunports": 10
         },
         {
-          "position": "broadside_starboard"
+          "position": "broadside_starboard",
+          "gunports": 10
         },
         {
-          "position": "stern"
+          "position": "stern",
+          "gunports": 4
         },
         {
           "position": "auxiliary"
@@ -1233,7 +1236,8 @@
           "name": "Rank 6 Revolver",
           "description": "+30% vs Punctured; bow long guns -10% damage / +20% reload — NOT active at Luke's LVL 5"
         }
-      ]
+      ],
+      "gunports_total": 28
     }
   ],
   "notes": "Fandom wiki (skull-and-bones.fandom.com) is inaccessible (403), and Game8 stopped updating after launch ships, so seasonal ships lack a two-source stat database. Cross-checked where possible (Frigate hull: official Y2S2 notes + u4gm; Snow upgrade stats: mp1st + updatecrazy; Padewakang: GameSpot + hard-drive.net). Base armor rating is derived from the equipped armor piece for every ship; no published base values exist, so armor is null throughout. Base turning is likewise unpublished for all ships (Luke's Frigate 'Help me?' showed Turning 25 with a specific loadout, not base). Furniture major/minor split is only known for the Padewakang (1 major + 3 basic); all other ships list totals only. No base hull/brace/speed/furniture/weapon-layout numbers were found anywhere for Battle Junk, Schooner, Sloop of War, or Galleon (perks only, all official); Corvette hull 80,000 is single-source; Frigate base brace/furniture and Junk base speed are single-source. Ship rank system changed in Y2: ships now upgrade to rank 9 (ship upgrade 6/7, ascension, World Tiers, Mastery); large ships listed at base rank 5. Known discrepancies: Sambuk Scorched +50% vs Ablaze (skullandbones.online) vs +30% (pcgamesn, twinfinite) — used 50% with flag; Frigate blueprint cost resolved to 45 Smuggler Marks (free track). Luke's anchors: Frigate 'Help me?' level 7 (hull 167035, armor 2414); Brig 'In Too Deep' is his ram build; owns 25+ ships total."

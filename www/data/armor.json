@@ -555,10 +555,12 @@
   "gear_score": 351,
   "armor_value": 1323,
   "damage_mitigation": {
-   "exploding": 24,
-   "flooding": 12,
-   "fire": 12,
-   "piercing": 30
+   "explosive": 29,
+   "flooding": 17,
+   "burning": 17,
+   "piercing": 35,
+   "electric": 17,
+   "toxic": 17
   },
   "perks": [
    "Applies the Fortified effect for 12s after using a repair kit, which increases Armor by 35%",
@@ -584,9 +586,12 @@
   "gear_score": 367,
   "armor_value": 1443,
   "damage_mitigation": {
+   "explosive": 20,
    "flooding": 23,
-   "fire": 18,
-   "piercing": 35
+   "burning": 18,
+   "piercing": 35,
+   "electric": 0,
+   "toxic": 0
   },
   "perks": [
    "Every knot of Sailing Speed increases Armor by 1.4%",
@@ -658,38 +663,14 @@
   "perk": "Holding brace charges up a sonic attack, dealing up to 7200 damage to surrounding hostiles, up to 150m away when fully charged"
  },
  {
-  "name": "Buccaneer's Dath",
-  "category": "Seasonal",
-  "gear_score": null,
-  "armor_value": 1200,
-  "damage_mitigation": {
-   "exploding": null,
-   "flooding": null,
-   "fire": null,
-   "piercing": null
-  },
-  "perks": [
-   "Blood and Gold: Destroying a target increases weapon damage and armor by 25% for 30s. Effect refreshes if another ship is destroyed within 30s (no cooldown)."
-  ],
-  "infamy_required": "Kingpin",
-  "how_to_obtain": "Black Market.",
-  "blueprint_cost": null,
-  "crafting_materials": null,
-  "estimated": true,
-  "estimated_fields": [
-   "gear_score",
-   "damage_mitigation"
-  ],
-  "verified_from_gameplay": false,
-  "notes": "aoeah: covers explosive/flooding/fire/piercing 'across the board but lower percentages' - exact %s unpublished."
- },
- {
   "name": "Buccaneer's Oath",
   "category": "Seasonal",
   "gear_score": null,
-  "armor_value": null,
+  "armor_value": 1200,
   "damage_mitigation": {},
-  "perks": [],
+  "perks": [
+   "Blood and Gold: Destroying a target increases weapon damage and armor by 25% for 30s. Effect refreshes if another ship is destroyed within 30s (no cooldown)."
+  ],
   "infamy_required": "Kingpin",
   "how_to_obtain": "Black Market (Y1S2).",
   "blueprint_cost": null,
@@ -697,13 +678,11 @@
   "estimated": true,
   "estimated_fields": [
    "gear_score",
-   "armor_value",
    "damage_mitigation",
-   "perks",
    "infamy_required"
   ],
   "verified_from_gameplay": false,
-  "notes": "Listed in Ubisoft Y1S2 patch notes alongside Abyssal. Possibly related to Buccaneer's Dath - stats unpublished."
+  "notes": "Listed in Ubisoft Y1S2 patch notes alongside Abyssal. Merged with Buccaneer's Dath (empirical patch 2026-12-03)."
  },
  {
   "name": "Abyssal I",
@@ -871,8 +850,12 @@
   "gear_score": 367,
   "armor_value": 1638,
   "damage_mitigation": {
+   "explosive": 27,
+   "flooding": 17,
+   "burning": 7,
    "piercing": 27,
-   "exploding": 27
+   "electric": 5,
+   "toxic": 17
   },
   "perks": [
    "Using a Crew Attack increases Broadside weapon damage by 33% and Stamina Recovery by 100% for the next 15 seconds",
@@ -888,7 +871,6 @@
   "estimated": false,
   "estimated_fields": [
    "gear_score",
-   "armor_value",
    "infamy_required",
    "how_to_obtain"
   ],
@@ -925,7 +907,12 @@
   "gear_score": 367,
   "armor_value": 1426,
   "damage_mitigation": {
-   "exploding": 15
+   "explosive": 15,
+   "flooding": 10,
+   "burning": 35,
+   "piercing": 10,
+   "electric": 5,
+   "toxic": 10
   },
   "perks": [
    "Every hit received while Bracing will build up the Taunted status effect on an attacking enemy",
@@ -942,7 +929,6 @@
   "estimated": false,
   "estimated_fields": [
    "gear_score",
-   "armor_value",
    "infamy_required",
    "how_to_obtain"
   ],
@@ -1045,10 +1031,7 @@
   "category": "Seasonal",
   "gear_score": null,
   "armor_value": null,
-  "damage_mitigation": {
-   "flooding": null,
-   "exploding": null
-  },
+  "damage_mitigation": {},
   "perks": [
    "Floodstrike: Bracing hits from Flooded targets primes an explosion dealing 10% of Brace Health as Explosive damage. Each braced hit increases primed damage by 10% (up to 70%) for 30s. Ram a target to detonate."
   ],
@@ -1080,14 +1063,29 @@
    "[Advanced] Using a Restoration Kit grants 37.9% reduction to all Secondary Damage for 5s",
    "[Mythic] Increases Turning Speed by 15% and Electric damage dealt by 34% for 15s when afflicted by the Stormstruck status effect"
   ],
-  "verified_from_gameplay": true
+  "verified_from_gameplay": true,
+  "damage_mitigation": {
+   "explosive": 10,
+   "flooding": 10,
+   "burning": 10,
+   "piercing": 34,
+   "electric": 0,
+   "toxic": 5
+  }
  },
  {
   "name": "Silver Sentinel",
   "category": "Epic",
   "gear_score": 351,
   "armor_value": 1265,
-  "damage_mitigation": {},
+  "damage_mitigation": {
+   "explosive": 35,
+   "flooding": 15,
+   "burning": 10,
+   "piercing": 20,
+   "electric": 10,
+   "toxic": 10
+  },
   "perks": [
    "During the first 2 seconds of Bracing, any damage taken is reduced by 3000. After 2 seconds, Bracing reduces damage taken by 200. Activating and maintaining Bracing consumes 200% as much Crew Stamina.",
    "Reduces damage taken from Explosive Weapons by 15%",
@@ -1340,13 +1338,13 @@
  },
  {
   "name": "Tondra-dra",
-  "category": null,
-  "gear_score": null,
+  "category": "Epic",
+  "gear_score": 297,
   "armor_value": 1200,
   "damage_mitigation": {
-   "exploding": 10,
+   "explosive": 10,
    "flooding": 25,
-   "fire": 40,
+   "burning": 40,
    "piercing": 20,
    "electric": 25,
    "toxic": 0
@@ -1358,10 +1356,8 @@
   "how_to_obtain": null,
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
-   "gear_score",
-   "category",
    "infamy_required",
    "how_to_obtain",
    "blueprint_cost"
@@ -1477,7 +1473,14 @@
   "category": "Rare",
   "gear_score": null,
   "armor_value": 1100,
-  "damage_mitigation": {},
+  "damage_mitigation": {
+   "explosive": 40,
+   "flooding": 0,
+   "burning": 0,
+   "piercing": 15,
+   "electric": 12,
+   "toxic": 0
+  },
   "perks": [
    "Shelter: Reduces damage received from Shell-Shocked by 25% and its duration by 50%."
   ],
@@ -1485,10 +1488,9 @@
   "how_to_obtain": "Added 2025-04-15 (Y2S4 update 1.000.029).",
   "blueprint_cost": null,
   "crafting_materials": null,
-  "estimated": true,
+  "estimated": false,
   "estimated_fields": [
    "gear_score",
-   "damage_mitigation",
    "infamy_required",
    "how_to_obtain"
   ],

@@ -768,9 +768,13 @@ function renderQuickDps() {
   r.weapons.forEach(w => {
     const d = document.createElement('div');
     d.className = 'dps-row';
-    d.innerHTML = `<span class="wdps">${fmt(w.dps)} <small>dps</small></span>
-      <div class="wname">${esc(w.name)}${w.estimated ? ' <span class="est-badge">est.</span>' : ''} <small>· ${esc(w.position.replace(/_/g, ' '))}${w.tier !== 'none' ? ' · ' + esc(w.tier) : ''}</small></div>
-      <div class="wstats">volley ${fmt(w.volleyDamage)} · reload cycle ${w.cycle}s${w.statusDps ? ' · status ' + fmt(w.statusDps) : ''}</div>
+    const dpsText = w.dps != null ? `${fmt(w.dps)} <small>dps</small>` : `— <small>unverified</small>`;
+    const statsText = w.volleyDamage != null
+      ? `volley ${fmt(w.volleyDamage)} · reload cycle ${w.cycle}s${w.statusDps ? ' · status ' + fmt(w.statusDps) : ''}`
+      : `stats unpublished in Codex`;
+    d.innerHTML = `<span class="wdps">${dpsText}</span>
+      <div class="wname">${esc(w.name)}${w.estimated ? ' <span class="est-badge">unverified</span>' : ''} <small>· ${esc(w.position.replace(/_/g, ' '))}${w.tier !== 'none' ? ' · ' + esc(w.tier) : ''}</small></div>
+      <div class="wstats">${statsText}</div>
       ${w.notes.length ? `<div class="wstats">⚠ ${w.notes.map(esc).join(' · ')}</div>` : ''}`;
     box.appendChild(d);
   });
